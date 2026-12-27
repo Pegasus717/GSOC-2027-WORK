@@ -9,6 +9,7 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Change:** The address and port are read from the client or its base URL.
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1371](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1371)
 - **Tests:** agno tests, type check and conformance tests pass.
+- **Next step:** Answer the 2 open review comments. The code changes are already pushed
 - **Branch and size:** into `main`, +361 -12 lines
 - **Code:** [pr-1382.diff](pr-1382.diff)
 
@@ -19,6 +20,7 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Change:** The attribute is set in four instrumentations.
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1366](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1366)
 - **Tests:** Tests for the four packages, type check and conformance tests were run. Some unrelated tests fail on Windows.
+- **Next step:** Answer the 4 open review comments, and open an issue for re-recording the generated test recordings
 - **Branch and size:** into `main`, +745 -6 lines
 - **Code:** [pr-1383.diff](pr-1383.diff)
 
@@ -29,5 +31,6 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Change:** The address and port are set for OpenAI and Anthropic models.
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1372](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1372)
 - **Tests:** langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.
+- **Next step:** Answer the 2 open review comments, and open an issue for re-recording the generated test recording
 - **Branch and size:** into `main`, +366 -90 lines
 - **Code:** [pr-1384.diff](pr-1384.diff)

@@ -36,7 +36,7 @@
     "summary": "`PrettyBreaks` leaves a class out of its fit scores",
     "change": "`k` is now set to the real number of classes.",
     "tests": "The new test fails before the fix. All 64 tests in the two main test files pass after it.",
-    "next": "",
+    "next": "Answer the maintainer's question about how this was found",
     "issue": ""
   },
   {

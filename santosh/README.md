@@ -46,6 +46,9 @@ Last checked: 2026-12-27
 
 <!-- todo start -->
 - [ ] [cvxpy/cvxpy#3849](https://github.com/cvxpy/cvxpy/pull/3849): Sign the contributor licence agreement (link in the PR)
+- [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Answer the 2 open review comments. The code changes are already pushed
+- [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Answer the 4 open review comments, and open an issue for re-recording the generated test recordings
+- [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Answer the 2 open review comments, and open an issue for re-recording the generated test recording
 <!-- todo end -->
 - [ ] P4: read the local fix for [p4lang/p4c#6268](https://github.com/p4lang/p4c/issues/6268), then write the description, sign off the commit and open the PR
 - [ ] Read each patch and be able to explain it

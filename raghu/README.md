@@ -9,7 +9,7 @@ Last checked: 2026-12-27
 
 | Merged | In discussion | Waiting for review | Total |
 |---|---|---|---|
-| 6 | 2 | 5 | 13 |
+| 6 | 3 | 4 | 13 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Last checked: 2026-12-27
 | Kubescape | [kubescape/node-agent](kubescape/node-agent/) | [#1398](https://github.com/kubescape/node-agent/pull/1398) | An empty HTTP exporter method sends GET instead of POST | Merged | 2026-12-24 | 2026-12-26 |
 | Kubescape | [kubescape/operator](kubescape/operator/) | [#706](https://github.com/kubescape/operator/pull/706) | A test misses indirect copies of the CronJob setup | Merged | 2026-12-24 | 2026-12-26 |
 | Kubescape | [kubescape/storage](kubescape/storage/) | [#606](https://github.com/kubescape/storage/pull/606) | A test searched source text instead of checking behaviour | Merged | 2026-12-24 | 2026-12-26 |
-| NumFOCUS (PySAL) | [pysal/mapclassify](pysal/mapclassify/) | [#340](https://github.com/pysal/mapclassify/pull/340) | `PrettyBreaks` leaves a class out of its fit scores | Waiting for review | 2026-12-27 |  |
+| NumFOCUS (PySAL) | [pysal/mapclassify](pysal/mapclassify/) | [#340](https://github.com/pysal/mapclassify/pull/340) | `PrettyBreaks` leaves a class out of its fit scores | In discussion | 2026-12-27 |  |
 | OpenKruise | [openkruise/kruise](openkruise/kruise/) | [#2744](https://github.com/openkruise/kruise/pull/2744) | Volume expansion is accepted when the storage class does not allow it | Waiting for review | 2026-12-22 |  |
 | RISC-V | [riscv/riscv-unified-db](riscv/riscv-unified-db/) | [#3028](https://github.com/riscv/riscv-unified-db/pull/3028) | Access checks for two `mstateen0`/`hstateen0` bits are missing | In discussion | 2026-12-18 |  |
 | SageMath | [sagemath/sage](sagemath/sage/) | [#43452](https://github.com/sagemath/sage/pull/43452) | A labelled Dyck word cannot be turned back into a parking function | Waiting for review | 2026-12-27 |  |
@@ -32,6 +32,7 @@ Last checked: 2026-12-27
 
 <!-- todo start -->
 - [ ] [gprMax/gprMax#1185](https://github.com/gprMax/gprMax/pull/1185): Open no other gprMax PR until this one is closed (project rule)
+- [ ] [pysal/mapclassify#340](https://github.com/pysal/mapclassify/pull/340): Answer the maintainer's question about how this was found
 <!-- todo end -->
 - [ ] Read each patch and be able to explain it
 - [ ] Choose two or three organizations to stay with, and introduce yourself there

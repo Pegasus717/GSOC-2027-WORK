@@ -25,7 +25,7 @@
   },
   "pysal/mapclassify#340": {
     "title": "Set k to the number of classes in PrettyBreaks",
-    "status": "Waiting for review",
+    "status": "In discussion",
     "opened": "2026-12-27",
     "ended": "",
     "base": "main",

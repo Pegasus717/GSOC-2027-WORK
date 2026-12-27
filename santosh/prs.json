@@ -166,7 +166,7 @@
     "summary": "agno embeddings spans have no server address",
     "change": "The address and port are read from the client or its base URL.",
     "tests": "agno tests, type check and conformance tests pass.",
-    "next": "",
+    "next": "Answer the 2 open review comments. The code changes are already pushed",
     "issue": "open-telemetry/opentelemetry-python-genai#1371"
   },
   {
@@ -176,7 +176,7 @@
     "summary": "Chat Completions spans have no `openai.api.type`",
     "change": "The attribute is set in four instrumentations.",
     "tests": "Tests for the four packages, type check and conformance tests were run. Some unrelated tests fail on Windows.",
-    "next": "",
+    "next": "Answer the 4 open review comments, and open an issue for re-recording the generated test recordings",
     "issue": "open-telemetry/opentelemetry-python-genai#1366"
   },
   {
@@ -186,7 +186,7 @@
     "summary": "LangChain spans have no server address",
     "change": "The address and port are set for OpenAI and Anthropic models.",
     "tests": "langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.",
-    "next": "",
+    "next": "Answer the 2 open review comments, and open an issue for re-recording the generated test recording",
     "issue": "open-telemetry/opentelemetry-python-genai#1372"
   },
   {
