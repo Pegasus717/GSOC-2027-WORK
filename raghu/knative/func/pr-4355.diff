@@ -1,0 +1,128 @@
+diff --git a/cmd/build.go b/cmd/build.go
+index 929ccbbf8a..1f80594c6b 100644
+--- a/cmd/build.go
++++ b/cmd/build.go
+@@ -218,8 +218,8 @@ type buildConfig struct {
+ 	// Globals (builder, confirm, registry, verbose)
+ 	config.Global
+ 
+-	// BuilderImage is the image (name or mapping) to use for building.  Usually
+-	// set automatically.
++	// BuilderImage is the image (name or mapping) to use for building.  Empty
++	// if not provided, and the function then keeps its current value.
+ 	BuilderImage string
+ 
+ 	// Image name in full, including registry, repo and tag (overrides
+@@ -261,6 +261,12 @@ type buildConfig struct {
+ 
+ // newBuildConfig gathers options into a single build request.
+ func newBuildConfig() buildConfig {
++	// The flag defaults to the image of the function's current builder, which
++	// is the wrong one when another builder is chosen. Use it only if provided.
++	var builderImage string
++	if viper.IsSet("builder-image") {
++		builderImage = viper.GetString("builder-image")
++	}
+ 	return buildConfig{
+ 		Global: config.Global{
+ 			Builder:          viper.GetString("builder"),
+@@ -269,7 +275,7 @@ func newBuildConfig() buildConfig {
+ 			Verbose:          viper.GetBool("verbose"),
+ 			RegistryInsecure: viper.GetBool("registry-insecure"),
+ 		},
+-		BuilderImage:     viper.GetString("builder-image"),
++		BuilderImage:     builderImage,
+ 		BaseImage:        viper.GetString("base-image"),
+ 		Image:            viper.GetString("image"),
+ 		Path:             viper.GetString("path"),
+diff --git a/cmd/build_test.go b/cmd/build_test.go
+index a3276682df..e5b18e4a1a 100644
+--- a/cmd/build_test.go
++++ b/cmd/build_test.go
+@@ -15,6 +15,12 @@ func TestBuild_BuilderPersists(t *testing.T) {
+ 	testBuilderPersists(NewBuildCmd, t)
+ }
+ 
++// TestBuild_BuilderImagesPreserved ensures that choosing another builder keeps
++// the builder image configured for it, unless one is provided.
++func TestBuild_BuilderImagesPreserved(t *testing.T) {
++	testBuilderImagesPreserved(NewBuildCmd, t)
++}
++
+ // TestBuild_ValidateBuilder ensures that the validation function correctly
+ // identifies valid and invalid builder short names.
+ func TestBuild_BuilderValidated(t *testing.T) {
+diff --git a/cmd/deploy_test.go b/cmd/deploy_test.go
+index b9aad73308..911b773813 100644
+--- a/cmd/deploy_test.go
++++ b/cmd/deploy_test.go
+@@ -33,12 +33,69 @@ import (
+ // a large overlap in tests because building is a subset of the deploy task)
+ type commandConstructor func(ClientFactory) *cobra.Command
+ 
++// TestDeploy_BuilderImagesPreserved ensures that choosing another builder keeps
++// the builder image configured for it, unless one is provided.
++func TestDeploy_BuilderImagesPreserved(t *testing.T) {
++	testBuilderImagesPreserved(NewDeployCmd, t)
++}
++
+ // TestDeploy_BuilderPersists ensures that the builder chosen is read from
+ // the function by default, and is able to be overridden by flags/env vars.
+ func TestDeploy_BuilderPersists(t *testing.T) {
+ 	testBuilderPersists(NewDeployCmd, t)
+ }
+ 
++func testBuilderImagesPreserved(cmdFn commandConstructor, t *testing.T) {
++	t.Helper()
++	const packImage, s2iImage, newImage = "example.com/team/pack:latest", "example.com/team/s2i:latest", "example.com/team/new:latest"
++
++	tests := []struct {
++		name string
++		args []string
++		env  string
++		s2i  string // expected s2i builder image
++	}{
++		{name: "builder only", args: []string{"--builder=s2i"}, s2i: s2iImage},
++		{name: "builder and image flags", args: []string{"--builder=s2i", "--builder-image=" + newImage}, s2i: newImage},
++		{name: "builder flag and image env", args: []string{"--builder=s2i"}, env: newImage, s2i: newImage},
++		{name: "same image as the previous builder", args: []string{"--builder=s2i", "--builder-image=" + packImage}, s2i: packImage},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			root := FromTempDirectory(t)
++			f, err := fn.New().Init(fn.Function{Runtime: "node", Root: root})
++			if err != nil {
++				t.Fatal(err)
++			}
++			f.Build.Builder = builders.Pack
++			f.Build.BuilderImages = map[string]string{builders.Pack: packImage, builders.S2I: s2iImage}
++			if err = f.Write(); err != nil {
++				t.Fatal(err)
++			}
++			if tt.env != "" {
++				t.Setenv("FUNC_BUILDER_IMAGE", tt.env)
++			}
++
++			viper.Reset()
++			cmd := cmdFn(NewTestClient(fn.WithRegistry(TestRegistry), fn.WithDeployer(mock.NewDeployer())))
++			cmd.SetArgs(tt.args)
++			if err = cmd.Execute(); err != nil {
++				t.Fatal(err)
++			}
++
++			if f, err = fn.NewFunction(root); err != nil {
++				t.Fatal(err)
++			}
++			if got := f.Build.BuilderImages[builders.S2I]; got != tt.s2i {
++				t.Errorf("expected s2i builder image %q, got %q", tt.s2i, got)
++			}
++			if got := f.Build.BuilderImages[builders.Pack]; got != packImage {
++				t.Errorf("expected pack builder image %q, got %q", packImage, got)
++			}
++		})
++	}
++}
++
+ func testBuilderPersists(cmdFn commandConstructor, t *testing.T) {
+ 	t.Helper()
+ 	root := FromTempDirectory(t)

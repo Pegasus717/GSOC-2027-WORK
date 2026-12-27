@@ -1,0 +1,292 @@
+diff --git a/spec/std/isa/csr/H/henvcfg.yaml b/spec/std/isa/csr/H/henvcfg.yaml
+index 39fc495593..ab0a7f4492 100644
+--- a/spec/std/isa/csr/H/henvcfg.yaml
++++ b/spec/std/isa/csr/H/henvcfg.yaml
+@@ -255,6 +255,7 @@ fields:
+         name: Zicbom
+     type: RW-R
+     sw_write(csr_value): |
++      check_stateen0_envcfg_access($encoding);
+       if (csr_value.CBIE == 0 || csr_value.CBIE == 1 || csr_value.CBIE == 3) {
+         return csr_value.CBIE;
+       } else {
+@@ -285,6 +286,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_envcfg_access($encoding);
+       if (CSR[menvcfg].SSE == 0){
+         return 0;
+       }
+@@ -335,6 +337,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+ sw_read(): |
++  check_stateen0_envcfg_access($encoding);
+   Bits<64> value = $bits(CSR[henvcfg]);
+   if (implemented?(ExtensionName::Sstc) && CSR[menvcfg].STCE == 0) {
+     # henvcfg.STCE must read-as-zero
+diff --git a/spec/std/isa/csr/hstateen0.yaml b/spec/std/isa/csr/hstateen0.yaml
+index 7e5ee88640..01399d816d 100644
+--- a/spec/std/isa/csr/hstateen0.yaml
++++ b/spec/std/isa/csr/hstateen0.yaml
+@@ -57,6 +57,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].SE0 == 1'b0){
+         return 0;
+       }
+@@ -73,6 +74,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].ENVCFG == 1'b0){
+         return 0;
+       }
+@@ -94,6 +96,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].CSRIND == 1'b0){
+         return 0;
+       }
+@@ -111,6 +114,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].AIA == 1'b0){
+         return 0;
+       }
+@@ -130,6 +134,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].IMSIC == 1'b0){
+         return 0;
+       }
+@@ -146,6 +151,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].CONTEXT == 1'b0){
+         return 0;
+       }
+@@ -161,6 +167,7 @@ fields:
+     type: RW
+     reset_value: 0
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].CTR == 1'b0){
+         return 0;
+       }
+@@ -176,6 +183,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].JVT == 1'b0){
+         return 0;
+       }
+@@ -197,6 +205,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].FCSR == 1'b0){
+         return 0;
+       }
+@@ -211,11 +220,13 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].C == 1'b0){
+         return 0;
+       }
+       return csr_value.C;
+ sw_read(): |
++  check_stateen0_se0_access($encoding);
+   # for every bit in an mstateen CSR that is zero, the same bit
+   # appears as read-only zero in the matching hstateen CSR
+ 
+diff --git a/spec/std/isa/csr/hstateen0h.yaml b/spec/std/isa/csr/hstateen0h.yaml
+index baecf952bf..062c1dffae 100644
+--- a/spec/std/isa/csr/hstateen0h.yaml
++++ b/spec/std/isa/csr/hstateen0h.yaml
+@@ -35,6 +35,7 @@ fields:
+     location: 31
+     alias: hstateen0.SE0
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].SE0 == 1'b0){
+         return 0;
+       }
+@@ -53,6 +54,7 @@ fields:
+         version: ">= 1.11"
+     alias: hstateen0.ENVCFG
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].ENVCFG == 1'b0){
+         return 0;
+       }
+@@ -74,6 +76,7 @@ fields:
+               - name: Sscsrind
+     alias: hstateen0.CSRIND
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].CSRIND == 1'b0){
+         return 0;
+       }
+@@ -93,6 +96,7 @@ fields:
+         name: Ssaia
+     alias: hstateen0.AIA
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].AIA == 1'b0){
+         return 0;
+       }
+@@ -112,6 +116,7 @@ fields:
+         name: Ssaia
+     alias: hstateen0.IMSIC
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].IMSIC == 1'b0){
+         return 0;
+       }
+@@ -133,6 +138,7 @@ fields:
+         name: Sdtrig
+     alias: hstateen0.CONTEXT
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].CONTEXT == 1'b0){
+         return 0;
+       }
+@@ -148,6 +154,7 @@ fields:
+     location: 22
+     alias: hstateen0.CTR
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].CTR == 1'b0){
+         return 0;
+       }
+diff --git a/spec/std/isa/csr/senvcfg.yaml b/spec/std/isa/csr/senvcfg.yaml
+index 5b9cdc25f7..01c28fa1ba 100644
+--- a/spec/std/isa/csr/senvcfg.yaml
++++ b/spec/std/isa/csr/senvcfg.yaml
+@@ -113,6 +113,7 @@ fields:
+         name: Zicbom
+     type: RW-R
+     sw_write(csr_value): |
++      check_stateen0_envcfg_access($encoding);
+       if (csr_value.CBIE == 0 || csr_value.CBIE == 1 || csr_value.CBIE == 3) {
+         return csr_value.CBIE;
+       }
+@@ -155,6 +156,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_envcfg_access($encoding);
+       if (CSR[menvcfg].SSE == 0 || CSR[henvcfg].SSE == 0){
+         return 0;
+       }
+@@ -207,6 +209,7 @@ fields:
+     type: RW
+     reset_value: 0
+ sw_read(): |
++  check_stateen0_envcfg_access($encoding);
+   Bits<64> value = $bits(CSR[senvcfg]);
+   if (implemented?(ExtensionName::Zicfiss) && (CSR[menvcfg].SSE == 0 || CSR[henvcfg].SSE == 0)) {
+     # senvcfg.SSE must read-as-zero
+diff --git a/spec/std/isa/csr/sstateen0.yaml b/spec/std/isa/csr/sstateen0.yaml
+index c54231e0f5..3930ee8f39 100644
+--- a/spec/std/isa/csr/sstateen0.yaml
++++ b/spec/std/isa/csr/sstateen0.yaml
+@@ -70,6 +70,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].JVT == 1'b0){
+         return 0;
+       }
+@@ -94,6 +95,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].FCSR == 1'b0){
+         return 0;
+       }
+@@ -111,6 +113,7 @@ fields:
+     type: RW
+     reset_value: UNDEFINED_LEGAL
+     sw_write(csr_value): |
++      check_stateen0_se0_access($encoding);
+       if (CSR[mstateen0].C == 1'b0){
+         return 0;
+       }
+@@ -119,6 +122,7 @@ fields:
+       }
+       return csr_value.C;
+ sw_read(): |
++  check_stateen0_se0_access($encoding);
+   # For every bit in an mstateen CSR that is zero, the same bit
+   # appears as read-only zero in the matching sstateen CSR.
+   Bits<64> mstateen0_mask = $bits(CSR[mstateen0]);
+diff --git a/spec/std/isa/isa/globals.isa b/spec/std/isa/isa/globals.isa
+index 0981bb0975..04168128b9 100644
+--- a/spec/std/isa/isa/globals.isa
++++ b/spec/std/isa/isa/globals.isa
+@@ -3306,3 +3306,45 @@ function check_zcmt_enabled {
+       }
+   }
+ }
++
++function check_stateen0_se0_access {
++  arguments
++    Bits<INSTR_ENC_SIZE> encoding
++  description {
++    If the Smstateen extension is implemented, the SE0 bit in `mstateen0` controls access to the
++    `hstateen0`, `hstateen0h`, and `sstateen0` CSRs, and the SE0 bit in `hstateen0` controls
++    access to the `sstateen0` CSR from VS-mode. A blocked access raises an illegal-instruction
++    trap, or a virtual-instruction trap when only `hstateen0` blocks it.
++  }
++  body {
++    if (implemented?(ExtensionName::Smstateen)) {
++      if (mode() != PrivilegeMode::M && CSR[mstateen0].SE0 == 1'b0) {
++        raise(ExceptionCode::IllegalInstruction, mode(), encoding);
++      }
++      if (implemented?(ExtensionName::H) && mode() == PrivilegeMode::VS && CSR[hstateen0].SE0 == 1'b0) {
++        raise(ExceptionCode::VirtualInstruction, mode(), encoding);
++      }
++    }
++  }
++}
++
++function check_stateen0_envcfg_access {
++  arguments
++    Bits<INSTR_ENC_SIZE> encoding
++  description {
++    If the Smstateen extension is implemented, the ENVCFG bit in `mstateen0` controls access to the
++    `henvcfg`, `henvcfgh`, and `senvcfg` CSRs, and the ENVCFG bit in `hstateen0` controls access to
++    the `senvcfg` CSR from VS-mode. A blocked access raises an illegal-instruction trap, or a
++    virtual-instruction trap when only `hstateen0` blocks it.
++  }
++  body {
++    if (implemented?(ExtensionName::Smstateen)) {
++      if (mode() != PrivilegeMode::M && CSR[mstateen0].ENVCFG == 1'b0) {
++        raise(ExceptionCode::IllegalInstruction, mode(), encoding);
++      }
++      if (implemented?(ExtensionName::H) && mode() == PrivilegeMode::VS && CSR[hstateen0].ENVCFG == 1'b0) {
++        raise(ExceptionCode::VirtualInstruction, mode(), encoding);
++      }
++    }
++  }
++}

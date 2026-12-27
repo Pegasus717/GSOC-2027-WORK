@@ -1,0 +1,85 @@
+diff --git a/pkg/config/config.go b/pkg/config/config.go
+index aa39b65354..20e4d9a735 100644
+--- a/pkg/config/config.go
++++ b/pkg/config/config.go
+@@ -632,6 +632,11 @@ func LoadConfigOptional(path string, errNotFound bool) (Config, error) {
+ 		return Config{}, err
+ 	}
+ 
++	// The default above only applies when the key is absent, not when it is set to "".
++	if httpExporter := config.Exporters.HTTPExporterConfig; httpExporter != nil && httpExporter.Method == "" {
++		httpExporter.Method = exporterconfig.DefaultMethod
++	}
++
+ 	if config.SandboxPolicyGateway.Enabled && !config.EnableSandboxPolicy {
+ 		return Config{}, fmt.Errorf("sandboxPolicyGatewayEnabled requires sandboxPolicyEnabled")
+ 	}
+diff --git a/pkg/networkstream/v1/network_stream_method_test.go b/pkg/networkstream/v1/network_stream_method_test.go
+new file mode 100644
+index 0000000000..de3620dbff
+--- /dev/null
++++ b/pkg/networkstream/v1/network_stream_method_test.go
+@@ -0,0 +1,51 @@
++package networkstream
++
++import (
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/armosec/armoapi-go/armotypes"
++	"github.com/kubescape/node-agent/pkg/config"
++	"github.com/spf13/viper"
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++)
++
++// The method is optional in config.json and its documented default is POST.
++func TestSendNetworkEvent_MethodFromLoadedConfig(t *testing.T) {
++	for _, tc := range []struct{ name, method, want string }{
++		{"not set", "", http.MethodPost},
++		{"empty", `, "method": ""`, http.MethodPost},
++		{"set", `, "method": "PUT"`, http.MethodPut},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			var got string
++			server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { got = r.Method }))
++			defer server.Close()
++			viper.Reset()
++			t.Cleanup(viper.Reset)
++			dir := t.TempDir()
++			body := `{"exporters": {"httpExporterConfig": {"url": "` + server.URL + `"` + tc.method + `}}}`
++			require.NoError(t, os.WriteFile(filepath.Join(dir, "config.json"), []byte(body), 0o600))
++			cfg, err := config.LoadConfig(dir)
++			require.NoError(t, err)
++
++			// KubernetesMode is off while constructing so no k8s inventory is needed.
++			cfg.KubernetesMode = false
++			ns, err := NewNetworkStream(t.Context(), cfg, nil, stubResolver{}, testNodeName, nil, true, nil)
++			require.NoError(t, err)
++			ns.cfg.KubernetesMode = true
++
++			require.NoError(t, ns.sendNetworkEvent(&armotypes.NetworkStream{Entities: map[string]armotypes.NetworkStreamEntity{
++				testNodeName: {
++					Kind:     armotypes.NetworkStreamEntityKindHost,
++					Outbound: map[string]armotypes.NetworkStreamEvent{"1.2.3.4/443/TCP": {}},
++				},
++			}}))
++			assert.Equal(t, tc.want, got)
++		})
++	}
++}
+diff --git a/pkg/nodeprofilemanager/v1/default_method_test.go b/pkg/nodeprofilemanager/v1/default_method_test.go
+index 6de1584b23..503696ca31 100644
+--- a/pkg/nodeprofilemanager/v1/default_method_test.go
++++ b/pkg/nodeprofilemanager/v1/default_method_test.go
+@@ -21,6 +21,7 @@ import (
+ func TestSendProfile_MethodFromLoadedConfig(t *testing.T) {
+ 	for _, tc := range []struct{ name, method, want string }{
+ 		{"not set", "", http.MethodPost},
++		{"empty", `, "method": ""`, http.MethodPost},
+ 		{"set", `, "method": "PUT"`, http.MethodPut},
+ 	} {
+ 		t.Run(tc.name, func(t *testing.T) {

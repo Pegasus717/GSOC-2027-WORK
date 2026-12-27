@@ -1,0 +1,99 @@
+diff --git a/pkg/functions/repository.go b/pkg/functions/repository.go
+index 097e70e0d9..e7f3bba4c0 100644
+--- a/pkg/functions/repository.go
++++ b/pkg/functions/repository.go
+@@ -3,6 +3,7 @@ package functions
+ import (
+ 	"errors"
+ 	"fmt"
++	"maps"
+ 	"net/url"
+ 	"os"
+ 	"path"
+@@ -406,6 +407,8 @@ func loadRuntimeConfig(fs filesystem.Filesystem, repoCfg repoConfig, runtime str
+ 		return // errors other than "Not found" are legitimate
+ 	}
+ 	defer file.Close()
++	// Decoding adds to an existing map, so use a copy to not alter the parent's
++	runtimeCfg.BuilderImages = maps.Clone(runtimeCfg.BuilderImages)
+ 	err = yaml.NewDecoder(file).Decode(&runtimeCfg)
+ 	return
+ }
+@@ -427,6 +430,8 @@ func loadTemplateConfig(fs filesystem.Filesystem, repoCfg repoConfig, runtimeCfg
+ 		return
+ 	}
+ 	defer file.Close()
++	// Decoding adds to an existing map, so use a copy to not alter the parent's
++	tplCfg.BuilderImages = maps.Clone(tplCfg.BuilderImages)
+ 	err = yaml.NewDecoder(file).Decode(&tplCfg)
+ 	return
+ }
+diff --git a/pkg/functions/repository_test.go b/pkg/functions/repository_test.go
+index a7e4f027c7..59c48c356e 100644
+--- a/pkg/functions/repository_test.go
++++ b/pkg/functions/repository_test.go
+@@ -1,6 +1,8 @@
+ package functions_test
+ 
+ import (
++	"os"
++	"path/filepath"
+ 	"testing"
+ 
+ 	"github.com/google/go-cmp/cmp"
+@@ -129,3 +131,55 @@ func TestRepository_Inheritance(t *testing.T) {
+ 		t.Fatalf("Template-level Buildpack differs (-want, +got): %s", diff)
+ 	}
+ }
++
++// TestRepository_BuilderImagesIsolated ensures that builder images set in the
++// manifest of one runtime or template do not leak into its siblings.
++func TestRepository_BuilderImagesIsolated(t *testing.T) {
++	root := t.TempDir()
++	for file, content := range map[string]string{
++		"manifest.yaml":           "builderImages:\n  pack: example.com/repo\n  s2i: example.com/repo-s2i\n",
++		"go/manifest.yaml":        "builderImages:\n  pack: example.com/go\n",
++		"go/events/manifest.yaml": "builderImages:\n  pack: example.com/go-events\n",
++		"go/http/handle.go":       "package function\n",
++		"node/http/index.js":      "",
++	} {
++		file = filepath.Join(root, filepath.FromSlash(file))
++		if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(file, []byte(content), 0644); err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	repo, err := fn.NewRepository("", "file://"+filepath.ToSlash(root))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	tests := []struct {
++		runtime  string
++		template string
++		pack     string
++	}{
++		{"go", "events", "example.com/go-events"},
++		{"go", "http", "example.com/go"},
++		{"node", "http", "example.com/repo"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.runtime+"/"+tt.template, func(t *testing.T) {
++			template, err := repo.Template(tt.runtime, tt.template)
++			if err != nil {
++				t.Fatal(err)
++			}
++			f := fn.Function{Root: t.TempDir()}
++			if err = template.Write(t.Context(), &f); err != nil {
++				t.Fatal(err)
++			}
++			want := map[string]string{"pack": tt.pack, "s2i": "example.com/repo-s2i"}
++			if diff := cmp.Diff(want, f.Build.BuilderImages); diff != "" {
++				t.Errorf("unexpected builder images (-want, +got): %v", diff)
++			}
++		})
++	}
++}
