@@ -1,51 +1,9 @@
 # GSoC 2027 work
 
-Open-source contributions by Raghu ([Pegasus717](https://github.com/Pegasus717)) and Santosh ([wildwolf07](https://github.com/wildwolf07)) before Google Summer of Code 2027. Each person works on their own issues and PRs.
+Open-source contributions before Google Summer of Code 2027. Each person has their own folder with their work and PR tracking.
 
-## Status
-
-<!-- status start -->
-Last checked: 2026-12-27
-
-| Person | Merged | In discussion | Waiting for review | Total |
-|---|---|---|---|---|
-| Raghu | 6 | 2 | 5 | 13 |
-| Santosh | 6 | 0 | 21 | 27 |
-<!-- status end -->
-
-- **Raghu:** [all PRs and organizations](raghu/README.md)
-- **Santosh:** [all PRs and organizations](santosh/README.md)
-- **Changes over time:** [HISTORY.md](HISTORY.md)
-
-What the statuses mean:
-
-| Status | Meaning |
-|---|---|
-| Waiting for review | No person from the project has answered yet |
-| In discussion | Someone commented, without approving or asking for changes |
-| Changes requested | A reviewer asked for changes |
-| Approved | A reviewer approved it, not merged yet |
-| Merged / Closed | Finished |
-
-## Folders
-
-```
-raghu/ or santosh/
-  README.md                  status of every PR, organizations, next steps
-  <organization>/<repository>/
-    README.md                problem, change, tests and status of each PR
-    pr-<number>.diff         the code of the PR
-data/prs.json                notes about each PR
-scripts/update.py            reads the live status and rebuilds the pages
-```
-
-## Updating
-
-1. For a new PR, add an entry to `data/prs.json`.
-2. Run `python scripts/update.py`. It needs the [GitHub CLI](https://cli.github.com), signed in.
-3. Commit and push.
-
-The script writes the status tables, repository pages and diffs, so edit `data/prs.json` instead of those.
+- [raghu](raghu/README.md): Raghu ([Pegasus717](https://github.com/Pegasus717))
+- [santosh](santosh/README.md): Santosh ([wildwolf07](https://github.com/wildwolf07))
 
 ## GSoC 2027 dates
 

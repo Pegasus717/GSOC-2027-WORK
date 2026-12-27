@@ -7,9 +7,9 @@ GitHub: [wildwolf07](https://github.com/wildwolf07)
 <!-- status start -->
 Last checked: 2026-12-27
 
-| Person | Merged | Waiting for review | Total |
-|---|---|---|---|
-| Santosh | 6 | 21 | 27 |
+| Merged | Waiting for review | Total |
+|---|---|---|
+| 6 | 21 | 27 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -70,3 +70,21 @@ Past years only. None is confirmed for 2027.
 | NumFOCUS | 2024–2026 | [cvxpy/cvxpy](https://github.com/cvxpy/cvxpy). Not known if CVXPY offers a project |
 
 The other organizations in the table above have not been checked for GSoC here.
+
+## Statuses
+
+| Status | Meaning |
+|---|---|
+| Waiting for review | No person from the project has answered yet |
+| In discussion | Someone commented, without approving or asking for changes |
+| Changes requested | A reviewer asked for changes |
+| Approved | A reviewer approved it, not merged yet |
+| Merged / Closed | Finished |
+
+Status changes are listed in [HISTORY.md](HISTORY.md).
+
+## Files
+
+- `<organization>/<repository>/`: a page about each PR and its code
+- `prs.json`: notes about each PR. Add new PRs here
+- `update.py`: reads the live status from GitHub and rebuilds the pages. Needs the [GitHub CLI](https://cli.github.com), signed in

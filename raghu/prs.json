@@ -1,0 +1,132 @@
+[
+  {
+    "org": "Kiwix / openZIM",
+    "repo": "openzim/python-scraperlib",
+    "number": 459,
+    "summary": "Title and language are not found in HTML files that are not UTF-8",
+    "change": "When UTF-8 decoding fails, the raw bytes go to BeautifulSoup, which detects the encoding.",
+    "tests": "4 new cases fail before the fix. After it, 1,239 tests pass and 35 are skipped. The download, image and video tests were not run.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "gprMax",
+    "repo": "gprMax/gprMax",
+    "number": 1185,
+    "summary": "The STL converter skips `.STL` files in a folder",
+    "change": "The file extension is matched in upper and lower case.",
+    "tests": "3 new tests fail before the fix. After it, all 36 STL tests and 214 neighbouring tests pass. Solver tests were not run.",
+    "next": "Open no other gprMax PR until this one is closed (project rule)",
+    "issue": ""
+  },
+  {
+    "org": "SageMath",
+    "repo": "sagemath/sage",
+    "number": 43452,
+    "summary": "A labelled Dyck word cannot be turned back into a parking function",
+    "change": "`from_labelled_dyck_word` now also accepts Python ints.",
+    "tests": "The new doctest fails before the fix. All doctests in the file pass after it.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "NumFOCUS (PySAL)",
+    "repo": "pysal/mapclassify",
+    "number": 340,
+    "summary": "`PrettyBreaks` leaves a class out of its fit scores",
+    "change": "`k` is now set to the real number of classes.",
+    "tests": "The new test fails before the fix. All 64 tests in the two main test files pass after it.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "Kubescape",
+    "repo": "kubescape/k8s-interface",
+    "number": 203,
+    "summary": "`ImageInfoToSlug` panics on long image names",
+    "change": "The length check now uses the cleaned name, which is the one that gets cut.",
+    "tests": "New test for lengths around the limit. `go test ./...` passes.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "Kubescape",
+    "repo": "kubescape/node-agent",
+    "number": 1398,
+    "summary": "An empty HTTP exporter method sends GET instead of POST",
+    "change": "`LoadConfig` sets an empty method to POST.",
+    "tests": "New tests fail before the fix and pass after it.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "Kubescape",
+    "repo": "kubescape/operator",
+    "number": 706,
+    "summary": "A test misses indirect copies of the CronJob setup",
+    "change": "The test now finds all three forms of a copy. Only tests change.",
+    "tests": "A second new test adds a copy and checks that it is found.",
+    "next": "",
+    "issue": "kubescape/operator#704"
+  },
+  {
+    "org": "Kubescape",
+    "repo": "kubescape/storage",
+    "number": 606,
+    "summary": "A test searched source text instead of checking behaviour",
+    "change": "Replaced with tests of the JSON conversion and its errors. Only tests change.",
+    "tests": "Checked by adding a bug, which the new tests find.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "Knative",
+    "repo": "knative/func",
+    "number": 4350,
+    "summary": "`builderImages` of one template changes other templates",
+    "change": "The map is copied before a manifest is decoded into it.",
+    "tests": "The new test fails before the fix. Unit tests pass. Integration tests were not run.",
+    "next": "",
+    "issue": "knative/func#4341"
+  },
+  {
+    "org": "Knative",
+    "repo": "knative/func",
+    "number": 4355,
+    "summary": "Building with another builder overwrites the configured image",
+    "change": "The default image is only saved when the user sets it.",
+    "tests": "The new test fails before the fix for `build` and `deploy`. Integration tests were not run.",
+    "next": "",
+    "issue": "knative/func#4340"
+  },
+  {
+    "org": "Chaos Mesh",
+    "repo": "chaos-mesh/chaos-mesh",
+    "number": 5363,
+    "summary": "Disks can be restored with the settings of another disk",
+    "change": "Each disk is decoded into its own variable and saved only once.",
+    "tests": "New tests are part of the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenKruise",
+    "repo": "openkruise/kruise",
+    "number": 2744,
+    "summary": "Volume expansion is accepted when the storage class does not allow it",
+    "change": "The webhook now uses the same check as the controller.",
+    "tests": "New tests are part of the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "RISC-V",
+    "repo": "riscv/riscv-unified-db",
+    "number": 3028,
+    "summary": "Access checks for two `mstateen0`/`hstateen0` bits are missing",
+    "change": "Two helpers check the bits when the affected registers are read or written.",
+    "tests": "",
+    "next": "",
+    "issue": ""
+  }
+]

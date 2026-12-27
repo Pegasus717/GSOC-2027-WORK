@@ -1,7 +1,7 @@
-"""Read the state of every PR in data/prs.json from GitHub and rebuild the pages.
+"""Read the state of every PR in prs.json from GitHub and rebuild the pages in this folder.
 
 Needs Python 3 and the GitHub CLI (https://cli.github.com), signed in.
-Run from the main folder:  python scripts/update.py
+Run:  python update.py
 """
 import json
 import subprocess
@@ -9,8 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-PEOPLE = {"raghu": ("Raghu", "Pegasus717"), "santosh": ("Santosh", "wildwolf07")}
+ROOT = Path(__file__).resolve().parent
+NAME, LOGIN = "Santosh", "wildwolf07"
 STATUSES = ["Merged", "Approved", "Changes requested", "In discussion", "Waiting for review", "Closed"]
 FIELDS = "title,state,createdAt,mergedAt,closedAt,baseRefName,additions,deletions,reviews,comments"
 BOTS = ("bot", "copilot", "coderabbit", "codecov", "codacy", "claassistant", "easycla", "prow", "dashboard", "github-actions")
@@ -53,7 +53,7 @@ def fetch(pr):
     ended = live["mergedAt"] or live["closedAt"] or ""
     return {
         "title": live["title"],
-        "status": status_of(live, PEOPLE[pr["person"]][1]),
+        "status": status_of(live, LOGIN),
         "opened": live["createdAt"][:10],
         "ended": ended[:10],
         "base": live["baseRefName"],
@@ -70,13 +70,14 @@ def url(pr):
     return f"https://github.com/{pr['repo']}/pull/{pr['number']}"
 
 
-def counts_table(groups):
-    used = [s for s in STATUSES if any(p["status"] == s for prs in groups.values() for p in prs)]
-    rows = ["| Person | " + " | ".join(used) + " | Total |", "|---|" + "---|" * (len(used) + 1)]
-    for name, prs in groups.items():
-        numbers = [str(sum(p["status"] == s for p in prs)) for s in used]
-        rows.append(f"| {name} | " + " | ".join(numbers) + f" | {len(prs)} |")
-    return "\n".join(rows)
+def counts_table(prs):
+    used = [s for s in STATUSES if any(p["status"] == s for p in prs)]
+    numbers = [str(sum(p["status"] == s for p in prs)) for s in used]
+    return "\n".join([
+        "| " + " | ".join(used) + " | Total |",
+        "|---" * (len(used) + 1) + "|",
+        "| " + " | ".join(numbers) + f" | {len(prs)} |",
+    ])
 
 
 def pr_table(prs):
@@ -88,7 +89,7 @@ def pr_table(prs):
 
 def repo_page(prs):
     first = prs[0]
-    text = f"# {first['repo']}\n\nOrganization: {first['org']} · Contributor: {PEOPLE[first['person']][0]} ([{PEOPLE[first['person']][1]}](https://github.com/{PEOPLE[first['person']][1]})) · Repository: [{first['repo']}](https://github.com/{first['repo']})\n"
+    text = f"# {first['repo']}\n\nOrganization: {first['org']} · Contributor: {NAME} ([{LOGIN}](https://github.com/{LOGIN})) · Repository: [{first['repo']}](https://github.com/{first['repo']})\n"
     for p in prs:
         dates = f"opened {p['opened']}" + (f", {p['status'].lower()} {p['ended']}" if p["ended"] else "")
         text += f"\n## [#{p['number']}]({url(p)}): {p['title']}\n\n- **Status:** {p['status']} ({dates})\n- **Problem:** {p['summary']}\n- **Change:** {p['change']}\n"
@@ -111,8 +112,8 @@ def replace_part(path, name, text):
 
 
 def main():
-    notes = json.loads((ROOT / "data/prs.json").read_text(encoding="utf-8"))
-    state_file = ROOT / "data/status.json"
+    notes = json.loads((ROOT / "prs.json").read_text(encoding="utf-8"))
+    state_file = ROOT / "status.json"
     old = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
     with ThreadPoolExecutor(8) as pool:
         results = list(pool.map(fetch, notes))
@@ -125,20 +126,16 @@ def main():
         state[key] = live
         before = old.get(key, {}).get("status")
         if old and before != pr["status"]:
-            changes.append(f"- {today}: {PEOPLE[pr['person']][0]}, [{key}]({url(pr)}): {before or 'new'} → {pr['status']}")
-        write(ROOT / pr["person"] / pr["repo"] / f"pr-{pr['number']}.diff", diff)
+            changes.append(f"- {today}: [{key}]({url(pr)}): {before or 'new'} → {pr['status']}")
+        write(ROOT / pr["repo"] / f"pr-{pr['number']}.diff", diff)
     write(state_file, json.dumps(state, indent=2, ensure_ascii=False))
 
-    groups = {}
-    for person, (name, _) in PEOPLE.items():
-        mine = [p for p in prs if p["person"] == person]
-        groups[name] = mine
-        for repo in {p["repo"] for p in mine}:
-            write(ROOT / person / repo / "README.md", repo_page([p for p in mine if p["repo"] == repo]))
-        replace_part(ROOT / person / "README.md", "status", f"Last checked: {today}\n\n{counts_table({name: mine})}\n\n{pr_table(mine)}")
-        todo = [f"- [ ] [{p['repo']}#{p['number']}]({url(p)}): {p['next']}" for p in mine if p["next"] and not p["ended"]]
-        replace_part(ROOT / person / "README.md", "todo", "\n".join(todo) or "Nothing open.")
-    replace_part(ROOT / "README.md", "status", f"Last checked: {today}\n\n{counts_table(groups)}")
+    for repo in {p["repo"] for p in prs}:
+        write(ROOT / repo / "README.md", repo_page([p for p in prs if p["repo"] == repo]))
+    todo = [f"- [ ] [{p['repo']}#{p['number']}]({url(p)}): {p['next']}" for p in prs if p["next"] and not p["ended"]]
+    page = ROOT / "README.md"
+    replace_part(page, "status", f"Last checked: {today}\n\n{counts_table(prs)}\n\n{pr_table(prs)}")
+    replace_part(page, "todo", "\n".join(todo) or "Nothing open.")
     if changes:
         history = ROOT / "HISTORY.md"
         write(history, history.read_text(encoding="utf-8").rstrip("\n") + "\n" + "\n".join(changes))

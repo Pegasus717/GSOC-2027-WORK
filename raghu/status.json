@@ -1,0 +1,106 @@
+{
+  "openzim/python-scraperlib#459": {
+    "title": "Find title and language in HTML files that are not UTF-8",
+    "status": "Waiting for review",
+    "opened": "2026-12-25",
+    "ended": "",
+    "base": "main",
+    "lines": "+61 -6"
+  },
+  "gprMax/gprMax#1185": {
+    "title": "Convert .STL files when STLtoVoxel is given a folder",
+    "status": "Waiting for review",
+    "opened": "2026-12-25",
+    "ended": "",
+    "base": "master",
+    "lines": "+35 -1"
+  },
+  "sagemath/sage#43452": {
+    "title": "Make from_labelled_dyck_word accept the output of to_labelled_dyck_word",
+    "status": "Waiting for review",
+    "opened": "2026-12-27",
+    "ended": "",
+    "base": "develop",
+    "lines": "+10 -1"
+  },
+  "pysal/mapclassify#340": {
+    "title": "Set k to the number of classes in PrettyBreaks",
+    "status": "Waiting for review",
+    "opened": "2026-12-27",
+    "ended": "",
+    "base": "main",
+    "lines": "+11 -0"
+  },
+  "kubescape/k8s-interface#203": {
+    "title": "fix(names): don't panic on long image names in ImageInfoToSlug",
+    "status": "Merged",
+    "opened": "2026-12-23",
+    "ended": "2026-12-23",
+    "base": "main",
+    "lines": "+24 -1"
+  },
+  "kubescape/node-agent#1398": {
+    "title": "fix(config): use POST when the HTTP exporter method is empty",
+    "status": "Merged",
+    "opened": "2026-12-24",
+    "ended": "2026-12-26",
+    "base": "main",
+    "lines": "+57 -0"
+  },
+  "kubescape/operator#706": {
+    "title": "test(mainhandler): find indirect copies of the CronJob setup",
+    "status": "Merged",
+    "opened": "2026-12-24",
+    "ended": "2026-12-26",
+    "base": "main",
+    "lines": "+114 -13"
+  },
+  "kubescape/storage#606": {
+    "title": "test(storage): check the JSON conversion of generated objects",
+    "status": "Merged",
+    "opened": "2026-12-24",
+    "ended": "2026-12-26",
+    "base": "main",
+    "lines": "+122 -9"
+  },
+  "knative/func#4350": {
+    "title": "fix: keep builderImages from leaking between templates",
+    "status": "Merged",
+    "opened": "2026-12-23",
+    "ended": "2026-12-25",
+    "base": "main",
+    "lines": "+59 -0"
+  },
+  "knative/func#4355": {
+    "title": "fix: keep the builder image configured for another builder",
+    "status": "Merged",
+    "opened": "2026-12-24",
+    "ended": "2026-12-25",
+    "base": "main",
+    "lines": "+72 -3"
+  },
+  "chaos-mesh/chaos-mesh#5363": {
+    "title": "fix(gcpchaos): restore each disk with its own settings after disk-loss",
+    "status": "In discussion",
+    "opened": "2026-12-22",
+    "ended": "",
+    "base": "master",
+    "lines": "+175 -10"
+  },
+  "openkruise/kruise#2744": {
+    "title": "fix(statefulset): reject volume expansion when the storage class does not set it",
+    "status": "Waiting for review",
+    "opened": "2026-12-22",
+    "ended": "",
+    "base": "master",
+    "lines": "+44 -1"
+  },
+  "riscv/riscv-unified-db#3028": {
+    "title": "fix(csr): check mstateen0/hstateen0 SE0 and ENVCFG on CSR access",
+    "status": "In discussion",
+    "opened": "2026-12-18",
+    "ended": "",
+    "base": "main",
+    "lines": "+70 -0"
+  }
+}
