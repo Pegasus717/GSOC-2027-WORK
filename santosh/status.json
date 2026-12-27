@@ -81,11 +81,11 @@
   },
   "cvxpy/cvxpy#3849": {
     "title": "Fix tv of row and column matrices",
-    "status": "Waiting for review",
+    "status": "Changes requested",
     "opened": "2026-12-27",
     "ended": "",
     "base": "master",
-    "lines": "+27 -5"
+    "lines": "+81 -6"
   },
   "oras-project/oras-go#1951": {
     "title": "fix(file): detect replaced files in Fetch",

@@ -29,7 +29,7 @@
     "opened": "2026-12-27",
     "ended": "",
     "base": "main",
-    "lines": "+11 -0"
+    "lines": "+39 -0"
   },
   "kubescape/k8s-interface#203": {
     "title": "fix(names): don't panic on long image names in ImageInfoToSlug",

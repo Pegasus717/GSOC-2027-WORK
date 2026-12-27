@@ -1,8 +1,35 @@
+diff --git a/cvxpy/atoms/norm1.py b/cvxpy/atoms/norm1.py
+index 97a4c1e418..d34ebf9de4 100644
+--- a/cvxpy/atoms/norm1.py
++++ b/cvxpy/atoms/norm1.py
+@@ -132,8 +132,11 @@ def _column_grad(self, value):
+             A NumPy ndarray matrix or None.
+         """
+         rows = value.size
+-        D_null = sp.csc_array((rows, 1), dtype='float64')
+         value = value.reshape((rows, 1))
++        if np.iscomplexobj(value):
++            # d|z| = Re(conj(sign(z)) dz), where sign(z) = z/|z|.
++            return np.conj(np.sign(value))
++        D_null = sp.csc_array((rows, 1), dtype='float64')
+         D_null += (value > 0)
+         D_null -= (value < 0)
+         return D_null
 diff --git a/cvxpy/atoms/total_variation.py b/cvxpy/atoms/total_variation.py
-index 41ce826c10..9775456d48 100644
+index 41ce826c10..fdde79e78d 100644
 --- a/cvxpy/atoms/total_variation.py
 +++ b/cvxpy/atoms/total_variation.py
-@@ -52,11 +52,15 @@ def tv(value, *args) -> Expression:
+@@ -40,6 +40,9 @@ def tv(value, *args) -> Expression:
+         An Expression representing the total variation.
+     """
+     value = Expression.cast(value)
++    # A single row or column is a vector.
++    if value.ndim == 2 and 1 in value.shape and not args:
++        value = reshape(value, (value.size,), order='F')
+     if value.ndim == 0:
+         raise ValueError("tv cannot take a scalar argument.")
+     # L1 norm for vectors.
+@@ -52,11 +55,17 @@ def tv(value, *args) -> Expression:
          values = [value] + list(args)
          diffs = []
          for mat in values:
@@ -11,6 +38,8 @@ index 41ce826c10..9775456d48 100644
 -                mat[1:rows, 0:cols-1] - mat[0:rows-1, 0:cols-1],
 -            ]
 -        length = diffs[0].shape[0]*diffs[1].shape[1]
++            if mat.shape != value.shape:
++                raise ValueError("All matrices passed to tv must have the same shape.")
 +            if rows == 1 or cols == 1:
 +                # Row and column vectors only have a gradient in one direction.
 +                diffs.append(mat[:, 1:] - mat[:, :-1] if rows == 1 else mat[1:, :] - mat[:-1, :])
@@ -24,7 +53,7 @@ index 41ce826c10..9775456d48 100644
          return sum(norm(stacked, p=2, axis=0))
      else:
 diff --git a/cvxpy/tests/test_atoms.py b/cvxpy/tests/test_atoms.py
-index 6b04bd24a0..d6dbef77f3 100644
+index 6b04bd24a0..930d752d2b 100644
 --- a/cvxpy/tests/test_atoms.py
 +++ b/cvxpy/tests/test_atoms.py
 @@ -2724,6 +2724,24 @@ def test_lambda_max(self) -> None:
@@ -52,3 +81,52 @@ index 6b04bd24a0..d6dbef77f3 100644
      def test_diff(self) -> None:
          """Test the diff atom.
          """
+@@ -3833,3 +3851,48 @@ def test_geo_mean_rejects_invalid_weights(approx, weights) -> None:
+     """Check that constructing either mean rejects negative and all-zero weights."""
+     with pytest.raises(ValueError, match="powers must be nonnegative and not all zero"):
+         cp.geo_mean(cp.Variable(3), weights, approx=approx)
++
++
++@pytest.mark.parametrize("shape", [(1, 4), (4, 1)], ids=["row", "column"])
++def test_tv_single_channel_qp(shape) -> None:
++    """The tv of one row or column is a QP, like the tv of a vector.
++
++    The optimum is x == 2, so the objective is 1 + 1 + 4 + 4 = 10.
++    """
++    x = cp.Variable(shape)
++    v = np.array([1., 3., 0., 4.]).reshape(shape)
++    prob = cp.Problem(cp.Minimize(cp.sum_squares(x - v) + 5 * cp.tv(x)))
++    assert prob.is_qp()
++    assert prob.solve(solver=cp.OSQP) == pytest.approx(10, abs=1e-4)
++
++
++@pytest.mark.parametrize("shape", [(2, 3), (5, 1), (5,)], ids=["equal_edges", "column", "vector"])
++def test_tv_rejects_mismatched_channels(shape) -> None:
++    """Matrices of different shapes raise an error, even with equal numbers of differences."""
++    with pytest.raises(ValueError, match="same shape"):
++        cp.tv(np.zeros((1, 5)), np.zeros(shape))
++
++
++@pytest.mark.parametrize("row", [False, True])
++@pytest.mark.parametrize("n", [2, 3])
++def test_complex_tv_support(row, n) -> None:
++    """Linearizing the tv of a complex row or column gives a lower bound."""
++    x = cp.Variable(2, value=[0., 1.])
++    z = cp.vstack([0., cp.sum(x), 0.]) + 1j * np.arange(3.)[:, None]
++    z = z[:n, :]
++    f = cp.tv(z.T if row else z)
++    line = cp.real(cp.linearize(f))
++    x.value = [0., 2.]
++    np.testing.assert_allclose(f.value, (n - 1) * np.sqrt(5))
++    assert line.value.item() <= f.value
++
++
++def test_complex_tv_support_imaginary() -> None:
++    """The lower bound also holds when the variable is in the imaginary part."""
++    x = cp.Variable(2, value=[0., 1.])
++    f = cp.tv(cp.hstack([0., 1. + 1j * cp.sum(x)]))
++    line = cp.real(cp.linearize(f))
++    x.value = [0., 2.]
++    np.testing.assert_allclose(f.value, np.sqrt(5))
++    np.testing.assert_allclose(line.value, 1.5 * np.sqrt(2))
++    assert line.value.item() <= f.value

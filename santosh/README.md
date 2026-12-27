@@ -7,9 +7,9 @@ GitHub: [wildwolf07](https://github.com/wildwolf07)
 <!-- status start -->
 Last checked: 2026-12-27
 
-| Merged | Waiting for review | Total |
-|---|---|---|
-| 6 | 21 | 27 |
+| Merged | Changes requested | Waiting for review | Total |
+|---|---|---|---|
+| 6 | 1 | 20 | 27 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -23,7 +23,7 @@ Last checked: 2026-12-27
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#53](https://github.com/merledu/ai4org/pull/53) | The evaluation fails with an empty question list | Waiting for review | 2026-12-19 |  |
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#54](https://github.com/merledu/ai4org/pull/54) | An empty corpus gives an unclear error | Waiting for review | 2026-12-22 |  |
 | MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#47](https://github.com/merledu/rv-sparse/pull/47) | Skew-symmetric Matrix Market files are loaded wrong | Waiting for review | 2026-12-18 |  |
-| NumFOCUS (CVXPY) | [cvxpy/cvxpy](cvxpy/cvxpy/) | [#3849](https://github.com/cvxpy/cvxpy/pull/3849) | Total variation of a row or column matrix is always 0 | Waiting for review | 2026-12-27 |  |
+| NumFOCUS (CVXPY) | [cvxpy/cvxpy](cvxpy/cvxpy/) | [#3849](https://github.com/cvxpy/cvxpy/pull/3849) | Total variation of a row or column matrix is always 0 | Changes requested | 2026-12-27 |  |
 | Open Policy Agent | [open-policy-agent/java-opa-sdk](open-policy-agent/java-opa-sdk/) | [#387](https://github.com/open-policy-agent/java-opa-sdk/pull/387) | `to_number` accepts exponents that OPA rejects | Waiting for review | 2026-12-24 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#592](https://github.com/OpenPrinting/libcupsfilters/pull/592) | Text printing loses everything after unprintable characters | Merged | 2026-12-26 | 2026-12-26 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
@@ -45,7 +45,6 @@ Last checked: 2026-12-27
 ## Next steps
 
 <!-- todo start -->
-- [ ] [cvxpy/cvxpy#3849](https://github.com/cvxpy/cvxpy/pull/3849): Sign the contributor licence agreement (link in the PR)
 - [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Answer the 2 open review comments. The code changes are already pushed
 - [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Answer the 4 open review comments, and open an issue for re-recording the generated test recordings
 - [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Answer the 2 open review comments, and open an issue for re-recording the generated test recording

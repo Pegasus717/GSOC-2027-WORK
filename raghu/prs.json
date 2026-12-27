@@ -34,9 +34,9 @@
     "repo": "pysal/mapclassify",
     "number": 340,
     "summary": "`PrettyBreaks` leaves a class out of its fit scores",
-    "change": "`k` is now set to the real number of classes.",
+    "change": "`k` is now set to the real number of classes, and `update()` keeps the number that was requested.",
     "tests": "The new test fails before the fix. All 64 tests in the two main test files pass after it.",
-    "next": "Answer the maintainer's question about how this was found",
+    "next": "",
     "issue": ""
   },
   {

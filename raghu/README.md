@@ -32,7 +32,6 @@ Last checked: 2026-12-27
 
 <!-- todo start -->
 - [ ] [gprMax/gprMax#1185](https://github.com/gprMax/gprMax/pull/1185): Open no other gprMax PR until this one is closed (project rule)
-- [ ] [pysal/mapclassify#340](https://github.com/pysal/mapclassify/pull/340): Answer the maintainer's question about how this was found
 <!-- todo end -->
 - [ ] Read each patch and be able to explain it
 - [ ] Choose two or three organizations to stay with, and introduce yourself there

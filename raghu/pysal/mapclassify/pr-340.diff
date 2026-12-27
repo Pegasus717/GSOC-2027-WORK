@@ -1,20 +1,44 @@
 diff --git a/mapclassify/classifiers.py b/mapclassify/classifiers.py
-index 7c95608..eda412e 100644
+index 7c95608..2045525 100644
 --- a/mapclassify/classifiers.py
 +++ b/mapclassify/classifiers.py
-@@ -1547,6 +1547,7 @@ def __init__(self, y, k=5):
+@@ -1541,12 +1541,31 @@ def __init__(self, y, k=5):
+         minimum of the data.
+         """
+         self.k = k
++        self._requested_k = k
+         MapClassifier.__init__(self, y)
+         self.name = "Pretty"
+ 
      def _set_bins(self):
          bins = _pretty(self.y, self.k)
          self.bins = bins[1:]
 +        self.k = len(self.bins)
++
++    def update(self, y=None, inplace=False, **kwargs):
++        """Add data or change classification parameters.
++
++        Parameters
++        ----------
++        y : array_like or None, optional
++            Data to classify, by default None.
++        inplace : bool, optional
++            Whether to update this instance in place. If false, return a copy.
++            By default False.
++        **kwargs : dict
++            Additional parameters passed to the class constructor.
++        """
++        # ``k`` can differ from the requested number of classes
++        kwargs.setdefault("k", self._requested_k)
++        return MapClassifier.update(self, y, inplace, **kwargs)
  
  
  class BoxPlot(MapClassifier):
 diff --git a/mapclassify/tests/test_mapclassify.py b/mapclassify/tests/test_mapclassify.py
-index 935c521..778c947 100644
+index 935c521..b6db93c 100644
 --- a/mapclassify/tests/test_mapclassify.py
 +++ b/mapclassify/tests/test_mapclassify.py
-@@ -394,6 +394,16 @@ def test_pretty(self):
+@@ -394,6 +394,26 @@ def test_pretty(self):
          numpy.testing.assert_array_equal(res.counts, [57, 0, 0, 0, 1])
          numpy.testing.assert_array_equal(res.bins, list(range(1000, 6000, 1000)))
  
@@ -27,6 +51,16 @@ index 935c521..778c947 100644
 +        assert sum(len(c) for c in res.classes) == len(y)
 +        numpy.testing.assert_allclose(res.get_adcm(), 5.2)
 +        numpy.testing.assert_allclose(res.get_tss(), 9.01)
++
++    def test_pretty_update_keeps_requested_k(self):
++        y = numpy.array([-9.2, -4.6, 2.2, 7.8, 14.9, 15.1])
++        res = PrettyBreaks(y, k=3)
++        assert res.k == 2
++        numpy.testing.assert_array_equal(res.update().bins, res.bins)
++        assert res.update(k=6).k == PrettyBreaks(y, k=6).k
++        res.update(y=[1.0], inplace=True)
++        expected = PrettyBreaks(numpy.append(y, 1.0), k=3)
++        numpy.testing.assert_array_equal(res.bins, expected.bins)
 +
  
  class TestMapClassifier:

@@ -104,9 +104,9 @@
     "repo": "cvxpy/cvxpy",
     "number": 3849,
     "summary": "Total variation of a row or column matrix is always 0",
-    "change": "Rows and columns now give the same value as a vector.",
-    "tests": "The new test fails before the fix. `test_atoms.py` and `test_examples.py` pass. Benchmarks were not run.",
-    "next": "Sign the contributor licence agreement (link in the PR)",
+    "change": "Rows and columns now give the same value as a vector, matrices of different shapes raise an error, and the gradient is right for complex values.",
+    "tests": "The new tests fail before the fix. The tests for atoms, complex numbers, gradients and examples pass after it. Benchmarks were not run.",
+    "next": "",
     "issue": ""
   },
   {
