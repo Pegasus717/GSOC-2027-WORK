@@ -1,0 +1,67 @@
+diff --git a/hallucination_reduction/evaluation.py b/hallucination_reduction/evaluation.py
+index 234fe4f..de5be94 100644
+--- a/hallucination_reduction/evaluation.py
++++ b/hallucination_reduction/evaluation.py
+@@ -130,17 +130,19 @@ def evaluate_old_vs_new_generator(
+             {"question": qa.question, "gold": qa.answer, "old": old_out, "new": new_out}
+         )
+ 
+-    old_summary = {
+-        "exact_match_rate": old_metrics["exact"] / old_metrics["total"],
+-        "avg_f1": old_metrics["f1_sum"] / old_metrics["total"],
+-        "hallucination_rate": old_metrics["hallucinated"] / old_metrics["total"],
++    return rows, _summarize(old_metrics), _summarize(new_metrics)
++
++
++def _summarize(metrics):
++    # With no QA pairs there is nothing to average, so report zero rates.
++    total = metrics["total"]
++    if total == 0:
++        return {"exact_match_rate": 0.0, "avg_f1": 0.0, "hallucination_rate": 0.0}
++    return {
++        "exact_match_rate": metrics["exact"] / total,
++        "avg_f1": metrics["f1_sum"] / total,
++        "hallucination_rate": metrics["hallucinated"] / total,
+     }
+-    new_summary = {
+-        "exact_match_rate": new_metrics["exact"] / new_metrics["total"],
+-        "avg_f1": new_metrics["f1_sum"] / new_metrics["total"],
+-        "hallucination_rate": new_metrics["hallucinated"] / new_metrics["total"],
+-    }
+-    return rows, old_summary, new_summary
+ 
+ 
+ def evaluate_classifier(cls, tokenizer, texts, labels, device=DEVICE):
+diff --git a/tests/unit/test_evaluation.py b/tests/unit/test_evaluation.py
+index dffa134..0199822 100644
+--- a/tests/unit/test_evaluation.py
++++ b/tests/unit/test_evaluation.py
+@@ -506,6 +506,28 @@ def test_metrics_rates_between_zero_and_one(
+                     assert 0.0 <= summary["avg_f1"] <= 1.0
+                     assert 0.0 <= summary["hallucination_rate"] <= 1.0
+ 
++    def test_empty_qa_pairs_returns_zero_rates(
++        self, mock_generators, mock_tokenizer, mock_retriever, mock_fact_disc_and_tok
++    ):
++        """Test that an empty qa_pairs list gives zero rates instead of crashing."""
++        old_gen, new_gen = mock_generators
++        fact_disc, fact_tok = mock_fact_disc_and_tok
++
++        rows, old_summary, new_summary = evaluate_old_vs_new_generator(
++            old_gen,
++            new_gen,
++            mock_tokenizer,
++            mock_retriever,
++            [],
++            fact_disc,
++            fact_tok,
++        )
++
++        assert rows == []
++        expected = {"exact_match_rate": 0.0, "avg_f1": 0.0, "hallucination_rate": 0.0}
++        assert old_summary == expected
++        assert new_summary == expected
++
+ 
+ class TestEvaluateClassifier:
+     """Test suite for evaluate_classifier function (from evaluation)."""

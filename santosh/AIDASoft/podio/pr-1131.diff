@@ -1,0 +1,106 @@
+diff --git a/python/podio_gen/cpp_generator.py b/python/podio_gen/cpp_generator.py
+index 6a4682613..8bd02b0dc 100644
+--- a/python/podio_gen/cpp_generator.py
++++ b/python/podio_gen/cpp_generator.py
+@@ -438,11 +438,13 @@ def _preprocess_for_class(self, datatype):
+ 
+         for member in datatype["Members"]:
+             if self.expose_pod_members and not member.is_builtin and not member.is_array:
+-                member.sub_members = self.datamodel.components[member.full_type]["Members"]
++                member.sub_members = self._get_definition(member.full_type, "components")["Members"]
+ 
+         for relation in datatype["OneToOneRelations"]:
+             if self._is_in(relation.full_type, "interfaces"):
+-                relation.interface_types = self.datamodel.interfaces[relation.full_type]["Types"]
++                relation.interface_types = self._get_definition(relation.full_type, "interfaces")[
++                    "Types"
++                ]
+             if self._needs_include(relation.full_type):
+                 fwd_declarations[relation.namespace].append(relation.bare_type)
+                 fwd_declarations[relation.namespace].append(f"Mutable{relation.bare_type}")
+@@ -454,7 +456,9 @@ def _preprocess_for_class(self, datatype):
+ 
+         for relation in datatype["OneToManyRelations"]:
+             if self._is_in(relation.full_type, "interfaces"):
+-                relation.interface_types = self.datamodel.interfaces[relation.full_type]["Types"]
++                relation.interface_types = self._get_definition(relation.full_type, "interfaces")[
++                    "Types"
++                ]
+             if self._needs_include(relation.full_type):
+                 includes.add(self._build_include(relation))
+ 
+@@ -555,8 +559,9 @@ def _preprocess_for_collection(self, datatype):
+         header_contents = []
+         for member in datatype["Members"]:
+             header = {"name": member.name}
+-            if member.full_type in self.datamodel.components:
+-                comps = [c.name for c in self.datamodel.components[member.full_type]["Members"]]
++            if self._is_in(member.full_type, "components"):
++                component = self._get_definition(member.full_type, "components")
++                comps = [c.name for c in component["Members"]]
+                 header["components"] = comps
+             header_contents.append(header)
+ 
+diff --git a/python/podio_gen/generator_base.py b/python/podio_gen/generator_base.py
+index c917d4c2e..197da05ef 100644
+--- a/python/podio_gen/generator_base.py
++++ b/python/podio_gen/generator_base.py
+@@ -322,3 +322,11 @@ def _is_in(self, classname, category):
+                 getattr(self.upstream_edm, category)
+             )
+         return classname in all_classes
++
++    def _get_definition(self, classname, category):
++        """Get the definition of a class of the category (components, datatypes,
++        interfaces) from the datamodel or from the upstream datamodel"""
++        definitions = getattr(self.datamodel, category)
++        if classname in definitions:
++            return definitions[classname]
++        return getattr(self.upstream_edm, category)[classname]
+diff --git a/python/podio_gen/podio_config_reader.py b/python/podio_gen/podio_config_reader.py
+index 0e0c0bcab..f15c1c86f 100644
+--- a/python/podio_gen/podio_config_reader.py
++++ b/python/podio_gen/podio_config_reader.py
+@@ -317,7 +317,11 @@ def _check_members(cls, classname, members, expose_pod_members, datamodel, upstr
+ 
+             all_members[member.name] = classname
+             if expose_pod_members and not member.is_builtin and not member.is_array:
+-                for sub_member in datamodel.components[member.full_type]["Members"]:
++                if member.full_type in datamodel.components:
++                    component = datamodel.components[member.full_type]
++                else:
++                    component = upstream_edm.components[member.full_type]
++                for sub_member in component["Members"]:
+                     if sub_member.name in all_members:
+                         raise DefinitionError(
+                             f"'{sub_member.name}' clashes with another member name in class "
+diff --git a/python/podio_gen/test_ClassDefinitionValidator.py b/python/podio_gen/test_ClassDefinitionValidator.py
+index df55812c3..de9308347 100644
+--- a/python/podio_gen/test_ClassDefinitionValidator.py
++++ b/python/podio_gen/test_ClassDefinitionValidator.py
+@@ -397,6 +397,25 @@ def test_component_valid_upstream(self):
+             upstream_dm,
+         )
+ 
++    def test_datatype_upstream_component_exposed(self):
++        """Test that members of upstream components are checked if they are exposed"""
++        options = {"exposePODMembers": True}
++        upstream_dm = make_dm(self.valid_component, {})
++
++        datatype = deepcopy(self.valid_datatype)
++        datatype["DataType"]["Members"] = [MemberVariable(type="Component", name="aComponent")]
++        self._assert_no_exception(
++            DefinitionError,
++            "{} should allow to expose the members of upstream components",
++            self.validate,
++            make_dm({}, datatype, options=options),
++            upstream_dm,
++        )
++
++        datatype["DataType"]["Members"].append(MemberVariable(type="float", name="aFloat"))
++        with self.assertRaises(DefinitionError):
++            self.validate(make_dm({}, datatype, options=options), upstream_dm)
++
+     def test_component_invalid_upstream(self):
+         """Test that a component does not pass if it is not available upstream or in the
+         current definition"""

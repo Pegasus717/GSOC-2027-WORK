@@ -1,0 +1,422 @@
+diff --git a/docs/configuration.md b/docs/configuration.md
+index 4e6bf2c2c..2c206e56d 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -265,7 +265,7 @@ The batch processor's settings are:
+ 
+ | Parameter            | Meaning                                                                      | Default                       |
+ |----------------------|------------------------------------------------------------------------------|-------------------------------|
+-| `maxQueueSize`       | How many items are buffered. When the buffer is full, new items are dropped. | 2048                          |
++| `maxQueueSize`       | How many items are buffered. When the buffer is full, new items are dropped and the SDK error handler is told how many. | 2048                          |
+ | `scheduleDelay`      | How long to wait between exports.                                            | 5 seconds (spans), 1 second (logs) |
+ | `maxExportBatchSize` | The most items sent in one export.                                           | 512                           |
+ | `exportTimeout`      | How long an export can take before it's cancelled.                           | 30 seconds                    |
+diff --git a/exporters-core/src/commonMain/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessor.kt b/exporters-core/src/commonMain/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessor.kt
+index a9cc95e0e..8a63147d6 100644
+--- a/exporters-core/src/commonMain/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessor.kt
++++ b/exporters-core/src/commonMain/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessor.kt
+@@ -1,5 +1,8 @@
+ package io.opentelemetry.kotlin.export
+ 
++import io.opentelemetry.kotlin.error.SdkError
++import io.opentelemetry.kotlin.error.SdkErrorSeverity
++import io.opentelemetry.kotlin.error.reportError
+ import io.opentelemetry.kotlin.error.sdkGuardOrDefaultSuspend
+ import io.opentelemetry.kotlin.ioDispatcher
+ import kotlinx.coroutines.CompletableDeferred
+@@ -14,6 +17,7 @@ import kotlinx.coroutines.launch
+ import kotlinx.coroutines.selects.select
+ import kotlinx.coroutines.withTimeout
+ import kotlin.time.Duration
++import kotlin.time.TimeSource
+ 
+ /**
+  * Batches telemetry into a bounded queue (dropping when full) that a single worker coroutine drains,
+@@ -22,6 +26,7 @@ import kotlin.time.Duration
+ internal class BatchTelemetryProcessor<T>(
+     private val config: BatchTelemetryConfig,
+     dispatcher: CoroutineDispatcher = ioDispatcher,
++    timeSource: TimeSource = TimeSource.Monotonic,
+     private val flushAction: suspend () -> OperationResultCode = { OperationResultCode.Success },
+     private val exportAction: suspend (telemetry: List<T>) -> OperationResultCode,
+ ) : TelemetryCloseable {
+@@ -32,13 +37,18 @@ internal class BatchTelemetryProcessor<T>(
+             SupervisorJob() + dispatcher + telemetryExceptionHandler("Batch processor", config.sdkErrorHandler)
+         )
+ 
++    private val dropReporter = DroppedTelemetryReporter(config.sdkErrorHandler, timeSource)
+     private val queue = Channel<T>(capacity = config.maxQueueSize)
+     private val flushRequests = Channel<CompletableDeferred<OperationResultCode>>(Channel.UNLIMITED)
+     private val worker = scope.launch { runWorker() }
+ 
+     fun processTelemetry(telemetry: T) {
+         shutdownState.execute {
+-            queue.trySend(telemetry)
++            val result = queue.trySend(telemetry)
++            // a closed queue means the processor is shutting down, not that it is full
++            if (result.isFailure && !result.isClosed) {
++                dropReporter.onDropped()
++            }
+         }
+     }
+ 
+@@ -65,6 +75,7 @@ internal class BatchTelemetryProcessor<T>(
+                 guardUserCode("Exporter forceFlush failed", config.forceFlushTimeout, flushAction)
+             } finally {
+                 scope.cancel()
++                dropReporter.close()
+             }
+         }
+ 
+@@ -187,19 +198,49 @@ internal class BatchTelemetryProcessor<T>(
+         }
+     }
+ 
+-    private suspend fun exportBatch(batch: List<T>): OperationResultCode =
+-        guardUserCode("Batch export failed", config.exportTimeout) { exportAction(batch) }
++    /**
++     * Exports [batch] and reports once if it isn't exported. An exception is reported by the guard, so only
++     * a returned failure or a timeout is reported here.
++     * A composite exporter also reports which of its exporters threw, separately from the batch reported here.
++     */
++    private suspend fun exportBatch(batch: List<T>): OperationResultCode {
++        dropReporter.reportIfDue()
++        return config.sdkErrorHandler.guardExporterCode("Export of a batch of ${batch.size} item(s) failed") {
++            val result = runExporterCode(config.exportTimeout) { exportAction(batch) }
++            if (result != OperationResultCode.Success) {
++                reportExportFailure(result, batch.size)
++            }
++            result
++        }
++    }
++
++    private fun reportExportFailure(result: OperationResultCode, batchSize: Int) {
++        val reason = when (result) {
++            OperationResultCode.Timeout -> "timed out"
++            else -> "failed"
++        }
++        config.sdkErrorHandler.reportError(
++            SdkError.ApiMisuse(
++                api = "Batch processor",
++                message = "Export of a batch of $batchSize item(s) $reason",
++                severity = SdkErrorSeverity.WARNING,
++            )
++        )
++    }
+ 
+     private suspend fun guardUserCode(
+         details: String,
+         timeout: Duration,
+         action: suspend () -> OperationResultCode,
+-    ): OperationResultCode = config.sdkErrorHandler.guardExporterCode(details) {
+-        try {
+-            withTimeout(timeout) { action() }
+-        } catch (e: TimeoutCancellationException) {
+-            OperationResultCode.Timeout
+-        }
++    ): OperationResultCode = config.sdkErrorHandler.guardExporterCode(details) { runExporterCode(timeout, action) }
++
++    private suspend fun runExporterCode(
++        timeout: Duration,
++        action: suspend () -> OperationResultCode,
++    ): OperationResultCode = try {
++        withTimeout(timeout) { action() }
++    } catch (e: TimeoutCancellationException) {
++        OperationResultCode.Timeout
+     }
+ }
+ 
+diff --git a/exporters-core/src/commonMain/kotlin/io/opentelemetry/kotlin/export/DroppedTelemetryReporter.kt b/exporters-core/src/commonMain/kotlin/io/opentelemetry/kotlin/export/DroppedTelemetryReporter.kt
+new file mode 100644
+index 000000000..3c2cb731c
+--- /dev/null
++++ b/exporters-core/src/commonMain/kotlin/io/opentelemetry/kotlin/export/DroppedTelemetryReporter.kt
+@@ -0,0 +1,83 @@
++package io.opentelemetry.kotlin.export
++
++import io.opentelemetry.kotlin.AtomicBoolean
++import io.opentelemetry.kotlin.AtomicLong
++import io.opentelemetry.kotlin.error.SdkError
++import io.opentelemetry.kotlin.error.SdkErrorHandler
++import io.opentelemetry.kotlin.error.SdkErrorSeverity
++import io.opentelemetry.kotlin.error.reportError
++import kotlin.time.Duration
++import kotlin.time.Duration.Companion.seconds
++import kotlin.time.TimeSource
++
++/**
++ * Counts items dropped because the batch queue is full. The first drop is reported immediately, and
++ * later drops at most once per [REPORT_INTERVAL], so a busy app doesn't flood [sdkErrorHandler].
++ */
++internal class DroppedTelemetryReporter(
++    private val sdkErrorHandler: SdkErrorHandler,
++    timeSource: TimeSource,
++) {
++    private val start = timeSource.markNow()
++    private val unreported = AtomicLong()
++    private val nextReportMs = AtomicLong()
++    private val closed = AtomicBoolean(false)
++
++    fun onDropped() {
++        unreported.incrementAndGet()
++        if (closed.get()) {
++            // a producer that was still running during shutdown: nothing else will report this drop
++            reportNow()
++        } else {
++            reportIfDue()
++        }
++    }
++
++    /**
++     * Reports the remaining drops. Any drop counted after this is reported immediately.
++     */
++    fun close() {
++        closed.set(true)
++        reportNow()
++    }
++
++    /**
++     * Reports drops that haven't been reported yet, unless the last report was too recent.
++     */
++    fun reportIfDue() {
++        if (unreported.get() == 0L) {
++            return
++        }
++        val now = start.elapsedNow().inWholeMilliseconds
++        val next = nextReportMs.get()
++        if (now >= next && nextReportMs.compareAndSet(next, now + REPORT_INTERVAL.inWholeMilliseconds)) {
++            reportNow()
++        }
++    }
++
++    private fun reportNow() {
++        val count = takeUnreported()
++        if (count > 0) {
++            sdkErrorHandler.reportError(
++                SdkError.ApiMisuse(
++                    api = "Batch processor",
++                    message = "$count item(s) dropped because the queue was full",
++                    severity = SdkErrorSeverity.WARNING,
++                )
++            )
++        }
++    }
++
++    private fun takeUnreported(): Long {
++        while (true) {
++            val count = unreported.get()
++            if (unreported.compareAndSet(count, 0)) {
++                return count
++            }
++        }
++    }
++
++    internal companion object {
++        val REPORT_INTERVAL: Duration = 30.seconds
++    }
++}
+diff --git a/exporters-core/src/commonTest/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessorTest.kt b/exporters-core/src/commonTest/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessorTest.kt
+index d546e1e28..8de69a4c9 100644
+--- a/exporters-core/src/commonTest/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessorTest.kt
++++ b/exporters-core/src/commonTest/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessorTest.kt
+@@ -429,9 +429,96 @@ internal class BatchTelemetryProcessorTest {
+         processor.shutdown()
+     }
+ 
++    @Test
++    fun testFullQueueDropsAreReportedAtLimitedRate() = runTest {
++        val errorHandler = FakeSdkErrorHandler()
++        val processor = createProcessor(maxQueueSize = 10, sdkErrorHandler = errorHandler) {
++            OperationResultCode.Success
++        }
++        // the worker hasn't run yet, so only the first 10 items fit
++        repeat(10_010) { processor.processTelemetry(it) }
++        assertEquals(listOf(droppedMessage(1)), errorHandler.messages())
++
++        processor.shutdown()
++        assertEquals(listOf(droppedMessage(1), droppedMessage(9_999)), errorHandler.messages())
++    }
++
++    @Test
++    fun testLaterDropsAreReportedAfterInterval() = runTest {
++        val errorHandler = FakeSdkErrorHandler()
++        val processor = createProcessor(maxQueueSize = 10, sdkErrorHandler = errorHandler) {
++            OperationResultCode.Success
++        }
++        repeat(15) { processor.processTelemetry(it) }
++        assertEquals(listOf(droppedMessage(1)), errorHandler.messages())
++
++        // nothing else is dropped, so the next export reports the remaining 4
++        advanceTimeBy(DroppedTelemetryReporter.REPORT_INTERVAL)
++        processor.processTelemetry(0)
++        processor.forceFlush()
++        assertEquals(listOf(droppedMessage(1), droppedMessage(4)), errorHandler.messages())
++
++        processor.shutdown()
++        assertEquals(2, errorHandler.errors.size)
++    }
++
++    @Test
++    fun testNothingReportedWithoutDropsOrFailures() = runTest {
++        val errorHandler = FakeSdkErrorHandler()
++        val processor = createProcessor(maxQueueSize = 10, sdkErrorHandler = errorHandler) {
++            OperationResultCode.Success
++        }
++        repeat(10) { processor.processTelemetry(it) }
++        processor.shutdown()
++        processor.processTelemetry(11)
++        assertEquals(emptyList(), errorHandler.messages())
++    }
++
++    @Test
++    fun testExportFailureReportedOncePerBatch() = runTest {
++        val errorHandler = FakeSdkErrorHandler()
++        val processor = createProcessor(sdkErrorHandler = errorHandler) { OperationResultCode.Failure }
++        repeat(5) { processor.processTelemetry(it) }
++        processor.forceFlush()
++        assertEquals(
++            listOf("Export of a batch of 3 item(s) failed", "Export of a batch of 2 item(s) failed"),
++            errorHandler.messages(),
++        )
++        processor.shutdown()
++    }
++
++    @Test
++    fun testExportTimeoutReportedOncePerBatch() = runTest {
++        val errorHandler = FakeSdkErrorHandler()
++        val processor = createProcessor(exportTimeout = 10.milliseconds, sdkErrorHandler = errorHandler) {
++            delay(100)
++            OperationResultCode.Success
++        }
++        repeat(2) { processor.processTelemetry(it) }
++        processor.forceFlush()
++        assertEquals(listOf("Export of a batch of 2 item(s) timed out"), errorHandler.messages())
++        processor.shutdown()
++    }
++
++    @Test
++    fun testExportExceptionReportedOnce() = runTest {
++        val errorHandler = FakeSdkErrorHandler()
++        val processor = createProcessor(sdkErrorHandler = errorHandler) { error("export failed") }
++        processor.processTelemetry(1)
++        processor.forceFlush()
++        assertEquals(listOf("Export of a batch of 1 item(s) failed"), errorHandler.messages())
++        assertEquals(1, errorHandler.userCodeErrors.size)
++        processor.shutdown()
++    }
++
++    private fun droppedMessage(count: Int) = "$count item(s) dropped because the queue was full"
++
++    private fun FakeSdkErrorHandler.messages(): List<String> = errors.map { it.message }
++
+     private fun TestScope.createProcessor(
+         scheduleDelayMs: Long = 10_000,
+         batchSize: Int = 3,
++        maxQueueSize: Int = 100,
+         exportTimeout: Duration = 1000.milliseconds,
+         forceFlushTimeout: Duration = 1000.milliseconds,
+         sdkErrorHandler: SdkErrorHandler = NoopSdkErrorHandler,
+@@ -439,7 +526,7 @@ internal class BatchTelemetryProcessorTest {
+         exportAction: suspend (List<Int>) -> OperationResultCode,
+     ) = BatchTelemetryProcessor(
+         config = BatchTelemetryConfig(
+-            maxQueueSize = 100,
++            maxQueueSize = maxQueueSize,
+             maxExportBatchSize = batchSize,
+             scheduleDelay = scheduleDelayMs.milliseconds,
+             exportTimeout = exportTimeout,
+@@ -447,6 +534,7 @@ internal class BatchTelemetryProcessorTest {
+             sdkErrorHandler = sdkErrorHandler,
+         ),
+         dispatcher = StandardTestDispatcher(testScheduler),
++        timeSource = testScheduler.timeSource,
+         flushAction = flushAction,
+         exportAction = exportAction,
+     )
+diff --git a/exporters-core/src/commonTest/kotlin/io/opentelemetry/kotlin/export/DroppedTelemetryReporterTest.kt b/exporters-core/src/commonTest/kotlin/io/opentelemetry/kotlin/export/DroppedTelemetryReporterTest.kt
+new file mode 100644
+index 000000000..4c7284586
+--- /dev/null
++++ b/exporters-core/src/commonTest/kotlin/io/opentelemetry/kotlin/export/DroppedTelemetryReporterTest.kt
+@@ -0,0 +1,24 @@
++package io.opentelemetry.kotlin.export
++
++import io.opentelemetry.kotlin.error.FakeSdkErrorHandler
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.time.TestTimeSource
++
++internal class DroppedTelemetryReporterTest {
++
++    @Test
++    fun testDropCountedAfterCloseIsReported() {
++        val errorHandler = FakeSdkErrorHandler()
++        val reporter = DroppedTelemetryReporter(errorHandler, TestTimeSource())
++        repeat(3) { reporter.onDropped() }
++        reporter.close()
++
++        // a producer that saw a full queue before shutdown, but only counts the drop afterwards
++        reporter.onDropped()
++        assertEquals(
++            listOf(1, 2, 1).map { "$it item(s) dropped because the queue was full" },
++            errorHandler.errors.map { it.message },
++        )
++    }
++}
+diff --git a/exporters-core/src/jvmTest/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessorConcurrencyTest.kt b/exporters-core/src/jvmTest/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessorConcurrencyTest.kt
+index b390a360a..80f784f97 100644
+--- a/exporters-core/src/jvmTest/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessorConcurrencyTest.kt
++++ b/exporters-core/src/jvmTest/kotlin/io/opentelemetry/kotlin/export/BatchTelemetryProcessorConcurrencyTest.kt
+@@ -1,6 +1,8 @@
+ package io.opentelemetry.kotlin.export
+ 
+ import io.opentelemetry.kotlin.error.NoopSdkErrorHandler
++import io.opentelemetry.kotlin.error.SdkError
++import io.opentelemetry.kotlin.error.SdkErrorHandler
+ import kotlinx.coroutines.CompletableDeferred
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.launch
+@@ -49,8 +51,9 @@ internal class BatchTelemetryProcessorConcurrencyTest {
+     fun testFullQueueDropsWithoutBlockingProducers() = runBlocking {
+         withTimeout(timeout) {
+             val exported = AtomicInteger(0)
++            val errors = ConcurrentLinkedQueue<SdkError>()
+             val release = CompletableDeferred<Unit>()
+-            val processor = createProcessor(maxQueueSize = 100, batchSize = 10) { batch ->
++            val processor = createProcessor(maxQueueSize = 100, batchSize = 10, errors::add) { batch ->
+                 release.await()
+                 exported.addAndGet(batch.size)
+             }
+@@ -58,6 +61,11 @@ internal class BatchTelemetryProcessorConcurrencyTest {
+             release.complete(Unit)
+             processor.shutdown()
+             assertTrue(exported.get() <= 110)
++
++            // every item is either exported or counted in a report
++            val dropped = errors.sumOf { it.message.substringBefore(" item(s) dropped").toInt() }
++            assertEquals(producers * perProducer, exported.get() + dropped)
++            assertTrue(errors.size <= 2, "expected at most 2 reports but got ${errors.size}")
+         }
+     }
+ 
+@@ -70,13 +78,18 @@ internal class BatchTelemetryProcessorConcurrencyTest {
+         }
+     }
+ 
+-    private fun createProcessor(maxQueueSize: Int, batchSize: Int, onExport: suspend (List<Int>) -> Unit) =
++    private fun createProcessor(
++        maxQueueSize: Int,
++        batchSize: Int,
++        sdkErrorHandler: SdkErrorHandler = NoopSdkErrorHandler,
++        onExport: suspend (List<Int>) -> Unit,
++    ) =
+         BatchTelemetryProcessor(
+             config = BatchTelemetryConfig(
+                 maxQueueSize = maxQueueSize,
+                 scheduleDelay = 1.milliseconds,
+                 maxExportBatchSize = batchSize,
+-                sdkErrorHandler = NoopSdkErrorHandler,
++                sdkErrorHandler = sdkErrorHandler,
+             ),
+             dispatcher = Dispatchers.Default,
+         ) {

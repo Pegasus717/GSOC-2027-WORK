@@ -1,0 +1,111 @@
+diff --git a/content/file/file.go b/content/file/file.go
+index 631ec2c3c..a0102f22b 100644
+--- a/content/file/file.go
++++ b/content/file/file.go
+@@ -281,6 +281,9 @@ func (s *Store) Close() error {
+ }
+ 
+ // Fetch fetches the content identified by the descriptor.
++// It returns [content.ErrMismatchedDigest] if the size of the file on disk
++// differs from the size in the descriptor, for example because the file was
++// replaced after it was stored. A replacement of the same size is not detected.
+ func (s *Store) Fetch(ctx context.Context, target ocispec.Descriptor) (io.ReadCloser, error) {
+ 	if s.isClosedSet() {
+ 		return nil, ErrStoreClosed
+@@ -305,6 +308,17 @@ func (s *Store) Fetch(ctx context.Context, target ocispec.Descriptor) (io.ReadCl
+ 			return nil, err
+ 		}
+ 
++		// hashing the file on every fetch is too expensive, so only compare sizes
++		fi, err := fp.Stat()
++		if err != nil {
++			fp.Close()
++			return nil, err
++		}
++		if fi.Size() != target.Size {
++			fp.Close()
++			return nil, fmt.Errorf("%s: %s: %s has size %d, want %d: %w", target.Digest, target.MediaType, path, fi.Size(), target.Size, content.ErrMismatchedDigest)
++		}
++
+ 		return fp, nil
+ 	}
+ 
+diff --git a/content/file/file_test.go b/content/file/file_test.go
+index ff6eb124c..07cf6028c 100644
+--- a/content/file/file_test.go
++++ b/content/file/file_test.go
+@@ -1660,6 +1660,74 @@ func TestStore_File_Push_DuplicateName_AliasedTitle(t *testing.T) {
+ 	}
+ }
+ 
++func TestStore_File_Fetch_ReplacedFile(t *testing.T) {
++	content_1 := []byte("hello world")
++	replacement := []byte("goodbye world")
++
++	tests := []struct {
++		name string
++		// store saves content_1 as a.txt and returns its descriptor
++		store func(ctx context.Context, s *Store, path string) (ocispec.Descriptor, error)
++	}{
++		{
++			name: "pushed file",
++			store: func(ctx context.Context, s *Store, _ string) (ocispec.Descriptor, error) {
++				desc := ocispec.Descriptor{
++					MediaType:   "test",
++					Digest:      digest.FromBytes(content_1),
++					Size:        int64(len(content_1)),
++					Annotations: map[string]string{ocispec.AnnotationTitle: "a.txt"},
++				}
++				return desc, s.Push(ctx, desc, bytes.NewReader(content_1))
++			},
++		},
++		{
++			name: "added file",
++			store: func(ctx context.Context, s *Store, path string) (ocispec.Descriptor, error) {
++				if err := os.WriteFile(path, content_1, 0644); err != nil {
++					return ocispec.Descriptor{}, err
++				}
++				return s.Add(ctx, "a.txt", "test", path)
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			tempDir := t.TempDir()
++			s, err := New(tempDir)
++			if err != nil {
++				t.Fatal("Store.New() error =", err)
++			}
++			defer s.Close()
++			ctx := context.Background()
++			path := filepath.Join(tempDir, "a.txt")
++
++			desc, err := tt.store(ctx, s, path)
++			if err != nil {
++				t.Fatal("failed to store a.txt:", err)
++			}
++			got, err := content.FetchAll(ctx, s, desc)
++			if err != nil {
++				t.Fatal("FetchAll() error =", err)
++			}
++			if !bytes.Equal(got, content_1) {
++				t.Errorf("FetchAll() = %q, want %q", got, content_1)
++			}
++
++			if err := os.WriteFile(path, replacement, 0644); err != nil {
++				t.Fatal("WriteFile() error =", err)
++			}
++			rc, err := s.Fetch(ctx, desc)
++			if err == nil {
++				rc.Close()
++			}
++			if !errors.Is(err, content.ErrMismatchedDigest) {
++				t.Errorf("Store.Fetch() error = %v, want %v", err, content.ErrMismatchedDigest)
++			}
++		})
++	}
++}
++
+ func TestCopy_File_SkipExistsCheckBelowSize_SharedFile(t *testing.T) {
+ 	src := memory.New()
+ 	ctx := context.Background()

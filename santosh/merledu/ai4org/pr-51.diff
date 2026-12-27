@@ -1,0 +1,161 @@
+diff --git a/frontend/html/admin.html b/frontend/html/admin.html
+index 9d9e691..53663f6 100644
+--- a/frontend/html/admin.html
++++ b/frontend/html/admin.html
+@@ -884,9 +884,6 @@ <h3 style="color: var(--accent); margin-bottom: 20px;">GPU Settings</h3>
+     </div>
+ 
+     <script>
+-        // Admin PIN for authentication
+-        const ADMIN_PIN = "9999";
+-
+         // Navigation function
+         function showSection(sectionId) {
+             // Hide all sections
+diff --git a/frontend/main.py b/frontend/main.py
+index 0523709..04a8aae 100644
+--- a/frontend/main.py
++++ b/frontend/main.py
+@@ -1,4 +1,5 @@
+ import base64
++import hmac
+ import json
+ import os
+ import subprocess
+@@ -12,6 +13,15 @@
+ project_root = os.path.abspath(os.path.join(here, ".."))  # ai4org/
+ sys.path.append(project_root)
+ 
++# Load a local .env so settings such as ADMIN_PIN take effect
++# (no-op if python-dotenv isn't installed).
++try:
++    from dotenv import load_dotenv
++
++    load_dotenv(os.path.join(project_root, ".env"))
++except ImportError:
++    pass
++
+ # === Import your inference logic ===
+ from hallucination_reduction.inference import (  # noqa: E402
+     build_embeddings,
+@@ -26,6 +36,17 @@
+ CORPUS_FILE = os.path.join(project_root, "data", "processed", "corpus.txt")
+ 
+ 
++def is_valid_admin_pin(admin_pin):
++    """Check admin_pin against the ADMIN_PIN environment variable.
++
++    Access is denied when ADMIN_PIN is not set or empty.
++    """
++    expected_pin = os.environ.get("ADMIN_PIN", "")
++    if not expected_pin or not isinstance(admin_pin, str):
++        return False
++    return hmac.compare_digest(admin_pin.encode(), expected_pin.encode())
++
++
+ class Api:
+     def __init__(self):
+         # Load once on startup to save time
+@@ -95,7 +116,7 @@ def log_user_login(self, user_name, user_email):
+ 
+     def get_user_history(self, admin_pin):
+         """Get user login history (admin only)"""
+-        if admin_pin != "9999":
++        if not is_valid_admin_pin(admin_pin):
+             return {"status": "error", "message": "Unauthorized access"}
+ 
+         return {
+@@ -106,7 +127,7 @@ def get_user_history(self, admin_pin):
+ 
+     def get_user_stats(self, admin_pin):
+         """Get user statistics (admin only)"""
+-        if admin_pin != "9999":
++        if not is_valid_admin_pin(admin_pin):
+             return {"status": "error", "message": "Unauthorized access"}
+ 
+         stats = {
+diff --git a/tests/unit/test_frontend_admin_pin.py b/tests/unit/test_frontend_admin_pin.py
+new file mode 100644
+index 0000000..d8a156b
+--- /dev/null
++++ b/tests/unit/test_frontend_admin_pin.py
+@@ -0,0 +1,79 @@
++import importlib.util
++import os
++import sys
++import types
++
++import pytest
++
++FRONTEND_MAIN = os.path.join(
++    os.path.dirname(__file__), "..", "..", "frontend", "main.py"
++)
++
++
++@pytest.fixture
++def frontend_main(monkeypatch):
++    """Import frontend/main.py without the GUI and model dependencies."""
++    monkeypatch.setitem(sys.modules, "webview", types.ModuleType("webview"))
++
++    inference = types.ModuleType("hallucination_reduction.inference")
++    for name in (
++        "build_embeddings",
++        "generate_answer",
++        "load_corpus",
++        "load_model",
++        "retrieve_relevant_chunks",
++    ):
++        setattr(inference, name, lambda *args, **kwargs: None)
++    monkeypatch.setitem(sys.modules, "hallucination_reduction.inference", inference)
++
++    spec = importlib.util.spec_from_file_location("frontend_main", FRONTEND_MAIN)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++@pytest.fixture
++def api(frontend_main):
++    """An Api instance with an empty login history and no loaded model."""
++    instance = frontend_main.Api.__new__(frontend_main.Api)
++    instance.user_history = {}
++    return instance
++
++
++class TestAdminPin:
++    """The admin endpoints check the PIN from the ADMIN_PIN variable."""
++
++    def test_configured_pin_is_accepted(self, api, monkeypatch):
++        monkeypatch.setenv("ADMIN_PIN", "4821")
++
++        assert api.get_user_history("4821")["status"] == "success"
++        assert api.get_user_stats("4821")["status"] == "success"
++
++    def test_wrong_pin_is_rejected(self, api, monkeypatch):
++        monkeypatch.setenv("ADMIN_PIN", "4821")
++
++        assert api.get_user_history("0000")["status"] == "error"
++        assert api.get_user_stats("0000")["status"] == "error"
++
++    def test_old_hardcoded_pin_is_rejected(self, api, monkeypatch):
++        monkeypatch.setenv("ADMIN_PIN", "4821")
++
++        assert api.get_user_history("9999")["status"] == "error"
++        assert api.get_user_stats("9999")["status"] == "error"
++
++    @pytest.mark.parametrize("configured", [None, ""])
++    def test_unconfigured_pin_denies_access(self, api, monkeypatch, configured):
++        if configured is None:
++            monkeypatch.delenv("ADMIN_PIN", raising=False)
++        else:
++            monkeypatch.setenv("ADMIN_PIN", configured)
++
++        assert api.get_user_history("9999")["status"] == "error"
++        assert api.get_user_history("")["status"] == "error"
++        assert api.get_user_stats("9999")["status"] == "error"
++
++    def test_non_string_pin_is_rejected(self, api, monkeypatch):
++        monkeypatch.setenv("ADMIN_PIN", "4821")
++
++        assert api.get_user_history(None)["status"] == "error"
++        assert api.get_user_history(4821)["status"] == "error"

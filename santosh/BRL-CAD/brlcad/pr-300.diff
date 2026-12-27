@@ -1,0 +1,109 @@
+diff --git a/regress/CMakeLists.txt b/regress/CMakeLists.txt
+index fd4b9679cab..48dfd36c06a 100644
+--- a/regress/CMakeLists.txt
++++ b/regress/CMakeLists.txt
+@@ -89,6 +89,9 @@ add_subdirectory(nirt)
+ # NURBS Regression Tests
+ add_subdirectory(nurbs)
+ 
++# OFF converter regression tests
++add_subdirectory(off)
++
+ # fbserv Token-Isolation Stress Tests
+ add_subdirectory(fbserv)
+ 
+diff --git a/regress/off/CMakeLists.txt b/regress/off/CMakeLists.txt
+new file mode 100644
+index 00000000000..33aa212df66
+--- /dev/null
++++ b/regress/off/CMakeLists.txt
+@@ -0,0 +1,18 @@
++if(TARGET off-g)
++  brlcad_add_test(
++    NAME regress-off-vertex-indices
++    COMMAND ${CMAKE_COMMAND}
++      "-DOFF_G=$<TARGET_FILE:off-g>"
++      "-DTEST_DIR=${CMAKE_CURRENT_BINARY_DIR}/vertex_indices"
++      -P "${CMAKE_CURRENT_SOURCE_DIR}/vertex_indices.cmake"
++  )
++  brlcad_regression_test(regress-off-vertex-indices "off-g" TEST_DEFINED)
++endif()
++
++set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_MAKE_CLEAN_FILES "${CMAKE_CURRENT_BINARY_DIR}/vertex_indices")
++distclean("${CMAKE_CURRENT_BINARY_DIR}/vertex_indices")
++
++cmakefiles(
++  CMakeLists.txt
++  vertex_indices.cmake
++)
+diff --git a/regress/off/vertex_indices.cmake b/regress/off/vertex_indices.cmake
+new file mode 100644
+index 00000000000..6bee3e7adfe
+--- /dev/null
++++ b/regress/off/vertex_indices.cmake
+@@ -0,0 +1,41 @@
++# Convert a tetrahedron, then check that faces whose vertex count or 1-based
++# vertex indices are out of range are rejected.
++
++file(MAKE_DIRECTORY "${TEST_DIR}")
++
++# Replace the last face of the tetrahedron with last_face and convert it
++function(run_off_g name last_face)
++  file(REMOVE "${TEST_DIR}/${name}.g")
++  file(WRITE "${TEST_DIR}/${name}.off" "name ${name}\ngeometry indexed_poly fff ${name}.geom\n")
++  file(
++    WRITE "${TEST_DIR}/${name}.geom"
++    "4 4 6\n0 0 0\n100 0 0\n0 100 0\n0 0 100\n3 1 3 2\n3 1 2 4\n3 2 3 4\n${last_face}\n"
++  )
++  execute_process(
++    COMMAND "${OFF_G}" "${name}.off" "${name}.g"
++    WORKING_DIRECTORY "${TEST_DIR}"
++    RESULT_VARIABLE result
++    OUTPUT_VARIABLE output
++    ERROR_VARIABLE output
++  )
++  set(result "${result}" PARENT_SCOPE)
++  set(output "${output}" PARENT_SCOPE)
++endfunction()
++
++run_off_g(valid "3 1 4 3")
++if(NOT result STREQUAL "0")
++  message(FATAL_ERROR "off-g failed on a valid model: ${result}\n${output}")
++endif()
++
++function(expect_rejected name last_face message)
++  run_off_g(${name} "${last_face}")
++  string(FIND "${output}" "${message}" found)
++  if(NOT result STREQUAL "1" OR found EQUAL -1)
++    message(FATAL_ERROR "off-g did not reject '${last_face}': ${result}\n${output}")
++  endif()
++endfunction()
++
++expect_rejected(zero_index "3 0 4 3" "Invalid vertex index for face 4: 0")
++expect_rejected(negative_index "3 1 -4 3" "Invalid vertex index for face 4: -4")
++expect_rejected(large_index "3 1 5 3" "Invalid vertex index for face 4: 5")
++expect_rejected(no_vertices "0" "Invalid vertex count for face 4: 0")
+diff --git a/src/conv/off/off-g.c b/src/conv/off/off-g.c
+index 043704c6298..5cc3c339407 100644
+--- a/src/conv/off/off-g.c
++++ b/src/conv/off/off-g.c
+@@ -103,6 +103,9 @@ int read_faces(struct model *m, FILE *fgeom, struct bu_list *vlfree)
+ 	if (fscanf(fgeom, "%d", &nedges) != 1) {
+ 	    bu_exit(1, "Not enough faces in geometry file.\n");
+ 	}
++	if (nedges < 1)
++	    bu_exit(1, "Invalid vertex count for face %d: %d\n", i+1, nedges);
++
+ 	/* Grab memory for list for this face. */
+ 	vlist = (struct vertex **) bu_malloc(sizeof(struct vertex *) * nedges, "vertex list");
+ 	pinds = (int *) bu_malloc(sizeof(int) * nedges, "point indices");
+@@ -112,6 +115,9 @@ int read_faces(struct model *m, FILE *fgeom, struct bu_list *vlfree)
+ 	    if (fscanf(fgeom, "%d", &pinds[j]) != 1) {
+ 		bu_exit(1, "Not enough points on face.\n");
+ 	    }
++	    if (pinds[j] < 1 || pinds[j] > nverts)
++		bu_exit(1, "Invalid vertex index for face %d: %d (expected 1 to %d)\n", i+1, pinds[j], nverts);
++
+ 	    vlist[j] = verts[pinds[j]-1];
+ 	}
+ 

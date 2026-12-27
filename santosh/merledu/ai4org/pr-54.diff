@@ -1,0 +1,132 @@
+diff --git a/README.md b/README.md
+index 36d2bad..72fa3f9 100644
+--- a/README.md
++++ b/README.md
+@@ -176,7 +176,7 @@ python -m hallucination_reduction.main
+ ```
+ 
+ **What happens during training:**
+-1. Loads corpus and Q&A pairs from `data/processed/`
++1. Loads the corpus from `data/processed/corpus.txt` (one passage per line, must not be empty) and Q&A pairs from `data/qa/qa.json`
+ 2. Trains three discriminators (factuality, style, safety)
+ 3. Performs supervised fine-tuning on Q&A pairs
+ 4. Runs reinforcement learning with discriminator feedback
+diff --git a/hallucination_reduction/data_utils.py b/hallucination_reduction/data_utils.py
+index 9394ba9..bfd18a5 100644
+--- a/hallucination_reduction/data_utils.py
++++ b/hallucination_reduction/data_utils.py
+@@ -11,9 +11,23 @@ class QAPair:
+     supporting_passages: List[str]
+ 
+ 
++CORPUS_HELP = (
++    "Run from the project root and add your text to the file, one passage per line. "
++    "To restore the sample corpus: git checkout -- data/processed/corpus.txt"
++)
++
++
+ def build_corpus_and_qa():
+-    with open("data/processed/corpus.txt", "r", encoding="utf-8") as f:
+-        passages = [line.strip() for line in f if line.strip()]
++    corpus_path = "data/processed/corpus.txt"
++    try:
++        with open(corpus_path, "r", encoding="utf-8") as f:
++            passages = [line.strip() for line in f if line.strip()]
++    except FileNotFoundError as e:
++        raise FileNotFoundError(
++            f"Corpus file {corpus_path} not found. {CORPUS_HELP}"
++        ) from e
++    if not passages:
++        raise ValueError(f"Corpus file {corpus_path} is empty. {CORPUS_HELP}")
+ 
+     qa_path = "data/qa/qa.json"
+     raw_qas: List[dict] = []
+diff --git a/hallucination_reduction/inference.py b/hallucination_reduction/inference.py
+index 6a88180..f778dd9 100644
+--- a/hallucination_reduction/inference.py
++++ b/hallucination_reduction/inference.py
+@@ -19,6 +19,10 @@ def load_corpus(corpus_path=CORPUS_PATH):
+ 
+     with open(corpus_path, "r", encoding="utf-8") as f:
+         docs = [line.strip() for line in f if line.strip()]
++    if not docs:
++        raise ValueError(
++            f"Corpus file is empty: {corpus_path}. Add your text, one passage per line."
++        )
+     print(f"Loaded {len(docs)} documents from corpus.")
+     return docs
+ 
+diff --git a/scripts/validate_setup.py b/scripts/validate_setup.py
+index 09f08aa..df45724 100644
+--- a/scripts/validate_setup.py
++++ b/scripts/validate_setup.py
+@@ -116,7 +116,10 @@ def check_data_files():
+         exists = full_path.exists()
+         size = full_path.stat().st_size if exists else 0
+ 
+-        if exists:
++        if exists and size == 0:
++            print_check(False, f"{description}: {full_path} is EMPTY")
++            all_passed = False
++        elif exists:
+             print_check(True, f"{description}: {full_path} ({size:,} bytes)")
+         else:
+             print_check(False, f"{description}: {full_path} NOT FOUND")
+diff --git a/tests/unit/test_data_utils.py b/tests/unit/test_data_utils.py
+index 5391615..c42209b 100644
+--- a/tests/unit/test_data_utils.py
++++ b/tests/unit/test_data_utils.py
+@@ -1,6 +1,8 @@
+ import json
+ from unittest.mock import mock_open, patch
+ 
++import pytest
++
+ from hallucination_reduction.data_utils import QAPair, build_corpus_and_qa
+ 
+ 
+@@ -265,12 +267,18 @@ def test_file_encoding_utf8(self):
+                 m.assert_any_call("data/processed/corpus.txt", "r", encoding="utf-8")
+ 
+     def test_empty_corpus_file(self):
+-        """Handle empty corpus file gracefully."""
+-        with patch("builtins.open", mock_open(read_data="")):
+-            with patch("os.path.exists", return_value=False):
+-                passages, qa_pairs = build_corpus_and_qa()
+-                assert passages == []
+-                assert qa_pairs == []
++        """An empty or blank corpus should stop with a clear error."""
++        for corpus_data in ["", "\n  \n"]:
++            with patch("builtins.open", mock_open(read_data=corpus_data)):
++                with patch("os.path.exists", return_value=False):
++                    with pytest.raises(ValueError, match="corpus.txt is empty"):
++                        build_corpus_and_qa()
++
++    def test_missing_corpus_file(self, tmp_path, monkeypatch):
++        """A missing corpus should say which file is needed and how to get it."""
++        monkeypatch.chdir(tmp_path)
++        with pytest.raises(FileNotFoundError, match="one passage per line"):
++            build_corpus_and_qa()
+ 
+     def test_multiple_base_qa_all_augmented(self):
+         """Multiple base QA pairs should all be augmented."""
+diff --git a/tests/unit/test_inference.py b/tests/unit/test_inference.py
+index ac574ef..259a762 100644
+--- a/tests/unit/test_inference.py
++++ b/tests/unit/test_inference.py
+@@ -59,6 +59,15 @@ def test_load_corpus_file_not_found(self, mock_exists):
+ 
+         self.assertIn("Corpus file not found", str(context.exception))
+ 
++    @patch("builtins.open", new_callable=mock_open, read_data="\n  \n")
++    @patch("os.path.exists", return_value=True)
++    def test_load_corpus_empty_file(self, mock_exists, mock_file):
++        """Test error when corpus file has no text"""
++        with self.assertRaises(ValueError) as context:
++            load_corpus("empty.txt")
++
++        self.assertIn("Corpus file is empty", str(context.exception))
++
+ 
+ class TestBuildEmbeddings(unittest.TestCase):
+ 

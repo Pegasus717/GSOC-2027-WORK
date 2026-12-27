@@ -1,0 +1,54 @@
+diff --git a/cvxpy/atoms/total_variation.py b/cvxpy/atoms/total_variation.py
+index 41ce826c10..9775456d48 100644
+--- a/cvxpy/atoms/total_variation.py
++++ b/cvxpy/atoms/total_variation.py
+@@ -52,11 +52,15 @@ def tv(value, *args) -> Expression:
+         values = [value] + list(args)
+         diffs = []
+         for mat in values:
+-            diffs += [
+-                mat[0:rows-1, 1:cols] - mat[0:rows-1, 0:cols-1],
+-                mat[1:rows, 0:cols-1] - mat[0:rows-1, 0:cols-1],
+-            ]
+-        length = diffs[0].shape[0]*diffs[1].shape[1]
++            if rows == 1 or cols == 1:
++                # Row and column vectors only have a gradient in one direction.
++                diffs.append(mat[:, 1:] - mat[:, :-1] if rows == 1 else mat[1:, :] - mat[:-1, :])
++            else:
++                diffs += [
++                    mat[0:rows-1, 1:cols] - mat[0:rows-1, 0:cols-1],
++                    mat[1:rows, 0:cols-1] - mat[0:rows-1, 0:cols-1],
++                ]
++        length = diffs[0].size
+         stacked = vstack([reshape(diff, (1, length), order='F') for diff in diffs])
+         return sum(norm(stacked, p=2, axis=0))
+     else:
+diff --git a/cvxpy/tests/test_atoms.py b/cvxpy/tests/test_atoms.py
+index 6b04bd24a0..d6dbef77f3 100644
+--- a/cvxpy/tests/test_atoms.py
++++ b/cvxpy/tests/test_atoms.py
+@@ -2724,6 +2724,24 @@ def test_lambda_max(self) -> None:
+         self.assertEqual(str(cm.exception),
+                          "Input matrix was not Hermitian/symmetric.")
+ 
++    def test_tv_row_and_column(self) -> None:
++        """Test that tv of a row or a column equals tv of the vector.
++        """
++        v = np.array([1.0, 3.0, 0.0, 4.0])
++        w = np.array([2.0, 2.0, 5.0, 1.0])
++        for shape in [(4,), (1, 4), (4, 1)]:
++            self.assertAlmostEqual(cp.tv(v.reshape(shape)).value, 9)
++
++            x = cp.Variable(shape)
++            prob = cp.Problem(cp.Minimize(cp.sum_squares(x - v.reshape(shape)) + 5*cp.tv(x)))
++            prob.solve(solver=cp.CLARABEL)
++            self.assertItemsAlmostEqual(x.value, 2*np.ones(4), places=4)
++
++        # Several matrices are combined with the L2 norm at every position.
++        expected = np.sum(np.sqrt(np.diff(v)**2 + np.diff(w)**2))
++        for shape in [(1, 4), (4, 1)]:
++            self.assertAlmostEqual(cp.tv(v.reshape(shape), w.reshape(shape)).value, expected)
++
+     def test_diff(self) -> None:
+         """Test the diff atom.
+         """

@@ -1,0 +1,24 @@
+diff --git a/synfig-core/src/modules/mod_bmp/mptr_bmp.cpp b/synfig-core/src/modules/mod_bmp/mptr_bmp.cpp
+index d8da0a80c7d..0db8e55e46e 100644
+--- a/synfig-core/src/modules/mod_bmp/mptr_bmp.cpp
++++ b/synfig-core/src/modules/mod_bmp/mptr_bmp.cpp
+@@ -205,7 +205,9 @@ bmp_mptr::get_frame(synfig::Surface &surface, const synfig::RendDesc &/*renddesc
+ 
+ 	surface.set_wh(w, h);
+ 	const ColorReal k = 1/255.0;
+-	for(int y = 0; y < surface.get_h(); ++y)
++	// each row is padded to a multiple of 4 bytes
++	const int padding = (4 - surface.get_w() * (bit_count / 8) % 4) % 4;
++	for(int y = 0; y < surface.get_h(); ++y) {
+ 		for(int x = 0; x < surface.get_w(); ++x) {
+ 			ColorReal b = ((unsigned char)stream->get())*k;
+ 			ColorReal g = ((unsigned char)stream->get())*k;
+@@ -214,6 +216,8 @@ bmp_mptr::get_frame(synfig::Surface &surface, const synfig::RendDesc &/*renddesc
+ 			if (bit_count == 32)
+ 				stream->get();
+ 		}
++		stream->ignore(padding);
++	}
+ 
+ 	return true;
+ }

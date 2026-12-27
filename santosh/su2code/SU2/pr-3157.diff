@@ -1,0 +1,76 @@
+diff --git a/Common/src/toolboxes/C1DInterpolation.cpp b/Common/src/toolboxes/C1DInterpolation.cpp
+index 94c08b7cdae1..99d9128ebdde 100644
+--- a/Common/src/toolboxes/C1DInterpolation.cpp
++++ b/Common/src/toolboxes/C1DInterpolation.cpp
+@@ -133,14 +133,27 @@ void CAkimaInterpolation::SetSpline(const vector<su2double>& X, const vector<su2
+   c.resize(n);
+   d.resize(n);
+ 
++  if (n < 2) return;  // EvaluateSpline returns y for a single point.
++
+   b[0] = p[0];
+-  b[1] = (p[0] + p[1]) / 2;
+   b[n - 1] = p[n - 2];
+-  b[n - 2] = (p[n - 2] + p[n - 3]) / 2;
++  if (n > 2) {
++    b[1] = (p[0] + p[1]) / 2;
++    b[n - 2] = (p[n - 2] + p[n - 3]) / 2;
++  }
++
++  /*--- The plain mean is used where w1 + w2 is below 1e-9 of its maximum, as in SciPy's Akima1DInterpolator. ---*/
++
++  su2double maxDiff = 0.0;
++  for (int i = 2; i < n - 2; i++) {
++    const su2double diff = fabs(p[i + 1] - p[i]) + fabs(p[i - 1] - p[i - 2]);
++    maxDiff = max(maxDiff, diff);
++  }
++  const su2double tol = 1e-9 * maxDiff;
+ 
+   for (int i = 2; i < n - 2; i++) {
+     su2double w1 = fabs(p[i + 1] - p[i]), w2 = fabs(p[i - 1] - p[i - 2]);
+-    if (w1 + w2 < 0.0001) {
++    if (w1 + w2 <= tol) {
+       b[i] = (p[i - 1] + p[i]) / 2;
+     } else {
+       b[i] = (w1 * p[i - 1] + w2 * p[i]) / (w1 + w2);
+diff --git a/UnitTests/Common/toolboxes/C1DInterpolation_tests.cpp b/UnitTests/Common/toolboxes/C1DInterpolation_tests.cpp
+index 4beb0ea54abc..c5e4f4852644 100644
+--- a/UnitTests/Common/toolboxes/C1DInterpolation_tests.cpp
++++ b/UnitTests/Common/toolboxes/C1DInterpolation_tests.cpp
+@@ -72,3 +72,36 @@ TEST_CASE("C1DInterpolation", "[Toolboxes]") {
+     CHECK(L(x[i]) == Approx(0.5 * (y[i] + y[i + 1])));
+   }
+ }
++
++TEST_CASE("Akima interpolation", "[Toolboxes]") {
++  const std::vector<su2double> x{{0, 1, 2, 3, 4, 5, 6, 7}}, y{{0, 0, 0, 1, 1, 1, 3, 3}};
++
++  /*--- The shape of the curve does not depend on the magnitude of the data. ---*/
++  for (const su2double scale : {1.0, 1e-5, 1e-10, 1e5}) {
++    std::vector<su2double> ys;
++    for (auto v : y) ys.push_back(scale * v);
++    CAkimaInterpolation A(x, ys);
++
++    /*--- Flat regions are preserved, i.e. there is no overshoot next to the steps. ---*/
++    CHECK(A(1.5) / scale == Approx(0.0).margin(1e-12));
++    CHECK(A(2.5) / scale == Approx(0.5));
++    CHECK(A(3.5) / scale == Approx(1.0));
++    CHECK(A(4.5) / scale == Approx(1.0));
++  }
++
++  /*--- Where the gradients on both sides of a knot are constant their average is used,
++   * regardless of round-off errors in the gradients. ---*/
++  const std::vector<su2double> xk{{0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6}};
++  std::vector<su2double> yk;
++  for (auto v : xk) yk.push_back(fabs(v - 0.3));
++  CAkimaInterpolation K(xk, yk);
++  CHECK(K(0.25) == Approx(K(0.35)));
++
++  /*--- Straight line for the minimum number of points. ---*/
++  CAkimaInterpolation A2({0.0, 1.0}, {0.0, 2.0});
++  CHECK(A2(0.5) == Approx(1.0));
++
++  /*--- Constant for a single point. ---*/
++  CAkimaInterpolation A1({1.0}, {3.0});
++  for (const su2double v : {0.0, 1.0, 2.0}) CHECK(A1(v) == 3.0);
++}

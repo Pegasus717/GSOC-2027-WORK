@@ -1,0 +1,212 @@
+diff --git a/lib/driver/runtimeTool.cpp b/lib/driver/runtimeTool.cpp
+index ef856c0fa99b..1a86ed6355b0 100644
+--- a/lib/driver/runtimeTool.cpp
++++ b/lib/driver/runtimeTool.cpp
+@@ -211,6 +211,35 @@ int getFailedExitCode(const VM::VM &VM, const ErrCode &Err) {
+   // It indicates that the execution of wasm has been aborted.
+   return 128 + SIGABRT;
+ }
++
++// Helper to find the type of an exported function in a validated module.
++const AST::FunctionType *findExportedFuncType(const AST::Module &Mod,
++                                              std::string_view Name) {
++  for (const auto &ExpDesc : Mod.getExportSection().getContent()) {
++    if (ExpDesc.getExternalType() != ExternalType::Function ||
++        ExpDesc.getExternalName() != Name) {
++      continue;
++    }
++    // The imported functions come first in the function index space.
++    const auto Types = Mod.getTypeSection().getContent();
++    uint32_t FuncIdx = ExpDesc.getExternalIndex();
++    for (const auto &ImpDesc : Mod.getImportSection().getContent()) {
++      if (ImpDesc.getExternalType() != ExternalType::Function) {
++        continue;
++      }
++      if (FuncIdx == 0) {
++        return &Types[ImpDesc.getExternalFuncTypeIdx()]
++                    .getCompositeType()
++                    .getFuncType();
++      }
++      --FuncIdx;
++    }
++    return &Types[Mod.getFunctionSection().getContent()[FuncIdx]]
++                .getCompositeType()
++                .getFuncType();
++  }
++  return nullptr;
++}
+ } // namespace
+ 
+ static int
+@@ -575,55 +604,45 @@ int Tool(struct DriverToolOptions &Opt) noexcept {
+   Host::WasiModule *WasiMod = dynamic_cast<Host::WasiModule *>(
+       VM.getImportModule(HostRegistration::Wasi));
+ 
+-  if (!registerLinkedModules(Opt, VM)) {
+-    return EXIT_FAILURE;
+-  }
+-
+-  // Load, validate, and instantiate the WASM module.
++  // Load and validate the WASM module.
+   if (auto Result = VM.loadWasm(*ModAST); !Result) {
+     return EXIT_FAILURE;
+   }
+   if (auto Result = VM.validate(); !Result) {
+     return EXIT_FAILURE;
+   }
+-  if (auto Result = VM.instantiate(); !Result) {
+-    return EXIT_FAILURE;
+-  }
+ 
+   auto HasValidCommandModStartFunc = [&]() {
+-    bool HasStart = false;
+-    bool Valid = false;
+-
+-    auto Functions = VM.getFunctionList();
+-    for (auto &[FuncName, Type] : Functions) {
+-      if (FuncName == "_start") {
+-        HasStart = true;
+-        if (Type.getReturnTypes().size() == 0 &&
+-            Type.getParamTypes().size() == 0) {
+-          Valid = true;
+-          break;
+-        }
+-      }
++    const auto *StartType = findExportedFuncType(*ModAST, "_start"sv);
++    if (StartType == nullptr) {
++      return false;
+     }
+-
+-    // If HasStart is true but Valid is false, insert _start to enter reactor
+-    // mode.
+-    if (HasStart && !Valid) {
+-      Opt.Args.value().insert(Opt.Args.value().begin(), "_start");
++    if (StartType->getReturnTypes().empty() &&
++        StartType->getParamTypes().empty()) {
++      return true;
+     }
+-
+-    return HasStart && Valid;
++    // The type of _start is not valid for command mode. Insert _start to enter
++    // reactor mode.
++    Opt.Args.value().insert(Opt.Args.value().begin(), "_start");
++    return false;
+   };
+ 
+   const bool EnterCommandMode =
+       !Opt.Reactor.value() && HasValidCommandModStartFunc();
+ 
+-  // Initialize WASI module.
++  // Initialize WASI module before any start function can run.
+   const std::string ProgramName =
+       u8string(InputPath->filename().replace_extension(u8path("wasm"sv)));
+   WasiMod->init(Opt.Dir.value(), ProgramName, Opt.Args.value(),
+                 Opt.Env.value());
+ 
++  if (!registerLinkedModules(Opt, VM)) {
++    return EXIT_FAILURE;
++  }
++  if (auto Result = VM.instantiate(); !Result) {
++    return EXIT_FAILURE;
++  }
++
+   if (EnterCommandMode) {
+     // command mode
+     if (auto Result = getAsyncResult(VM.asyncExecute("_start"sv), Timeout)) {
+diff --git a/test/driver/DriverToolTest.cpp b/test/driver/DriverToolTest.cpp
+index da4eaff77ebb..d26ca7433c06 100644
+--- a/test/driver/DriverToolTest.cpp
++++ b/test/driver/DriverToolTest.cpp
+@@ -449,6 +449,53 @@ static const std::array<uint8_t, 97> InitializeExitWasm{
+     0x01, 0x03, 0x72, 0x75, 0x6e, 0x00, 0x02, 0x0a, 0x0b, 0x02, 0x06,
+     0x00, 0x41, 0x03, 0x10, 0x00, 0x0b, 0x02, 0x00, 0x0b};
+ 
++// (module
++//   (type (;0;) (func (param i32 i32) (result i32)))
++//   (type (;1;) (func))
++//   (import "wasi_snapshot_preview1" "args_sizes_get" (func (;0;) (type 0)))
++//   (import "wasi_snapshot_preview1" "environ_sizes_get" (func (;1;) (type 0)))
++//   (import "wasi_snapshot_preview1" "fd_prestat_get" (func (;2;) (type 0)))
++//   (memory (;0;) 1)
++//   (export "memory" (memory 0))
++//   (export "_start" (func 4))
++//   (export "run" (func 4))
++//   (start 3)
++//   (func (;3;) (type 1)
++//     (drop (call 0 (i32.const 0) (i32.const 4)))
++//     (drop (call 1 (i32.const 8) (i32.const 12)))
++//     (i32.ne (i32.load (i32.const 0)) (i32.const 2))
++//     (i32.ne (i32.load (i32.const 8)) (i32.const 1))
++//     i32.or
++//     (call 2 (i32.const 3) (i32.const 16))
++//     i32.or
++//     if
++//       unreachable
++//     end
++//   )
++//   (func (;4;) (type 1))
++// )
++static const std::array<uint8_t, 237> StartWasiWasm{
++    0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x0a, 0x02, 0x60,
++    0x02, 0x7f, 0x7f, 0x01, 0x7f, 0x60, 0x00, 0x00, 0x02, 0x7c, 0x03, 0x16,
++    0x77, 0x61, 0x73, 0x69, 0x5f, 0x73, 0x6e, 0x61, 0x70, 0x73, 0x68, 0x6f,
++    0x74, 0x5f, 0x70, 0x72, 0x65, 0x76, 0x69, 0x65, 0x77, 0x31, 0x0e, 0x61,
++    0x72, 0x67, 0x73, 0x5f, 0x73, 0x69, 0x7a, 0x65, 0x73, 0x5f, 0x67, 0x65,
++    0x74, 0x00, 0x00, 0x16, 0x77, 0x61, 0x73, 0x69, 0x5f, 0x73, 0x6e, 0x61,
++    0x70, 0x73, 0x68, 0x6f, 0x74, 0x5f, 0x70, 0x72, 0x65, 0x76, 0x69, 0x65,
++    0x77, 0x31, 0x11, 0x65, 0x6e, 0x76, 0x69, 0x72, 0x6f, 0x6e, 0x5f, 0x73,
++    0x69, 0x7a, 0x65, 0x73, 0x5f, 0x67, 0x65, 0x74, 0x00, 0x00, 0x16, 0x77,
++    0x61, 0x73, 0x69, 0x5f, 0x73, 0x6e, 0x61, 0x70, 0x73, 0x68, 0x6f, 0x74,
++    0x5f, 0x70, 0x72, 0x65, 0x76, 0x69, 0x65, 0x77, 0x31, 0x0e, 0x66, 0x64,
++    0x5f, 0x70, 0x72, 0x65, 0x73, 0x74, 0x61, 0x74, 0x5f, 0x67, 0x65, 0x74,
++    0x00, 0x00, 0x03, 0x03, 0x02, 0x01, 0x01, 0x05, 0x03, 0x01, 0x00, 0x01,
++    0x07, 0x19, 0x03, 0x06, 0x6d, 0x65, 0x6d, 0x6f, 0x72, 0x79, 0x02, 0x00,
++    0x06, 0x5f, 0x73, 0x74, 0x61, 0x72, 0x74, 0x00, 0x04, 0x03, 0x72, 0x75,
++    0x6e, 0x00, 0x04, 0x08, 0x01, 0x03, 0x0a, 0x31, 0x02, 0x2c, 0x00, 0x41,
++    0x00, 0x41, 0x04, 0x10, 0x00, 0x1a, 0x41, 0x08, 0x41, 0x0c, 0x10, 0x01,
++    0x1a, 0x41, 0x00, 0x28, 0x02, 0x00, 0x41, 0x02, 0x47, 0x41, 0x08, 0x28,
++    0x02, 0x00, 0x41, 0x01, 0x47, 0x72, 0x41, 0x03, 0x41, 0x10, 0x10, 0x02,
++    0x72, 0x04, 0x40, 0x00, 0x0b, 0x0b, 0x02, 0x00, 0x0b};
++
+ // (component
+ //   (core module (;0;)
+ //     (type (;0;) (func))
+@@ -607,6 +654,15 @@ std::string initializeExitPath() {
+   return Path;
+ }
+ 
++std::string startWasiPath() {
++  static std::string Path;
++  if (Path.empty()) {
++    Path = writeWasmToFile(StartWasiWasm.data(), StartWasiWasm.size(),
++                           "start_wasi.wasm");
++  }
++  return Path;
++}
++
+ std::string componentPath() {
+   static std::string Path;
+   if (Path.empty()) {
+@@ -1579,6 +1635,22 @@ TEST(DriverToolTest, Run) {
+   EXPECT_EQ(callRun({"--reactor", initializeExitPath().c_str(), "_initialize"}),
+             3);
+ 
++  // The WASI state is available to the start functions.
++  {
++    std::string PathStr = startWasiPath();
++    const char *Path = PathStr.c_str();
++    std::string ModArg = "linked:" + PathStr;
++
++    EXPECT_EQ(callRun({"--env", "A=1", "--dir", ".:.", Path, "arg"}),
++              EXIT_SUCCESS);
++    EXPECT_EQ(
++        callRun({"--reactor", "--env", "A=1", "--dir", ".:.", Path, "run"}),
++        EXIT_SUCCESS);
++    EXPECT_EQ(callRun({"--reactor", "--env", "A=1", "--dir", ".:.", "--module",
++                       ModArg.c_str(), Path, "run"}),
++              EXIT_SUCCESS);
++  }
++
+   // A trap still aborts.
+   EXPECT_EQ(callRun({"--reactor", trapPath().c_str(), "_start"}),
+             128 + SIGABRT);

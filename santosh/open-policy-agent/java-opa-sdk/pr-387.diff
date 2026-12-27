@@ -1,0 +1,140 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index f31a1369..b8c68b00 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -43,6 +43,7 @@ project adheres to [Semantic Versioning](http://semver.org/).
+ - Indexing an array with anything but a whole number inside it is now undefined, as in OPA, instead of throwing or returning the wrong element. A key written as `1e0` in JSON input still finds the element, because the parser drops the text ([#377](https://github.com/open-policy-agent/java-opa-sdk/pull/377)) authored by @kroekle
+ - Integer arguments and array indexes are read as OPA reads them: whole numbers such as `1.0` or a division result, up to 64 bits. `object.get` returns its default instead of a wrapped or truncated element for a path index such as `4294967296` or `1.5`, the three-argument `in` matches a `1.0` key, and `substring` and `array.slice` accept `1.0` and bounds beyond an int ([#378](https://github.com/open-policy-agent/java-opa-sdk/pull/378)) authored by @kroekle
+ - A string no longer equals a number, as in OPA. `1 in ["1"]`, `input.s in [1, 1.5]`, a filter such as `[x | some x in nums; input.s == x]` and a number then a string written to the same object key no longer treat `"1"` as `1`, whichever operand comes first. `RegoString.equals` and the number types no longer parse each other, so a request that sends a string where a number is expected can no longer pass a numeric check ([#385](https://github.com/open-policy-agent/java-opa-sdk/pull/385)) authored by @kroekle
++- `to_number` rejects a string whose exponent is too small for OPA, such as `"1e-1000001"`, with OPA's `invalid number: number too big` error. It used to return a number that was slow to use in later calculations ([#382](https://github.com/open-policy-agent/java-opa-sdk/issues/382)) authored by @wildwolf07
+ 
+ ## 0.10.0
+ 
+diff --git a/opa-evaluator/src/main/java/io/github/open_policy_agent/opa/ast/builtin/impls/CastBuiltins.java b/opa-evaluator/src/main/java/io/github/open_policy_agent/opa/ast/builtin/impls/CastBuiltins.java
+index 6f5123b3..9a79406c 100644
+--- a/opa-evaluator/src/main/java/io/github/open_policy_agent/opa/ast/builtin/impls/CastBuiltins.java
++++ b/opa-evaluator/src/main/java/io/github/open_policy_agent/opa/ast/builtin/impls/CastBuiltins.java
+@@ -1,5 +1,6 @@
+ package io.github.open_policy_agent.opa.ast.builtin.impls;
+ 
++import java.math.BigDecimal;
+ import java.math.BigInteger;
+ import java.util.Map;
+ import java.util.function.BiFunction;
+@@ -21,6 +22,11 @@
+ 
+ public class CastBuiltins {
+ 
++  // OPA's limit on the binary exponent of a number, maxNumberExp in v1/ast/term.go
++  private static final int MAX_BINARY_EXPONENT = 100_000;
++  // A decimal digit takes at most 4 bits, so this many digits plus this large an exponent stay well within the limit
++  private static final int SMALL_EXPONENT = MAX_BINARY_EXPONENT / 8;
++
+   public static Map<String, BiFunction<EvaluationContext, RegoValue[], RegoValue>> builtins() {
+     CastBuiltins instance = new CastBuiltins();
+     return Map.of("to_number", instance::toNumber);
+@@ -65,6 +71,7 @@ public RegoValue toNumber(EvaluationContext ctx, RegoValue[] args) {
+             throw new TypeError("operand 1 must be valid number string but got " + s);
+           }
+         }
++        checkExponent(s);
+         return result;
+       } catch (BuiltinError e) {
+         throw e;
+@@ -73,4 +80,36 @@ public RegoValue toNumber(EvaluationContext ctx, RegoValue[] args) {
+       throw new TypeError("expected number, boolean, or string, got " + args[0].getTypeName());
+     }
+   }
+-}
+\ No newline at end of file
++
++  /**
++   * Rejects a number too close to zero for OPA, as {@code ast.NumberChecked} does. Numbers too far from
++   * zero are infinite as a double, so they are rejected before this.
++   */
++  private static void checkExponent(String number) {
++    final int marker = Math.max(number.indexOf('e'), number.indexOf('E'));
++    if (marker < 0 || number.indexOf('x') >= 0 || number.indexOf('X') >= 0) {
++      return; // no exponent, or a hexadecimal float, where 'e' is a digit
++    }
++    final BigDecimal mantissa;
++    final long exponent;
++    try {
++      exponent = Long.parseLong(number.substring(marker + 1));
++      if (marker < SMALL_EXPONENT && exponent > -SMALL_EXPONENT) {
++        return;
++      }
++      mantissa = new BigDecimal(number.substring(0, marker));
++    } catch (NumberFormatException e) {
++      throw new BuiltinError("invalid number: invalid float");
++    }
++    // The first check keeps a huge exponent from being written out in full by the second.
++    if (mantissa.signum() != 0
++        && (exponent < -MAX_BINARY_EXPONENT - marker || isBelowLimit(mantissa.scaleByPowerOfTen((int) exponent)))) {
++      throw new BuiltinError("invalid number: number too big");
++    }
++  }
++
++  // A value with binary exponent e is at least 2^(e-1)
++  private static boolean isBelowLimit(BigDecimal value) {
++    return value.abs().multiply(BigDecimal.valueOf(2).pow(MAX_BINARY_EXPONENT + 1)).compareTo(BigDecimal.ONE) < 0;
++  }
++}
+diff --git a/opa-evaluator/src/test/java/io/github/open_policy_agent/opa/ast/builtin/impls/ToNumberExponentTest.java b/opa-evaluator/src/test/java/io/github/open_policy_agent/opa/ast/builtin/impls/ToNumberExponentTest.java
+new file mode 100644
+index 00000000..9d1cc344
+--- /dev/null
++++ b/opa-evaluator/src/test/java/io/github/open_policy_agent/opa/ast/builtin/impls/ToNumberExponentTest.java
+@@ -0,0 +1,52 @@
++package io.github.open_policy_agent.opa.ast.builtin.impls;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++
++import io.github.open_policy_agent.opa.ast.builtin.BuiltinError;
++import io.github.open_policy_agent.opa.ast.builtin.BuiltinRegistry;
++import io.github.open_policy_agent.opa.ast.types.RegoNumber;
++import io.github.open_policy_agent.opa.ast.types.RegoString;
++import io.github.open_policy_agent.opa.ast.types.RegoValue;
++import io.github.open_policy_agent.opa.rego.EvaluationContext;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++
++/** The exponents {@code to_number} accepts. Expected results are what {@code opa eval} (OPA 1.23.2) gives. */
++class ToNumberExponentTest {
++
++  private static final BuiltinRegistry REGISTRY = BuiltinRegistry.allCapabilities();
++
++  @ParameterizedTest
++  @ValueSource(
++      strings = {
++        "1e-1000001", "1E-1000001", "+1e-1000001", "-1e-1000001", "1.5e-2147483649",
++        "1e-30104", "-1e-30104", "4.9e-30104", "0.0004e-30100"
++      })
++  void rejectsAnExponentThatIsTooBig(String text) {
++    BuiltinError e = assertThrows(BuiltinError.class, () -> toNumber(text));
++    assertEquals("eval_builtin_error: invalid number: number too big", e.getMessage());
++  }
++
++  @ParameterizedTest
++  @ValueSource(strings = {"1e-99999999999999999999"})
++  void rejectsAnExponentThatIsNotAnInt64(String text) {
++    BuiltinError e = assertThrows(BuiltinError.class, () -> toNumber(text));
++    assertEquals("eval_builtin_error: invalid number: invalid float", e.getMessage());
++  }
++
++  @ParameterizedTest
++  @ValueSource(
++      strings = {
++        "1e3", "1.5e-10", "1e-400", "1e-30103", "5.1e-30104", "-5.1e-30104", "0.0006e-30100",
++        "0e-1000001", "0.0e999999999", "0x1ep4"
++      })
++  void keepsTheTextOfAnExponentInRange(String text) {
++    assertEquals(text, ((RegoNumber) toNumber(text)).getSourceText());
++  }
++
++  private static RegoValue toNumber(String text) {
++    RegoValue[] args = {new RegoString(text)};
++    return REGISTRY.getBuiltIn("to_number").apply(new EvaluationContext.Builder().build(), args);
++  }
++}

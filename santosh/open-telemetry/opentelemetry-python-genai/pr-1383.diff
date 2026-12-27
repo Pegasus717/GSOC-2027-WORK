@@ -1,0 +1,1337 @@
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1383.fixed b/instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1383.fixed
+new file mode 100644
+index 0000000000..0b6f2daa24
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1383.fixed
+@@ -0,0 +1 @@
++Set `openai.api.type` on spans for the OpenAI Chat Completions and Responses APIs.
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
+index 5719bc1e1f..36b63dab38 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
+@@ -83,6 +83,7 @@
+     record_model_token_usage,
+     resolve_embedder_provider,
+     resolve_model_provider,
++    resolve_openai_api_type,
+     safe_float,
+     safe_int,
+ )
+@@ -90,6 +91,9 @@
+ from opentelemetry.semconv._incubating.attributes.error_attributes import (
+     ErrorTypeValues,
+ )
++from opentelemetry.semconv._incubating.attributes.openai_attributes import (
++    OPENAI_API_TYPE,
++)
+ from opentelemetry.util.genai.handler import TelemetryHandler
+ from opentelemetry.util.genai.invocation import (
+     EmbeddingInvocation,
+@@ -2086,6 +2090,8 @@ def _start_model_inference(
+         conversation_id=str(session_id) if session_id is not None else None,
+         _attach_to_context=False,
+     )
++    if api_type := resolve_openai_api_type(instance, provider):
++        invocation.attributes[OPENAI_API_TYPE] = api_type
+ 
+     _apply_request_settings(
+         invocation, functools.partial(_get_request_setting, instance)
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py
+index d4ba961abb..2a35d9d7ef 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py
+@@ -29,6 +29,9 @@
+ from opentelemetry.semconv._incubating.attributes.gen_ai_attributes import (
+     GenAiProviderNameValues,
+ )
++from opentelemetry.semconv._incubating.attributes.openai_attributes import (
++    OpenaiApiTypeValues,
++)
+ from opentelemetry.util.genai.invocation import InferenceInvocation
+ from opentelemetry.util.genai.types import (
+     BlobPart,
+@@ -811,6 +814,22 @@ def resolve_model_provider(model: Model) -> str:
+     )
+ 
+ 
++_MODEL_CLASS_NAME_TO_OPENAI_API_TYPE: dict[str, str] = {
++    "OpenAIChat": OpenaiApiTypeValues.CHAT_COMPLETIONS.value,
++    "OpenAIResponses": OpenaiApiTypeValues.RESPONSES.value,
++}
++
++
++def resolve_openai_api_type(model: Model, provider: str) -> str | None:
++    """Resolve the ``openai.api.type`` value for an Agno model instance."""
++    if provider != GenAiProviderNameValues.OPENAI.value:
++        return None
++    for cls in type(model).__mro__:
++        if api_type := _MODEL_CLASS_NAME_TO_OPENAI_API_TYPE.get(cls.__name__):
++            return api_type
++    return None
++
++
+ def extract_model_finish_reasons(
+     assistant_message: Message | None = None,
+     stream_data: MessageData | None = None,
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py
+index 41e0f907a3..590b19d38e 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py
+@@ -31,6 +31,9 @@
+ from opentelemetry.semconv._incubating.attributes import (
+     gen_ai_attributes as GenAIAttributes,
+ )
++from opentelemetry.semconv._incubating.attributes import (
++    openai_attributes as OpenAIAttributes,
++)
+ from opentelemetry.semconv._incubating.attributes.error_attributes import (
+     ERROR_TYPE,
+ )
+@@ -2201,6 +2204,10 @@ def test_real_openai_chat_sync_and_async(
+     assert resp.content == "Response from OpenAIChat!"
+ 
+     (sync_span,) = span_exporter.get_finished_spans()
++    assert (
++        sync_span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert sync_span.name == "chat gpt-4o"
+     assert (
+         sync_span.attributes.get(GenAIAttributes.GEN_AI_PROVIDER_NAME)
+@@ -2260,6 +2267,10 @@ def test_real_openai_chat_sync_and_async(
+     assert async_resp.content == "Response from OpenAIChat!"
+ 
+     (async_span,) = span_exporter.get_finished_spans()
++    assert (
++        async_span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert async_span.name == "chat gpt-4o"
+     assert (
+         async_span.attributes.get(GenAIAttributes.GEN_AI_PROVIDER_NAME)
+@@ -2590,6 +2601,10 @@ def test_real_openai_chat_stream_sync_and_async(
+     assert "".join(c.content or "" for c in chunks) == "Hello world!"
+ 
+     (sync_span,) = span_exporter.get_finished_spans()
++    assert (
++        sync_span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert (
+         sync_span.attributes.get(GenAIAttributes.GEN_AI_REQUEST_STREAM) is True
+     )
+@@ -2651,6 +2666,10 @@ async def _consume_async() -> str:
+     assert asyncio.run(_consume_async()) == "Hello world!"
+ 
+     (async_span,) = span_exporter.get_finished_spans()
++    assert (
++        async_span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert (
+         async_span.attributes.get(GenAIAttributes.GEN_AI_REQUEST_STREAM)
+         is True
+@@ -2767,6 +2786,9 @@ async def ainvoke_stream(self, *args: Any, **kwargs: Any) -> Any:
+     stream.close()
+ 
+     (span,) = span_exporter.get_finished_spans()
++    assert (
++        span.attributes[OpenAIAttributes.OPENAI_API_TYPE] == "chat_completions"
++    )
+     out_msgs: Any = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]
+     assert list(out_msgs[0]["parts"]) == [
+         {
+@@ -2787,6 +2809,9 @@ async def ainvoke_stream(self, *args: Any, **kwargs: Any) -> Any:
+             pass
+ 
+     (span,) = span_exporter.get_finished_spans()
++    assert (
++        span.attributes[OpenAIAttributes.OPENAI_API_TYPE] == "chat_completions"
++    )
+     assert span.status.status_code == StatusCode.ERROR
+     assert span.attributes.get(ERROR_TYPE) == "ConnectionError"
+     out_msgs = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]
+@@ -2813,6 +2838,9 @@ async def _async_close() -> None:
+ 
+     asyncio.run(_async_close())
+     (span,) = span_exporter.get_finished_spans()
++    assert (
++        span.attributes[OpenAIAttributes.OPENAI_API_TYPE] == "chat_completions"
++    )
+     out_msgs = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]
+     assert list(out_msgs[0]["parts"]) == [
+         {
+@@ -2836,6 +2864,9 @@ async def _async_err() -> None:
+         asyncio.run(_async_err())
+ 
+     (span,) = span_exporter.get_finished_spans()
++    assert (
++        span.attributes[OpenAIAttributes.OPENAI_API_TYPE] == "chat_completions"
++    )
+     assert span.status.status_code == StatusCode.ERROR
+     assert span.attributes.get(ERROR_TYPE) == "ConnectionError"
+     out_msgs = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]
+@@ -4249,6 +4280,9 @@ async def _run_async() -> None:
+ 
+     spans = span_exporter.get_finished_spans()
+     assert len(spans) == 4
++    assert {
++        span.attributes[OpenAIAttributes.OPENAI_API_TYPE] for span in spans
++    } == {"responses"}
+     assert [
+         span.attributes.get(GenAIAttributes.GEN_AI_RESPONSE_ID)
+         for span in spans
+@@ -5404,6 +5438,9 @@ async def _run_async_chat_stream() -> list[Any]:
+         attrs = span.attributes
+         assert attrs.get(GenAIAttributes.GEN_AI_OPERATION_NAME) == "chat"
+         assert attrs.get(GenAIAttributes.GEN_AI_PROVIDER_NAME) == "openai"
++        assert (
++            attrs.get(OpenAIAttributes.OPENAI_API_TYPE) == "chat_completions"
++        )
+         assert attrs.get(GenAIAttributes.GEN_AI_REQUEST_MODEL) == "gpt-5.1"
+         assert attrs.get(GenAIAttributes.GEN_AI_REQUEST_STREAM) is True
+         assert attrs.get(GenAIAttributes.GEN_AI_REQUEST_TEMPERATURE) == 0.5
+@@ -5540,6 +5577,7 @@ async def _run_async_responses_stream() -> None:
+     for span in stream_spans:
+         attrs = span.attributes
+         assert attrs.get(GenAIAttributes.GEN_AI_PROVIDER_NAME) == "openai"
++        assert attrs.get(OpenAIAttributes.OPENAI_API_TYPE) == "responses"
+         assert attrs.get(GenAIAttributes.GEN_AI_REQUEST_STREAM) is True
+         assert (
+             attrs.get(GenAIAttributes.GEN_AI_RESPONSE_ID)
+@@ -6783,6 +6821,54 @@ async def ainvoke(self, *args: Any, **kwargs: Any) -> ModelResponse:
+     assert observed_duration_points == 2
+ 
+ 
++def test_openai_api_type_only_set_for_openai_provider(
++    instrument_agno,
++    span_exporter,
++) -> None:
++    """OpenAI-compatible servers reuse OpenAIChat but aren't the OpenAI provider."""
++    import httpx
++    import openai
++    from agno.models.openai import OpenAIChat
++    from agno.models.openai.like import OpenAILike
++
++    payload = {
++        "id": "chatcmpl-1",
++        "object": "chat.completion",
++        "created": 0,
++        "model": "llama3",
++        "choices": [
++            {
++                "index": 0,
++                "message": {"role": "assistant", "content": "ok"},
++                "finish_reason": "stop",
++            }
++        ],
++    }
++    for model_class in (OpenAIChat, OpenAILike):
++        client = openai.OpenAI(
++            api_key="fake",
++            http_client=httpx.Client(
++                transport=httpx.MockTransport(
++                    lambda _request: httpx.Response(200, json=payload)
++                )
++            ),
++        )
++        model_class(id="llama3", client=client).response(
++            messages=[Message(role="user", content="hi")]
++        )
++
++    openai_span, compatible_span = span_exporter.get_finished_spans()
++    assert (
++        openai_span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
++    assert (
++        compatible_span.attributes[GenAIAttributes.GEN_AI_PROVIDER_NAME]
++        == "unknown"
++    )
++    assert OpenAIAttributes.OPENAI_API_TYPE not in compatible_span.attributes
++
++
+ def test_concurrent_first_use_ainvoke_stream_wrapping_and_uninstrument(
+     tracer_provider,
+     logger_provider,
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1383.fixed b/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1383.fixed
+new file mode 100644
+index 0000000000..0b6f2daa24
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1383.fixed
+@@ -0,0 +1 @@
++Set `openai.api.type` on spans for the OpenAI Chat Completions and Responses APIs.
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
+index 8533904913..d02bd4b8fa 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
+@@ -53,6 +53,13 @@
+     response_id_fallback_from_generation,
+     to_input_messages,
+ )
++from opentelemetry.semconv._incubating.attributes.gen_ai_attributes import (
++    GenAiProviderNameValues,
++)
++from opentelemetry.semconv._incubating.attributes.openai_attributes import (
++    OPENAI_API_TYPE,
++    OpenaiApiTypeValues,
++)
+ from opentelemetry.semconv.attributes.error_attributes import ErrorTypeValues
+ from opentelemetry.util.genai.handler import TelemetryHandler
+ from opentelemetry.util.genai.invocation import (
+@@ -363,6 +370,19 @@ def _generation_response_fields(
+     )
+ 
+ 
++def _openai_api_type(response: LLMResult) -> str:
++    # Only Responses API results keep the API's `object` field in their metadata.
++    for generations in response.generations:
++        for generation in generations:
++            if (
++                isinstance(generation, ChatGeneration)
++                and generation.message.response_metadata.get("object")
++                == "response"
++            ):
++                return OpenaiApiTypeValues.RESPONSES.value
++    return OpenaiApiTypeValues.CHAT_COMPLETIONS.value
++
++
+ def _record_inference_result(
+     invocation: InferenceInvocation,
+     response: LLMResult,
+@@ -873,6 +893,10 @@ def on_llm_end(
+             self._record_text_completion(llm_invocation, response)
+         else:
+             self._record_response(llm_invocation, response)
++            if llm_invocation.provider == GenAiProviderNameValues.OPENAI.value:
++                llm_invocation.attributes[OPENAI_API_TYPE] = _openai_api_type(
++                    response
++                )
+         llm_invocation.stop()
+         self._invocation_manager.delete_invocation_state(run_id=run_id)
+ 
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/cassettes/responses_streaming_conformance.yaml b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/cassettes/responses_streaming_conformance.yaml
+new file mode 100644
+index 0000000000..fc165e24d3
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/cassettes/responses_streaming_conformance.yaml
+@@ -0,0 +1,73 @@
++# TODO: this is generated by AI, re-record
++interactions:
++- request:
++    body: |-
++      {
++        "input": [
++          {
++            "content": "Say this is a test",
++            "role": "user",
++            "type": "message"
++          }
++        ],
++        "model": "gpt-4o-mini",
++        "stream": true
++      }
++    headers:
++      content-type:
++      - application/json
++      host:
++      - api.openai.com
++      authorization:
++      - Bearer test_openai_api_key
++    method: POST
++    uri: https://api.openai.com/v1/responses
++  response:
++    body:
++      string: |+
++        event: response.created
++        data: {"type":"response.created","response":{"id":"resp_048385de343c399f006a2e1ac3c6e881a0b3e7d86be0a3aa51","object":"response","created_at":1781406403,"status":"in_progress","background":false,"completed_at":null,"error":null,"frequency_penalty":0.0,"incomplete_details":null,"instructions":"You are a helpful assistant.","max_output_tokens":null,"max_tool_calls":null,"model":"gpt-4o-mini-2024-07-18","moderation":null,"output":[],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"in_memory","reasoning":{"context":null,"effort":null,"summary":null},"safety_identifier":null,"service_tier":"auto","store":true,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tools":[],"top_logprobs":0,"top_p":1.0,"truncation":"disabled","usage":null,"user":null,"metadata":{}},"sequence_number":0}
++
++        event: response.in_progress
++        data: {"type":"response.in_progress","response":{"id":"resp_048385de343c399f006a2e1ac3c6e881a0b3e7d86be0a3aa51","object":"response","created_at":1781406403,"status":"in_progress","background":false,"completed_at":null,"error":null,"frequency_penalty":0.0,"incomplete_details":null,"instructions":"You are a helpful assistant.","max_output_tokens":null,"max_tool_calls":null,"model":"gpt-4o-mini-2024-07-18","moderation":null,"output":[],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"in_memory","reasoning":{"context":null,"effort":null,"summary":null},"safety_identifier":null,"service_tier":"auto","store":true,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tools":[],"top_logprobs":0,"top_p":1.0,"truncation":"disabled","usage":null,"user":null,"metadata":{}},"sequence_number":1}
++
++        event: response.output_item.added
++        data: {"type":"response.output_item.added","item":{"id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","type":"message","status":"in_progress","content":[],"role":"assistant"},"output_index":0,"sequence_number":2}
++
++        event: response.content_part.added
++        data: {"type":"response.content_part.added","content_index":0,"item_id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","output_index":0,"part":{"type":"output_text","annotations":[],"logprobs":[],"text":""},"sequence_number":3}
++
++        event: response.output_text.delta
++        data: {"type":"response.output_text.delta","content_index":0,"delta":"This","item_id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","logprobs":[],"obfuscation":"gBrLMx2P9OMd","output_index":0,"sequence_number":4}
++
++        event: response.output_text.delta
++        data: {"type":"response.output_text.delta","content_index":0,"delta":" is","item_id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","logprobs":[],"obfuscation":"4Ho2vUDEh14HC","output_index":0,"sequence_number":5}
++
++        event: response.output_text.delta
++        data: {"type":"response.output_text.delta","content_index":0,"delta":" a","item_id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","logprobs":[],"obfuscation":"zfcaC9b1zJVA9Z","output_index":0,"sequence_number":6}
++
++        event: response.output_text.delta
++        data: {"type":"response.output_text.delta","content_index":0,"delta":" test","item_id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","logprobs":[],"obfuscation":"1FQO0u7pPmZ","output_index":0,"sequence_number":7}
++
++        event: response.output_text.delta
++        data: {"type":"response.output_text.delta","content_index":0,"delta":".","item_id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","logprobs":[],"obfuscation":"oa5qFp78eHQ12jE","output_index":0,"sequence_number":8}
++
++        event: response.output_text.done
++        data: {"type":"response.output_text.done","content_index":0,"item_id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","logprobs":[],"output_index":0,"sequence_number":9,"text":"This is a test."}
++
++        event: response.content_part.done
++        data: {"type":"response.content_part.done","content_index":0,"item_id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","output_index":0,"part":{"type":"output_text","annotations":[],"logprobs":[],"text":"This is a test."},"sequence_number":10}
++
++        event: response.output_item.done
++        data: {"type":"response.output_item.done","item":{"id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","type":"message","status":"completed","content":[{"type":"output_text","annotations":[],"logprobs":[],"text":"This is a test."}],"role":"assistant"},"output_index":0,"sequence_number":11}
++
++        event: response.completed
++        data: {"type":"response.completed","response":{"id":"resp_048385de343c399f006a2e1ac3c6e881a0b3e7d86be0a3aa51","object":"response","created_at":1781406403,"status":"completed","background":false,"completed_at":1781406404,"error":null,"frequency_penalty":0.0,"incomplete_details":null,"instructions":"You are a helpful assistant.","max_output_tokens":null,"max_tool_calls":null,"model":"gpt-4o-mini-2024-07-18","moderation":null,"output":[{"id":"msg_048385de343c399f006a2e1ac461c481a0a58babcab9df7ade","type":"message","status":"completed","content":[{"type":"output_text","annotations":[],"logprobs":[],"text":"This is a test."}],"role":"assistant"}],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"in_memory","reasoning":{"context":null,"effort":null,"summary":null},"safety_identifier":null,"service_tier":"default","store":true,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tools":[],"top_logprobs":0,"top_p":1.0,"truncation":"disabled","usage":{"input_tokens":22,"input_tokens_details":{"cached_tokens":0},"output_tokens":6,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":28},"user":null,"metadata":{}},"sequence_number":12}
++
++    headers:
++      content-type:
++      - text/event-stream; charset=utf-8
++    status:
++      code: 200
++      message: OK
++version: 1
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py
+index b37a55f457..53f0190cca 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py
+@@ -98,3 +98,49 @@ def run(
+                         ]
+                     ):
+                         pass
++
++
++class ResponsesStreamingScenario(Scenario):
++    expected_spans = {"chat": 1}
++    expected_metrics = (
++        "gen_ai.client.inference.duration",
++        "gen_ai.client.inference.operation.input_tokens",
++        "gen_ai.client.inference.operation.output_tokens",
++        "gen_ai.client.inference.usage.input_tokens",
++        "gen_ai.client.inference.usage.output_tokens",
++        "gen_ai.client.inference.time_to_first_chunk",
++        "gen_ai.client.inference.time_per_output_chunk",
++    )
++    # langchain can't populate server.address on chat spans.
++    expected_violations = (
++        ExpectedViolation(
++            advice_id="genai_expected_attribute_missing",
++            message_substring="server.address",
++        ),
++    )
++
++    def run(
++        self,
++        *,
++        tracer_provider: TracerProvider,
++        meter_provider: MeterProvider,
++        logger_provider: LoggerProvider,
++        vcr: Any,
++    ) -> None:
++        with instrument(
++            LangChainInstrumentor(),
++            tracer_provider=tracer_provider,
++            logger_provider=logger_provider,
++            meter_provider=meter_provider,
++            content_capture="SPAN_ONLY",
++        ):
++            llm = ChatOpenAI(
++                model="gpt-4o-mini",
++                api_key=os.environ.get(
++                    "OPENAI_API_KEY", "test_openai_api_key"
++                ),
++                use_responses_api=True,
++            )
++            with vcr.use_cassette("responses_streaming_conformance.yaml"):
++                for _ in llm.stream("Say this is a test"):
++                    pass
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py
+index aac72c2840..bff164dcf6 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py
+@@ -22,7 +22,10 @@
+ 
+ from .conformance.agent import AgentScenario, NamedAgentScenario
+ from .conformance.inference import InferenceScenario
+-from .conformance.inference_streaming import InferenceStreamingScenario
++from .conformance.inference_streaming import (
++    InferenceStreamingScenario,
++    ResponsesStreamingScenario,
++)
+ from .conformance.multimodal import (
+     AnthropicFileRefMultimodalScenario,
+     AnthropicMultimodalScenario,
+@@ -47,6 +50,7 @@
+     [
+         InferenceScenario(),
+         InferenceStreamingScenario(),
++        ResponsesStreamingScenario(),
+         TextCompletionScenario(),
+         TextCompletionStreamingScenario(),
+         OpenAIMultimodalScenario(),
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
+index 34a65a9dc1..ed65a5a2d7 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
+@@ -8,6 +8,7 @@
+ from typing import Optional
+ 
+ import botocore.session
++import httpx
+ import pytest
+ from langchain_anthropic import ChatAnthropic
+ from langchain_core.language_models.fake_chat_models import (
+@@ -37,7 +38,10 @@
+ from opentelemetry.semconv._incubating.attributes import (
+     event_attributes as EventAttributes,
+ )
+-from opentelemetry.semconv._incubating.attributes import gen_ai_attributes
++from opentelemetry.semconv._incubating.attributes import (
++    gen_ai_attributes,
++    openai_attributes,
++)
+ from opentelemetry.semconv.attributes import error_attributes
+ from opentelemetry.test_util_genai.instrumentor import instrument
+ from opentelemetry.util.genai.types import TextPart
+@@ -891,6 +895,7 @@ def test_chat_anthropic_claude_sonnet_llm_call(
+         == 1024
+     )
+     assert span.attributes["gen_ai.response.service_tier"] == "standard"
++    assert openai_attributes.OPENAI_API_TYPE not in span.attributes
+ 
+ 
+ @pytest.mark.vcr()
+@@ -1184,6 +1189,9 @@ def test_chat_openai_responses_api_input_image_llm_call(
+ 
+     spans = span_exporter.get_finished_spans()
+     assert len(spans) == 1
++    assert (
++        spans[0].attributes[openai_attributes.OPENAI_API_TYPE] == "responses"
++    )
+     assert (
+         spans[0].attributes[gen_ai_attributes.GEN_AI_RESPONSE_MODEL]
+         == "gpt-4o-2024-11-20"
+@@ -1476,6 +1484,7 @@ def assert_openai_completion_attributes(
+     assert attributes[gen_ai_attributes.GEN_AI_REQUEST_MAX_TOKENS] == 100
+     assert attributes[gen_ai_attributes.GEN_AI_REQUEST_TEMPERATURE] == 0.1
+     assert attributes["gen_ai.provider.name"] == "openai"
++    assert attributes[openai_attributes.OPENAI_API_TYPE] == "chat_completions"
+     # Response ID may not be present in older langchain integration versions
+     has_response_id = False
+     if (
+@@ -2360,3 +2369,86 @@ def _get_ls_params(self, stop=None, **kwargs):
+         span.attributes.get(gen_ai_attributes.GEN_AI_PROVIDER_NAME)
+         == "mistral"
+     )
++
++
++_CHAT_COMPLETION_PAYLOAD = {
++    "id": "chatcmpl-test",
++    "object": "chat.completion",
++    "created": 1,
++    "model": "test-model",
++    "choices": [
++        {
++            "index": 0,
++            "message": {"role": "assistant", "content": "answer"},
++            "finish_reason": "stop",
++        }
++    ],
++}
++_RESPONSE_PAYLOAD = {
++    "id": "resp-test",
++    "object": "response",
++    "created_at": 1,
++    "model": "test-model",
++    "status": "completed",
++    "output": [
++        {
++            "type": "message",
++            "id": "msg-test",
++            "role": "assistant",
++            "status": "completed",
++            "content": [
++                {"type": "output_text", "text": "answer", "annotations": []}
++            ],
++        }
++    ],
++    "parallel_tool_calls": True,
++    "tool_choice": "auto",
++    "tools": [],
++}
++
++
++@pytest.mark.parametrize("asynchronous", [False, True])
++@pytest.mark.parametrize(
++    ("options", "payload", "api_type"),
++    [
++        pytest.param(
++            {}, _CHAT_COMPLETION_PAYLOAD, "chat_completions", id="chat"
++        ),
++        pytest.param(
++            {"use_responses_api": True},
++            _RESPONSE_PAYLOAD,
++            "responses",
++            id="responses",
++            marks=pytest.mark.skipif(
++                not _supports_responses_api,
++                reason="langchain-openai predates the Responses API",
++            ),
++        ),
++    ],
++)
++def test_openai_api_type_sync_and_async(
++    span_exporter,
++    start_instrumentation,
++    asynchronous,
++    options,
++    payload,
++    api_type,
++):
++    transport = httpx.MockTransport(
++        lambda _request: httpx.Response(200, json=payload)
++    )
++    model = ChatOpenAI(
++        model="test-model",
++        api_key="test",
++        http_client=httpx.Client(transport=transport),
++        http_async_client=httpx.AsyncClient(transport=transport),
++        **options,
++    )
++
++    if asynchronous:
++        asyncio.run(model.ainvoke("hi"))
++    else:
++        model.invoke("hi")
++
++    (span,) = span_exporter.get_finished_spans()
++    assert span.attributes[openai_attributes.OPENAI_API_TYPE] == api_type
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
+index 9893851039..ad45e71faa 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
+@@ -33,6 +33,7 @@
+ from opentelemetry.instrumentation.genai.langchain.callback_handler import (
+     OpenTelemetryLangChainCallbackHandler,
+ )
++from opentelemetry.semconv._incubating.attributes import openai_attributes
+ from opentelemetry.semconv.attributes import error_attributes
+ from opentelemetry.trace import StatusCode
+ 
+@@ -158,6 +159,10 @@ async def test_chat_stream_is_lazy_and_restores_consumer_context(
+         assert context.get_current() is before
+     assert config == original_config
+     (model_span,) = _spans(span_exporter, _LC_SCOPE)
++    assert (
++        model_span.attributes[openai_attributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert _spans(span_exporter, _OPENAI_SCOPE) == []
+     http, consumer_http = _spans(span_exporter, _HTTP_SCOPE)
+     assert model_span.parent == root.get_span_context()
+@@ -251,6 +256,9 @@ async def drain() -> list[Any]:
+         )
+         assert context.get_current() is before
+     (model_span,) = _spans(span_exporter, _LC_SCOPE)
++    assert (
++        model_span.attributes[openai_attributes.OPENAI_API_TYPE] == "responses"
++    )
+     assert _spans(span_exporter, _OPENAI_SCOPE) == []
+     http, consumer_http = _spans(span_exporter, _HTTP_SCOPE)
+     assert model_span.parent == root.get_span_context()
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1383.fixed b/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1383.fixed
+new file mode 100644
+index 0000000000..ef7705bc5b
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1383.fixed
+@@ -0,0 +1 @@
++Set `openai.api.type` on spans for the OpenAI Chat Completions API.
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py
+index ac3156c8a9..1dde317250 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py
+@@ -220,6 +220,9 @@ def create_chat_invocation(
+         client_instance,
+         GenAIAttributes.GenAiOperationNameValues.CHAT.value,
+     )
++    invocation.attributes[OpenAIAttributes.OPENAI_API_TYPE] = (
++        OpenAIAttributes.OpenaiApiTypeValues.CHAT_COMPLETIONS.value
++    )
+ 
+     if (
+         response_format := get_value(kwargs.get("response_format"))
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py
+index 0e739144b6..da4077effa 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py
+@@ -23,6 +23,9 @@
+ from opentelemetry.semconv._incubating.attributes import (
+     gen_ai_attributes as GenAIAttributes,
+ )
++from opentelemetry.semconv._incubating.attributes import (
++    openai_attributes as OpenAIAttributes,
++)
+ from opentelemetry.semconv._incubating.attributes import (
+     server_attributes as ServerAttributes,
+ )
+@@ -71,6 +74,10 @@ async def test_async_chat_completion_with_content(
+         )
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         DEFAULT_MODEL,
+@@ -232,6 +239,10 @@ async def test_async_chat_completion_no_content(
+         )
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         DEFAULT_MODEL,
+@@ -305,6 +316,10 @@ async def test_async_chat_completion_404(
+             )
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+ 
+     assert_all_attributes(
+         spans[0], llm_model_value, latest_experimental_enabled
+@@ -1174,6 +1189,10 @@ async def test_async_chat_completion_streaming(
+                 response_stream_id = chunk.id
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         llm_model_value,
+@@ -1298,6 +1317,10 @@ async def test_async_chat_completion_streaming_user_exception_propagates(
+                     raise RuntimeError("user failure")
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         llm_model_value,
+@@ -1351,6 +1374,10 @@ async def test_async_chat_completion_streaming_not_complete(
+         else:
+             response.close()
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         DEFAULT_MODEL,
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py
+index 0a4771aa27..cd27f16117 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py
+@@ -32,6 +32,9 @@
+ from opentelemetry.semconv._incubating.attributes import (
+     gen_ai_attributes as GenAIAttributes,
+ )
++from opentelemetry.semconv._incubating.attributes import (
++    openai_attributes as OpenAIAttributes,
++)
+ from opentelemetry.semconv._incubating.attributes import (
+     server_attributes as ServerAttributes,
+ )
+@@ -85,6 +88,10 @@ def test_chat_completion_with_content(
+         )
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         DEFAULT_MODEL,
+@@ -341,6 +348,10 @@ def test_chat_completion_no_content(
+         )
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         DEFAULT_MODEL,
+@@ -435,6 +446,10 @@ def test_chat_completion_404(
+             )
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+ 
+     assert_all_attributes(
+         spans[0], llm_model_value, latest_experimental_enabled
+@@ -1350,6 +1365,10 @@ def test_chat_completion_streaming(
+                 response_stream_id = chunk.id
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         DEFAULT_MODEL,
+@@ -1468,6 +1487,10 @@ def test_chat_completion_streaming_user_exception_propagates(
+                     raise RuntimeError("user failure")
+ 
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         DEFAULT_MODEL,
+@@ -1568,6 +1591,10 @@ def test_chat_completion_streaming_not_complete(
+ 
+     response.close()
+     spans = span_exporter.get_finished_spans()
++    assert (
++        spans[0].attributes[OpenAIAttributes.OPENAI_API_TYPE]
++        == "chat_completions"
++    )
+     assert_all_attributes(
+         spans[0],
+         DEFAULT_MODEL,
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/.changelog/1383.fixed b/instrumentation/opentelemetry-instrumentation-genai-portkey/.changelog/1383.fixed
+new file mode 100644
+index 0000000000..ef7705bc5b
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/.changelog/1383.fixed
+@@ -0,0 +1 @@
++Set `openai.api.type` on spans for the OpenAI Chat Completions API.
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py
+index f79b5a063c..fe425f094f 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py
+@@ -15,6 +15,9 @@
+ from opentelemetry.semconv._incubating.attributes import (
+     gen_ai_attributes as GenAIAttributes,
+ )
++from opentelemetry.semconv._incubating.attributes import (
++    openai_attributes as OpenAIAttributes,
++)
+ from opentelemetry.util.genai.handler import TelemetryHandler
+ from opentelemetry.util.genai.invocation import InferenceInvocation
+ from opentelemetry.util.genai.types import (
+@@ -444,6 +447,10 @@ def create_inference_invocation(
+             invocation.attributes[GenAIAttributes.GEN_AI_PROMPT_NAME] = str(
+                 prompt_id
+             )
++    elif provider == GenAIAttributes.GenAiProviderNameValues.OPENAI.value:
++        invocation.attributes[OpenAIAttributes.OPENAI_API_TYPE] = (
++            OpenAIAttributes.OpenaiApiTypeValues.CHAT_COMPLETIONS.value
++        )
+ 
+     _apply_request_parameters(invocation, kwargs)
+     return invocation
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_openai_conformance.yaml b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_openai_conformance.yaml
+new file mode 100644
+index 0000000000..c99f84a03a
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_openai_conformance.yaml
+@@ -0,0 +1,73 @@
++# TODO: this is generated by AI, re-record
++interactions:
++- request:
++    body: |-
++      {
++        "messages": [
++          {
++            "role": "user",
++            "content": "Say this is a test"
++          }
++        ],
++        "model": "gpt-4o-mini",
++        "stream": false
++      }
++    headers:
++      content-type:
++      - application/json
++      host:
++      - api.portkey.ai
++      authorization:
++      - Bearer test_openai_api_key
++      x-portkey-api-key:
++      - test_portkey_api_key
++      x-portkey-provider:
++      - openai
++    method: POST
++    uri: https://api.portkey.ai/v1/chat/completions
++  response:
++    body:
++      string: |-
++        {
++          "id": "chatcmpl-EvXhsV2ZIQSwi2JuS5a34JOr4IrEK",
++          "object": "chat.completion",
++          "created": 1797382972,
++          "model": "gpt-4o-mini-2024-07-18",
++          "choices": [
++            {
++              "index": 0,
++              "message": {
++                "role": "assistant",
++                "content": "This is a test. How can I assist you further?",
++                "refusal": null,
++                "annotations": []
++              },
++              "logprobs": null,
++              "finish_reason": "stop"
++            }
++          ],
++          "usage": {
++            "prompt_tokens": 12,
++            "completion_tokens": 12,
++            "total_tokens": 24,
++            "prompt_tokens_details": {
++              "cached_tokens": 0,
++              "audio_tokens": 0
++            },
++            "completion_tokens_details": {
++              "reasoning_tokens": 0,
++              "audio_tokens": 0,
++              "accepted_prediction_tokens": 0,
++              "rejected_prediction_tokens": 0
++            }
++          },
++          "service_tier": "default",
++          "system_fingerprint": "fp_4a82ae720f"
++        }
++    headers:
++      content-type:
++      - application/json
++    status:
++      code: 200
++      message: OK
++version: 1
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_openai_streaming_conformance.yaml b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_openai_streaming_conformance.yaml
+new file mode 100644
+index 0000000000..774afa567c
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_openai_streaming_conformance.yaml
+@@ -0,0 +1,58 @@
++# TODO: this is generated by AI, re-record
++interactions:
++- request:
++    body: |-
++      {
++        "messages": [
++          {
++            "role": "user",
++            "content": "Say this is a test"
++          }
++        ],
++        "model": "gpt-4o-mini",
++        "stream": true,
++        "stream_options": {
++          "include_usage": true
++        }
++      }
++    headers:
++      content-type:
++      - application/json
++      host:
++      - api.portkey.ai
++      authorization:
++      - Bearer test_openai_api_key
++      x-portkey-api-key:
++      - test_portkey_api_key
++      x-portkey-provider:
++      - openai
++    method: POST
++    uri: https://api.portkey.ai/v1/chat/completions
++  response:
++    body:
++      string: |+
++        data: {"id":"chatcmpl-EHIx1iQSo1YjcjBvoRm30Ynr7ngEo","object":"chat.completion.chunk","created":1787793131,"model":"gpt-4o-mini-2024-07-18","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{"role":"assistant","content":"","refusal":null},"logprobs":null,"finish_reason":null}],"usage":null}
++
++        data: {"id":"chatcmpl-EHIx1iQSo1YjcjBvoRm30Ynr7ngEo","object":"chat.completion.chunk","created":1787793131,"model":"gpt-4o-mini-2024-07-18","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{"content":"This"},"logprobs":null,"finish_reason":null}],"usage":null}
++
++        data: {"id":"chatcmpl-EHIx1iQSo1YjcjBvoRm30Ynr7ngEo","object":"chat.completion.chunk","created":1787793131,"model":"gpt-4o-mini-2024-07-18","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{"content":" is"},"logprobs":null,"finish_reason":null}],"usage":null}
++
++        data: {"id":"chatcmpl-EHIx1iQSo1YjcjBvoRm30Ynr7ngEo","object":"chat.completion.chunk","created":1787793131,"model":"gpt-4o-mini-2024-07-18","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{"content":" a"},"logprobs":null,"finish_reason":null}],"usage":null}
++
++        data: {"id":"chatcmpl-EHIx1iQSo1YjcjBvoRm30Ynr7ngEo","object":"chat.completion.chunk","created":1787793131,"model":"gpt-4o-mini-2024-07-18","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{"content":" test"},"logprobs":null,"finish_reason":null}],"usage":null}
++
++        data: {"id":"chatcmpl-EHIx1iQSo1YjcjBvoRm30Ynr7ngEo","object":"chat.completion.chunk","created":1787793131,"model":"gpt-4o-mini-2024-07-18","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{"content":"."},"logprobs":null,"finish_reason":null}],"usage":null}
++
++        data: {"id":"chatcmpl-EHIx1iQSo1YjcjBvoRm30Ynr7ngEo","object":"chat.completion.chunk","created":1787793131,"model":"gpt-4o-mini-2024-07-18","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{},"logprobs":null,"finish_reason":"stop"}],"usage":null}
++
++        data: {"id":"chatcmpl-EHIx1iQSo1YjcjBvoRm30Ynr7ngEo","object":"chat.completion.chunk","created":1787793131,"model":"gpt-4o-mini-2024-07-18","service_tier":"default","system_fingerprint":null,"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":5,"total_tokens":17,"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0},"completion_tokens_details":{"reasoning_tokens":0,"audio_tokens":0,"accepted_prediction_tokens":0,"rejected_prediction_tokens":0}}}
++
++        data: [DONE]
++
++    headers:
++      content-type:
++      - text/event-stream; charset=utf-8
++    status:
++      code: 200
++      message: OK
++version: 1
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_openai.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_openai.py
+new file mode 100644
+index 0000000000..4381f79188
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_openai.py
+@@ -0,0 +1,134 @@
++# Copyright The OpenTelemetry Authors
++# SPDX-License-Identifier: Apache-2.0
++
++"""Conformance scenarios: Portkey AI chat completions served by OpenAI."""
++
++from __future__ import annotations
++
++import os
++from typing import Any
++
++from portkey_ai import Portkey
++
++from opentelemetry.instrumentation.genai.portkey import PortkeyInstrumentor
++from opentelemetry.sdk.logs import LoggerProvider
++from opentelemetry.sdk.metrics import MeterProvider
++from opentelemetry.sdk.trace import TracerProvider
++from opentelemetry.test.weaver_live_check import LiveCheckReport
++from opentelemetry.test_util_genai.conformance import Scenario
++from opentelemetry.test_util_genai.instrumentor import instrument
++
++
++class OpenAIInferenceScenario(Scenario):
++    expected_spans = {"chat": 1}
++    expected_metrics = (
++        "gen_ai.client.inference.duration",
++        "gen_ai.client.inference.operation.input_tokens",
++        "gen_ai.client.inference.operation.output_tokens",
++        "gen_ai.client.inference.usage.input_tokens",
++        "gen_ai.client.inference.usage.output_tokens",
++    )
++
++    def validate(self, report: LiveCheckReport) -> None:
++        super().validate(report)
++        # Weaver doesn't require this attribute.
++        (span,) = [
++            entry["span"] for entry in report["samples"] if "span" in entry
++        ]
++        assert "openai.api.type" in {
++            attr["name"] for attr in span["attributes"]
++        }
++
++    def run(
++        self,
++        *,
++        tracer_provider: TracerProvider,
++        meter_provider: MeterProvider,
++        logger_provider: LoggerProvider,
++        vcr: Any,
++    ) -> None:
++        with instrument(
++            PortkeyInstrumentor(),
++            tracer_provider=tracer_provider,
++            logger_provider=logger_provider,
++            meter_provider=meter_provider,
++            content_capture="SPAN_ONLY",
++        ):
++            with vcr.use_cassette("inference_openai_conformance.yaml"):
++                client = Portkey(
++                    api_key=os.environ.get(
++                        "PORTKEY_API_KEY", "test_portkey_api_key"
++                    ),
++                    provider="openai",
++                    Authorization=os.environ.get(
++                        "OPENAI_API_KEY", "test_openai_api_key"
++                    ),
++                )
++                client.chat.completions.create(
++                    messages=[
++                        {"role": "user", "content": "Say this is a test"}
++                    ],
++                    model="gpt-4o-mini",
++                    stream=False,
++                )
++
++
++class OpenAIInferenceStreamingScenario(Scenario):
++    expected_spans = {"chat": 1}
++    expected_metrics = (
++        "gen_ai.client.inference.duration",
++        "gen_ai.client.inference.operation.input_tokens",
++        "gen_ai.client.inference.operation.output_tokens",
++        "gen_ai.client.inference.usage.input_tokens",
++        "gen_ai.client.inference.usage.output_tokens",
++        "gen_ai.client.inference.time_to_first_chunk",
++        "gen_ai.client.inference.time_per_output_chunk",
++    )
++
++    def validate(self, report: LiveCheckReport) -> None:
++        super().validate(report)
++        # Weaver doesn't require this attribute.
++        (span,) = [
++            entry["span"] for entry in report["samples"] if "span" in entry
++        ]
++        assert "openai.api.type" in {
++            attr["name"] for attr in span["attributes"]
++        }
++
++    def run(
++        self,
++        *,
++        tracer_provider: TracerProvider,
++        meter_provider: MeterProvider,
++        logger_provider: LoggerProvider,
++        vcr: Any,
++    ) -> None:
++        with instrument(
++            PortkeyInstrumentor(),
++            tracer_provider=tracer_provider,
++            logger_provider=logger_provider,
++            meter_provider=meter_provider,
++            content_capture="SPAN_ONLY",
++        ):
++            with vcr.use_cassette(
++                "inference_openai_streaming_conformance.yaml"
++            ):
++                client = Portkey(
++                    api_key=os.environ.get(
++                        "PORTKEY_API_KEY", "test_portkey_api_key"
++                    ),
++                    provider="openai",
++                    Authorization=os.environ.get(
++                        "OPENAI_API_KEY", "test_openai_api_key"
++                    ),
++                )
++                stream = client.chat.completions.create(
++                    messages=[
++                        {"role": "user", "content": "Say this is a test"}
++                    ],
++                    model="gpt-4o-mini",
++                    stream=True,
++                    stream_options={"include_usage": True},
++                )
++                for _ in stream:
++                    pass
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py
+index 4aae65fcbf..1e0849d24f 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py
+@@ -27,6 +27,9 @@
+ from opentelemetry.semconv._incubating.attributes import (
+     gen_ai_attributes as GenAIAttributes,
+ )
++from opentelemetry.semconv._incubating.attributes import (
++    openai_attributes as OpenAIAttributes,
++)
+ from opentelemetry.semconv.attributes import server_attributes
+ from opentelemetry.test_util_genai.content import get_content_attribute
+ from opentelemetry.test_util_genai.instrumentor import instrument
+@@ -417,6 +420,7 @@ def test_sync_chat_completions_content_capture(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert OpenAIAttributes.OPENAI_API_TYPE not in span.attributes
+         assert (
+             span.attributes.get(GenAIAttributes.GEN_AI_PROVIDER_NAME)
+             == "portkey"
+@@ -584,6 +588,10 @@ def test_sync_chat_completions_error_handling(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
+         assert span.status.status_code == StatusCode.ERROR
+         assert (
+             span.attributes.get(ErrorAttributes.ERROR_TYPE) == "RuntimeError"
+@@ -679,6 +687,10 @@ async def test_async_chat_completions_error_handling(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
+         assert span.status.status_code == StatusCode.ERROR
+         assert span.attributes.get(ErrorAttributes.ERROR_TYPE) == "ValueError"
+ 
+@@ -1590,3 +1602,6 @@ def test_chat_completions_provider_mapping(
+             span.attributes.get(GenAIAttributes.GEN_AI_PROVIDER_NAME)
+             == expected_provider
+         )
++        assert span.attributes.get(OpenAIAttributes.OPENAI_API_TYPE) == (
++            "chat_completions" if expected_provider == "openai" else None
++        )
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_conformance.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_conformance.py
+index 690642e859..ad2223f570 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_conformance.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_conformance.py
+@@ -24,6 +24,10 @@
+ )
+ 
+ from .conformance.inference import InferenceScenario
++from .conformance.inference_openai import (
++    OpenAIInferenceScenario,
++    OpenAIInferenceStreamingScenario,
++)
+ from .conformance.inference_streaming import InferenceStreamingScenario
+ from .conformance.tool_calling import ToolCallingScenario
+ 
+@@ -33,6 +37,8 @@
+     [
+         InferenceScenario(),
+         InferenceStreamingScenario(),
++        OpenAIInferenceScenario(),
++        OpenAIInferenceStreamingScenario(),
+         ToolCallingScenario(),
+     ],
+     ids=lambda s: type(s).__name__,
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_prompt_completions.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_prompt_completions.py
+index 902063e1ab..3e81462d1f 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_prompt_completions.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_prompt_completions.py
+@@ -23,6 +23,9 @@
+ from opentelemetry.semconv._incubating.attributes import (
+     gen_ai_attributes as GenAIAttributes,
+ )
++from opentelemetry.semconv._incubating.attributes import (
++    openai_attributes as OpenAIAttributes,
++)
+ from opentelemetry.semconv.attributes import server_attributes
+ from opentelemetry.test_util_genai.instrumentor import instrument
+ from opentelemetry.trace import StatusCode
+@@ -96,6 +99,7 @@ def test_sync_prompt_completions_basic(
+             span.attributes.get(GenAIAttributes.GEN_AI_PROVIDER_NAME)
+             == "openai"
+         )
++        assert OpenAIAttributes.OPENAI_API_TYPE not in span.attributes
+         assert (
+             span.attributes.get(server_attributes.SERVER_ADDRESS)
+             == "api.portkey.ai"
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_streaming.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_streaming.py
+index 777ca43206..84c43ac7f8 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_streaming.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_streaming.py
+@@ -24,6 +24,9 @@
+ from opentelemetry.semconv._incubating.attributes import (
+     gen_ai_attributes as GenAIAttributes,
+ )
++from opentelemetry.semconv._incubating.attributes import (
++    openai_attributes as OpenAIAttributes,
++)
+ from opentelemetry.test_util_genai.instrumentor import instrument
+ from opentelemetry.trace import StatusCode
+ 
+@@ -169,6 +172,10 @@ def test_sync_chat_streaming_basic(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
+         assert span.name == "chat gpt-4o"
+         assert (
+             span.attributes.get(GenAIAttributes.GEN_AI_REQUEST_STREAM) is True
+@@ -295,7 +302,7 @@ def test_sync_streaming_caller_error_in_context_manager(
+         logger_provider=logger_provider,
+         meter_provider=meter_provider,
+     ):
+-        p = Portkey(api_key="test_pk")
++        p = Portkey(api_key="test_pk", provider="openai")
+ 
+         chunk1 = SimpleNamespace(
+             id="stream-chunk-err",
+@@ -324,6 +331,10 @@ def test_sync_streaming_caller_error_in_context_manager(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
+         assert span.status.status_code == StatusCode.ERROR
+         assert (
+             span.attributes.get(ErrorAttributes.ERROR_TYPE) == "RuntimeError"
+@@ -339,7 +350,7 @@ def test_sync_streaming_midstream_sdk_error(
+         logger_provider=logger_provider,
+         meter_provider=meter_provider,
+     ):
+-        p = Portkey(api_key="test_pk")
++        p = Portkey(api_key="test_pk", provider="openai")
+ 
+         chunk1 = SimpleNamespace(
+             id="stream-chunk-err",
+@@ -369,6 +380,10 @@ def test_sync_streaming_midstream_sdk_error(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
+         assert span.status.status_code == StatusCode.ERROR
+         assert (
+             span.attributes.get(ErrorAttributes.ERROR_TYPE)
+@@ -390,7 +405,7 @@ async def test_async_streaming_caller_error_in_context_manager(
+         logger_provider=logger_provider,
+         meter_provider=meter_provider,
+     ):
+-        ap = AsyncPortkey(api_key="test_pk")
++        ap = AsyncPortkey(api_key="test_pk", provider="openai")
+ 
+         chunk1 = SimpleNamespace(
+             id="async-stream-err",
+@@ -419,6 +434,10 @@ async def test_async_streaming_caller_error_in_context_manager(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
+         assert span.status.status_code == StatusCode.ERROR
+         assert (
+             span.attributes.get(ErrorAttributes.ERROR_TYPE) == "RuntimeError"
+@@ -443,7 +462,7 @@ async def test_async_streaming_midstream_sdk_error(
+         logger_provider=logger_provider,
+         meter_provider=meter_provider,
+     ):
+-        ap = AsyncPortkey(api_key="test_pk")
++        ap = AsyncPortkey(api_key="test_pk", provider="openai")
+ 
+         chunk1 = SimpleNamespace(
+             id="async-stream-err",
+@@ -474,6 +493,10 @@ async def test_async_streaming_midstream_sdk_error(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
+         assert span.status.status_code == StatusCode.ERROR
+         assert (
+             span.attributes.get(ErrorAttributes.ERROR_TYPE)
