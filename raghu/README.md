@@ -7,9 +7,9 @@ GitHub: [Pegasus717](https://github.com/Pegasus717)
 <!-- status start -->
 Last checked: 2026-12-28
 
-| Merged | In discussion | Waiting for review | Total |
-|---|---|---|---|
-| 6 | 3 | 5 | 14 |
+| Merged | In discussion | Waiting for review | Closed | Total |
+|---|---|---|---|---|
+| 6 | 3 | 4 | 1 | 14 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -23,7 +23,7 @@ Last checked: 2026-12-28
 | Kubescape | [kubescape/operator](kubescape/operator/) | [#706](https://github.com/kubescape/operator/pull/706) | A test misses indirect copies of the CronJob setup | Merged | 2026-12-24 | 2026-12-26 |
 | Kubescape | [kubescape/storage](kubescape/storage/) | [#606](https://github.com/kubescape/storage/pull/606) | A test searched source text instead of checking behaviour | Merged | 2026-12-24 | 2026-12-26 |
 | NumFOCUS (PySAL) | [pysal/mapclassify](pysal/mapclassify/) | [#340](https://github.com/pysal/mapclassify/pull/340) | `PrettyBreaks` leaves a class out of its fit scores | In discussion | 2026-12-27 |  |
-| NumFOCUS (PySAL) | [pysal/momepy](pysal/momepy/) | [#787](https://github.com/pysal/momepy/pull/787) | `mean_interbuilding_distance` is wrong with self-weights or isolates | Waiting for review | 2026-12-28 |  |
+| NumFOCUS (PySAL) | [pysal/momepy](pysal/momepy/) | [#787](https://github.com/pysal/momepy/pull/787) | `mean_interbuilding_distance` is wrong with self-weights or isolates | Closed | 2026-12-28 | 2026-12-28 |
 | OpenKruise | [openkruise/kruise](openkruise/kruise/) | [#2744](https://github.com/openkruise/kruise/pull/2744) | Volume expansion is accepted when the storage class does not allow it | Waiting for review | 2026-12-22 |  |
 | RISC-V | [riscv/riscv-unified-db](riscv/riscv-unified-db/) | [#3028](https://github.com/riscv/riscv-unified-db/pull/3028) | Access checks for two `mstateen0`/`hstateen0` bits are missing | In discussion | 2026-12-18 |  |
 | SageMath | [sagemath/sage](sagemath/sage/) | [#43452](https://github.com/sagemath/sage/pull/43452) | A labelled Dyck word cannot be turned back into a parking function | Waiting for review | 2026-12-27 |  |

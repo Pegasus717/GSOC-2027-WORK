@@ -4,7 +4,7 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 
 ## [#175](https://github.com/OpenPrinting/libppd/pull/175): rastertops: Do not invert W and CMY pages
 
-- **Status:** Waiting for review (opened 2026-12-28)
+- **Status:** Approved (opened 2026-12-28)
 - **Problem:** `rastertops` prints W pages as negatives and CMY in wrong colors
 - **Change:** W is no longer inverted, CMY now is, and 1-bit CMY data is converted.
 - **Tests:** Output rendered with Ghostscript before and after. `make check`: 17 of 17 pass.
