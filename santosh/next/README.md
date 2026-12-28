@@ -15,7 +15,7 @@ SU2 closes a second open PR from the same person automatically. All three were f
 ### Test results
 
 - **All three:** the new tests fail on the current code and pass with the fix.
-- **libcupsfilters, `make check`:** 52 pass, 30 skipped, 6 fail. The same 6 fail without the fix. The causes are missing linker flags, Ghostscript files and a system call test on this computer, and none of them uses the changed function. The skipped tests need tools that are not installed here.
+- **libcupsfilters, `make check`:** 52 pass, 30 skipped, 6 fail. The same 6 fail without the fix. Three stop at missing linker flags and one at missing Ghostscript files on this computer. I did not find the cause of the other two (`test-ghostscript-adobe-reader-ps`, `test-filter-close-fds`). The skipped tests need tools that are not installed here.
 - **Van der Waals gas:** 900000 random states, 28.9 % with a wrong pressure before and none after.
 - **SU2, full serial build with both fixes:** 148 of 160 unit tests pass when run one by one. The same 12 fail without the fixes: 9 mesh tests crash and 3 table or neural network tests stop. I did not look into the causes.
 - **SU2 cases:** `edge_VW` and `single_stage_NN` give identical output files before and after. `single_stage_NN` does not reach the changed weights, so only the unit test covers that fix.
