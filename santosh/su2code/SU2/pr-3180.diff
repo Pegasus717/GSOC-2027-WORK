@@ -1,0 +1,55 @@
+diff --git a/Common/src/toolboxes/C1DInterpolation.cpp b/Common/src/toolboxes/C1DInterpolation.cpp
+index 99d9128ebdd..644f6282740 100644
+--- a/Common/src/toolboxes/C1DInterpolation.cpp
++++ b/Common/src/toolboxes/C1DInterpolation.cpp
+@@ -83,9 +83,10 @@ void CCubicSpline::SetSpline(const vector<su2double>& X, const vector<su2double>
+     upper[0] = 0;
+     rhs[0] = startVal;
+   } else {  // FIRST
+-    main[0] = 2 * lower[1];
+-    upper[0] = lower[1];
+-    rhs[0] = 6 * ((y[1] - y[0]) / lower[1] - startVal);
++    const su2double dx = x[1] - x[0];
++    main[0] = 2 * dx;
++    upper[0] = dx;
++    rhs[0] = 6 * ((y[1] - y[0]) / dx - startVal);
+   }
+ 
+   /*--- End condition. ---*/
+@@ -95,9 +96,10 @@ void CCubicSpline::SetSpline(const vector<su2double>& X, const vector<su2double>
+     lower[N - 1] = 0;
+     rhs[N - 1] = endVal;
+   } else {  // FIRST
+-    main[N - 1] = 2 * upper[N - 2];
+-    lower[N - 1] = upper[N - 2];
+-    rhs[N - 1] = 6 * (endVal - (y[N - 1] - y[N - 2]) / upper[N - 2]);
++    const su2double dx = x[N - 1] - x[N - 2];
++    main[N - 1] = 2 * dx;
++    lower[N - 1] = dx;
++    rhs[N - 1] = 6 * (endVal - (y[N - 1] - y[N - 2]) / dx);
+   }
+ 
+   /*--- Solve system for 2nd derivative at the knots. ---*/
+diff --git a/UnitTests/Common/toolboxes/C1DInterpolation_tests.cpp b/UnitTests/Common/toolboxes/C1DInterpolation_tests.cpp
+index c5e4f485264..bc8577a634e 100644
+--- a/UnitTests/Common/toolboxes/C1DInterpolation_tests.cpp
++++ b/UnitTests/Common/toolboxes/C1DInterpolation_tests.cpp
+@@ -73,6 +73,18 @@ TEST_CASE("C1DInterpolation", "[Toolboxes]") {
+   }
+ }
+ 
++TEST_CASE("Cubic spline with two knots", "[Toolboxes]") {
++  /*--- Interpolate x^3 on a single interval with analytical end conditions. ---*/
++  const std::vector<su2double> x{0.0, 2.0}, y{0.0, 8.0};
++  CCubicSpline clamped(x, y, CCubicSpline::FIRST, 0.0, CCubicSpline::FIRST, 12.0);
++  CCubicSpline left(x, y, CCubicSpline::FIRST, 0.0, CCubicSpline::SECOND, 12.0);
++  CCubicSpline right(x, y, CCubicSpline::SECOND, 0.0, CCubicSpline::FIRST, 12.0);
++
++  CHECK(clamped(1.0) == Approx(1.0));
++  CHECK(left(1.0) == Approx(1.0));
++  CHECK(right(1.0) == Approx(1.0));
++}
++
+ TEST_CASE("Akima interpolation", "[Toolboxes]") {
+   const std::vector<su2double> x{{0, 1, 2, 3, 4, 5, 6, 7}}, y{{0, 0, 0, 1, 1, 1, 3, 3}};
+ 

@@ -348,5 +348,35 @@
     "tests": "ctest: 10 of 10 pass.",
     "next": "",
     "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/libppd",
+    "number": 179,
+    "summary": "RGB profiles are not found if other profiles follow in the PPD",
+    "change": "The first sample is looked up from the start of the PPD.",
+    "tests": "See the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "SU2",
+    "repo": "su2code/SU2",
+    "number": 3180,
+    "summary": "Splines with two points give NaN if a slope is set at the end",
+    "change": "The width at each end is computed from its two points.",
+    "tests": "The interpolation unit tests pass. The full solver tests were not run.",
+    "next": "SU2 allows one open PR per person, so the next fix waits for this one.",
+    "issue": ""
+  },
+  {
+    "org": "MERL",
+    "repo": "merledu/rv-sparse",
+    "number": 76,
+    "summary": "The benchmark report compares against the wrong baseline",
+    "change": "The baseline build is preferred when two builds share a kernel.",
+    "tests": "See the PR.",
+    "next": "",
+    "issue": ""
   }
 ]

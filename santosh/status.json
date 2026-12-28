@@ -137,7 +137,7 @@
   },
   "open-telemetry/opentelemetry-python-genai#1383": {
     "title": "fix: set openai.api.type on Chat Completions spans",
-    "status": "Waiting for review",
+    "status": "In discussion",
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
@@ -149,7 +149,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+366 -90"
+    "lines": "+432 -91"
   },
   "open-policy-agent/java-opa-sdk#387": {
     "title": "fix(evaluator): reject to_number strings with an exponent OPA rejects",
@@ -265,18 +265,42 @@
   },
   "OSGeo/shapelib#204": {
     "title": "DBFOpen: use the LDID if the .cpg file is empty",
-    "status": "Waiting for review",
+    "status": "Closed",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-28",
     "base": "master",
     "lines": "+23 -1"
   },
   "OSGeo/shapelib#205": {
     "title": "DBFCloneEmpty: open the clone with the hooks of the source",
+    "status": "Merged",
+    "opened": "2026-12-28",
+    "ended": "2026-12-28",
+    "base": "master",
+    "lines": "+1 -1"
+  },
+  "OpenPrinting/libppd#179": {
+    "title": "Fix ppdRGBLoad when the selected profile is followed by other headers",
     "status": "Waiting for review",
     "opened": "2026-12-28",
     "ended": "",
     "base": "master",
-    "lines": "+36 -1"
+    "lines": "+11 -18"
+  },
+  "su2code/SU2#3180": {
+    "title": "Fix NaN in two-knot cubic splines with first-derivative boundaries",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "develop",
+    "lines": "+20 -6"
+  },
+  "merledu/rv-sparse#76": {
+    "title": "bench: keep --baseline scalar_f32 from selecting autovec",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "main",
+    "lines": "+63 -9"
   }
 }

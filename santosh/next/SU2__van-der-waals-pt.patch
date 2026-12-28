@@ -1,0 +1,134 @@
+From 664bf59e42d95977325939a7f2b870eca1e1f250 Mon Sep 17 00:00:00 2001
+From: wildwolf07 <padavalasantosh0@gmail.com>
+Date: Mon, 28 Dec 2026 20:59:58 +0000
+Subject: [PATCH] Fix the state from pressure and temperature of the van der
+ Waals gas
+
+CVanDerWaalsGas::SetTDState_PT rejected compressibility factors above
+1.01 and kept the previous one, so the density did not match the
+requested pressure. It could also stop on a non-physical root or run out
+of iterations when starting from a dense state. Accept all physical roots
+and restart the iteration from the outer side of a root if needed, as in
+the Peng-Robinson model.
+---
+ SU2_CFD/src/fluid/CVanDerWaalsGas.cpp         | 43 +++++++++++++------
+ UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp | 29 +++++++++++++
+ 2 files changed, 60 insertions(+), 12 deletions(-)
+
+diff --git a/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp b/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp
+index 039fdf7..cdbdfdd 100644
+--- a/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp
++++ b/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp
+@@ -54,9 +54,9 @@ void CVanDerWaalsGas::SetTDState_rhoe(su2double rho, su2double e) {
+ }
+ 
+ void CVanDerWaalsGas::SetTDState_PT(su2double P, su2double T) {
+-  su2double toll = 1e-5;
+-  unsigned short nmax = 20, count = 0;
+-  su2double A, B, Z, DZ = 1.0, F, F1;
++  const su2double toll = 1e-5;
++  const unsigned short nmax = 50;
++  su2double A, B, Z;
+   A = a * P / (T * Gas_Constant) / (T * Gas_Constant);
+   B = b * P / (T * Gas_Constant);
+ 
+@@ -65,21 +65,40 @@ void CVanDerWaalsGas::SetTDState_PT(su2double P, su2double T) {
+   else
+     Z = 0.99;
+ 
+-  do {
+-    F = Z * Z * Z - Z * Z * (B + 1.0) + Z * A - A * B;
+-    F1 = 3 * Z * Z - 2 * Z * (B + 1.0) + A;
+-    DZ = F / F1;
+-    Z -= 0.7 * DZ;
+-    count++;
+-  } while (abs(DZ) > toll && count < nmax);
++  auto slope = [&](const su2double& z) -> su2double { return 3 * z * z - 2 * z * (B + 1.0) + A; };
++
++  /*--- Newton iteration for the cubic equation of state for the compressibility factor. ---*/
++  auto newton = [&](su2double& z) {
++    su2double DZ = 1.0;
++    unsigned short count = 0;
++    do {
++      const su2double F = z * z * z - z * z * (B + 1.0) + z * A - A * B;
++      DZ = F / slope(z);
++      z -= 0.7 * DZ;
++      count++;
++    } while (abs(DZ) > toll && count < nmax);
++    return abs(DZ) <= toll;
++  };
++
++  bool converged = newton(Z);
++
++  /*--- A physical root is above B (the density is below 1/b), and not the middle one of three, which has a negative
++   * slope. Otherwise start again from the outer side of a root, where the convergence is monotone. All roots are
++   * between B and B + 1, the sign at the inflection point gives the side. ---*/
++  if (!converged || Z <= B || slope(Z) < 0.0) {
++    const su2double z = (B + 1.0) / 3.0;
++    const bool below = z * z * z - z * z * (B + 1.0) + z * A - A * B > 0.0;
++    Z = below ? B : B + 1.0;
++    converged = newton(Z);
++  }
+ 
+-  if (count == nmax) {
++  if (!converged) {
+     cout << "Warning Newton-Raphson exceed number of max iteration in PT" << endl;
+     cout << "Compressibility factor  " << Z << " would be substituted with " << Zed << endl;
+   }
+ 
+   // check if the solution is physical otherwise uses previous point solution
+-  if (Z <= 1.01 && Z >= 0.05 && count < nmax) Zed = Z;
++  if (Z >= 0.05 && converged) Zed = Z;
+ 
+   Density = P / (Zed * Gas_Constant * T);
+ 
+diff --git a/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp b/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp
+index b8b83f3..479e15b 100644
+--- a/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp
++++ b/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp
+@@ -30,6 +30,7 @@
+ #include "../../../SU2_CFD/include/fluid/CFluidModel.hpp"
+ #include "../../../SU2_CFD/include/fluid/CIdealGas.hpp"
+ #include "../../../SU2_CFD/include/fluid/CPengRobinson.hpp"
++#include "../../../SU2_CFD/include/fluid/CVanDerWaalsGas.hpp"
+ #include "../../../SU2_CFD/include/fluid/CDataDrivenFluid.hpp"
+ #include "../../../SU2_CFD/include/fluid/CIncIdealGasPolynomial.hpp"
+ 
+@@ -120,6 +121,34 @@ TEST_CASE("Peng-Robinson state with a compressibility factor above 1") {
+   CHECK(fluid_model.GetTemperature() == Approx(800.0));
+ }
+ 
++TEST_CASE("Van der Waals state with a compressibility factor above 1") {
++  /*--- Nitrogen at high reduced temperature, where the repulsion between the molecules dominates. ---*/
++  const su2double conditions[][2] = {{10.0e6, 450.0}, {30.0e6, 300.0}, {50.0e6, 600.0}, {100.0e6, 450.0}};
++
++  for (const auto& condition : conditions) {
++    CVanDerWaalsGas fluid_model(1.4, 296.8, 3395800.0, 126.192);
++    fluid_model.SetTDState_PT(condition[0], condition[1]);
++
++    CHECK(fluid_model.GetPressure() == Approx(condition[0]));
++    CHECK(fluid_model.GetTemperature() == Approx(condition[1]));
++  }
++}
++
++TEST_CASE("Van der Waals state from pressure and temperature after a dense state") {
++  /*--- MDM, the iteration for the compressibility factor starts from the previous state. ---*/
++  const su2double conditions[][2] = {
++      {850000.0, 592.0}, {500000.0, 582.0}, {750000.0, 574.0}, {50000.0, 566.0}, {100000.0, 520.0}};
++
++  for (const auto& condition : conditions) {
++    CVanDerWaalsGas fluid_model(1.0165, 35.23, 1415000.0, 564.1);
++    fluid_model.SetTDState_PT(1500000.0, 562.0);
++    fluid_model.SetTDState_PT(condition[0], condition[1]);
++
++    CHECK(fluid_model.GetPressure() == Approx(condition[0]));
++    CHECK(fluid_model.GetTemperature() == Approx(condition[1]));
++  }
++}
++
+ TEST_CASE("Test case for data-driven fluid model") {
+   std::stringstream config_options;
+ 
+-- 
+2.53.0
+

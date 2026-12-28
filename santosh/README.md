@@ -2,14 +2,16 @@
 
 GitHub: [wildwolf07](https://github.com/wildwolf07)
 
+Next issues to work on: [next](next/)
+
 ## Pull requests
 
 <!-- status start -->
 Last checked: 2026-12-28
 
-| Merged | Approved | In discussion | Waiting for review | Total |
-|---|---|---|---|---|
-| 9 | 1 | 1 | 24 | 35 |
+| Merged | Approved | In discussion | Waiting for review | Closed | Total |
+|---|---|---|---|---|---|
+| 10 | 1 | 2 | 24 | 1 | 38 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -23,6 +25,7 @@ Last checked: 2026-12-28
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#53](https://github.com/merledu/ai4org/pull/53) | The evaluation fails with an empty question list | Waiting for review | 2026-12-19 |  |
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#54](https://github.com/merledu/ai4org/pull/54) | An empty corpus gives an unclear error | Waiting for review | 2026-12-22 |  |
 | MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#47](https://github.com/merledu/rv-sparse/pull/47) | Skew-symmetric Matrix Market files are loaded wrong | Waiting for review | 2026-12-18 |  |
+| MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#76](https://github.com/merledu/rv-sparse/pull/76) | The benchmark report compares against the wrong baseline | Waiting for review | 2026-12-28 |  |
 | NumFOCUS (CVXPY) | [cvxpy/cvxpy](cvxpy/cvxpy/) | [#3849](https://github.com/cvxpy/cvxpy/pull/3849) | Total variation of a row or column matrix is always 0 | Approved | 2026-12-27 |  |
 | Open Policy Agent | [open-policy-agent/java-opa-sdk](open-policy-agent/java-opa-sdk/) | [#387](https://github.com/open-policy-agent/java-opa-sdk/pull/387) | `to_number` accepts exponents that OPA rejects | Waiting for review | 2026-12-24 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#592](https://github.com/OpenPrinting/libcupsfilters/pull/592) | Text printing loses everything after unprintable characters | Merged | 2026-12-26 | 2026-12-26 |
@@ -30,22 +33,24 @@ Last checked: 2026-12-28
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#613](https://github.com/OpenPrinting/libcupsfilters/pull/613) | Banded raster output from `pdftoraster` is corrupt | Waiting for review | 2026-12-28 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614) | CMYK images get a gray background when a density below 1.0 is set | Waiting for review | 2026-12-28 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#175](https://github.com/OpenPrinting/libppd/pull/175) | `rastertops` prints W pages as negatives and CMY in wrong colors | Merged | 2026-12-28 | 2026-12-28 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#179](https://github.com/OpenPrinting/libppd/pull/179) | RGB profiles are not found if other profiles follow in the PPD | Waiting for review | 2026-12-28 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
 | OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#337](https://github.com/osmcode/pyosmium/pull/337) | Replication retries on permanent client errors | Waiting for review | 2026-12-28 |  |
 | OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#338](https://github.com/osmcode/pyosmium/pull/338) | Tools hide errors from finding the start point | Waiting for review | 2026-12-28 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-kotlin](open-telemetry/opentelemetry-kotlin/) | [#2057](https://github.com/open-telemetry/opentelemetry-kotlin/pull/2057) | Telemetry lost by the batch processor is not reported | Waiting for review | 2026-12-21 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382) | agno embeddings spans have no server address | Waiting for review | 2026-12-24 |  |
-| OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383) | Chat Completions spans have no `openai.api.type` | Waiting for review | 2026-12-24 |  |
+| OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383) | Chat Completions spans have no `openai.api.type` | In discussion | 2026-12-24 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384) | LangChain spans have no server address | Waiting for review | 2026-12-24 |  |
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1951](https://github.com/oras-project/oras-go/pull/1951) | `Fetch` returns wrong content when a file was replaced | Merged | 2026-12-22 | 2026-12-22 |
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1952](https://github.com/oras-project/oras-go/pull/1952) | Backport of the `Fetch` fix to `v2` | Merged | 2026-12-22 | 2026-12-22 |
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1961](https://github.com/oras-project/oras-go/pull/1961) | A later layer can make an earlier symlink point outside its directory | Merged | 2026-12-23 | 2026-12-24 |
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1962](https://github.com/oras-project/oras-go/pull/1962) | Backport of the symlink check to `v2` | Merged | 2026-12-23 | 2026-12-24 |
-| OSGeo | [OSGeo/shapelib](OSGeo/shapelib/) | [#204](https://github.com/OSGeo/shapelib/pull/204) | An empty .cpg file hides the code page from the DBF header | Waiting for review | 2026-12-28 |  |
-| OSGeo | [OSGeo/shapelib](OSGeo/shapelib/) | [#205](https://github.com/OSGeo/shapelib/pull/205) | `DBFCloneEmpty` ignores the I/O hooks of the source | Waiting for review | 2026-12-28 |  |
+| OSGeo | [OSGeo/shapelib](OSGeo/shapelib/) | [#204](https://github.com/OSGeo/shapelib/pull/204) | An empty .cpg file hides the code page from the DBF header | Closed | 2026-12-28 | 2026-12-28 |
+| OSGeo | [OSGeo/shapelib](OSGeo/shapelib/) | [#205](https://github.com/OSGeo/shapelib/pull/205) | `DBFCloneEmpty` ignores the I/O hooks of the source | Merged | 2026-12-28 | 2026-12-28 |
 | R Project | [ggobi/tourr](ggobi/tourr/) | [#144](https://github.com/ggobi/tourr/pull/144) | The `loess2d` index divides by the wrong variance | Waiting for review | 2026-12-27 |  |
 | SageMath | [sagemath/sage](sagemath/sage/) | [#43451](https://github.com/sagemath/sage/pull/43451) | `original_encode` of punctured codes always fails | Waiting for review | 2026-12-27 |  |
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3157](https://github.com/su2code/SU2/pull/3157) | Akima interpolation depends on the units of the data | Merged | 2026-12-25 | 2026-12-25 |
+| SU2 | [su2code/SU2](su2code/SU2/) | [#3180](https://github.com/su2code/SU2/pull/3180) | Splines with two points give NaN if a slope is set at the end | Waiting for review | 2026-12-28 |  |
 | Synfig | [synfig/synfig](synfig/synfig/) | [#3857](https://github.com/synfig/synfig/pull/3857) | BMP images are imported skewed | Waiting for review | 2026-12-26 |  |
 | WasmEdge | [WasmEdge/WasmEdge](WasmEdge/WasmEdge/) | [#5907](https://github.com/WasmEdge/WasmEdge/pull/5907) | WASI is not ready when the start section of a module runs | Merged | 2026-12-27 | 2026-12-28 |
 <!-- status end -->
@@ -57,6 +62,7 @@ Last checked: 2026-12-28
 - [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Answer the 2 open review comments. The code changes are already pushed
 - [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Answer the 4 open review comments, and open an issue for re-recording the generated test recordings
 - [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Answer the 2 open review comments, and open an issue for re-recording the generated test recording
+- [ ] [su2code/SU2#3180](https://github.com/su2code/SU2/pull/3180): SU2 allows one open PR per person, so the next fix waits for this one.
 <!-- todo end -->
 - [ ] P4: read the local fix for [p4lang/p4c#6268](https://github.com/p4lang/p4c/issues/6268), then write the description, sign off the commit and open the PR
 - [ ] Read each patch and be able to explain it

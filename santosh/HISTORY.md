@@ -18,3 +18,9 @@
 - 2026-12-28: [osmcode/pyosmium#338](https://github.com/osmcode/pyosmium/pull/338): new → Waiting for review
 - 2026-12-28: [OSGeo/shapelib#204](https://github.com/OSGeo/shapelib/pull/204): new → Waiting for review
 - 2026-12-28: [OSGeo/shapelib#205](https://github.com/OSGeo/shapelib/pull/205): new → Waiting for review
+- 2026-12-28: [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Waiting for review → In discussion
+- 2026-12-28: [OSGeo/shapelib#204](https://github.com/OSGeo/shapelib/pull/204): Waiting for review → Closed
+- 2026-12-28: [OSGeo/shapelib#205](https://github.com/OSGeo/shapelib/pull/205): Waiting for review → Merged
+- 2026-12-28: [OpenPrinting/libppd#179](https://github.com/OpenPrinting/libppd/pull/179): new → Waiting for review
+- 2026-12-28: [su2code/SU2#3180](https://github.com/su2code/SU2/pull/3180): new → Waiting for review
+- 2026-12-28: [merledu/rv-sparse#76](https://github.com/merledu/rv-sparse/pull/76): new → Waiting for review

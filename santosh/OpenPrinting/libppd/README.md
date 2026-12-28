@@ -10,3 +10,12 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 - **Tests:** Output rendered with Ghostscript before and after. `make check`: 17 of 17 pass.
 - **Branch and size:** into `master`, +50 -10 lines
 - **Code:** [pr-175.diff](pr-175.diff)
+
+## [#179](https://github.com/OpenPrinting/libppd/pull/179): Fix ppdRGBLoad when the selected profile is followed by other headers
+
+- **Status:** Waiting for review (opened 2026-12-28)
+- **Problem:** RGB profiles are not found if other profiles follow in the PPD
+- **Change:** The first sample is looked up from the start of the PPD.
+- **Tests:** See the PR.
+- **Branch and size:** into `master`, +11 -18 lines
+- **Code:** [pr-179.diff](pr-179.diff)

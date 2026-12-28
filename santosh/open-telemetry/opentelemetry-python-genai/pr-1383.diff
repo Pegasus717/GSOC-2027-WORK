@@ -6,7 +6,7 @@ index 0000000000..0b6f2daa24
 @@ -0,0 +1 @@
 +Set `openai.api.type` on spans for the OpenAI Chat Completions and Responses APIs.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
-index 5719bc1e1f..36b63dab38 100644
+index 96e6c7e5c0..2caf37b204 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
 @@ -83,6 +83,7 @@
@@ -17,7 +17,7 @@ index 5719bc1e1f..36b63dab38 100644
      safe_float,
      safe_int,
  )
-@@ -90,6 +91,9 @@
+@@ -93,6 +94,9 @@
  from opentelemetry.semconv._incubating.attributes.error_attributes import (
      ErrorTypeValues,
  )
@@ -27,7 +27,7 @@ index 5719bc1e1f..36b63dab38 100644
  from opentelemetry.util.genai.handler import TelemetryHandler
  from opentelemetry.util.genai.invocation import (
      EmbeddingInvocation,
-@@ -2086,6 +2090,8 @@ def _start_model_inference(
+@@ -2088,6 +2092,8 @@ def _start_model_inference(
          conversation_id=str(session_id) if session_id is not None else None,
          _attach_to_context=False,
      )
@@ -262,10 +262,10 @@ index 0000000000..0b6f2daa24
 @@ -0,0 +1 @@
 +Set `openai.api.type` on spans for the OpenAI Chat Completions and Responses APIs.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
-index 8533904913..d02bd4b8fa 100644
+index 9cd70b382a..49af0f3fde 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
-@@ -53,6 +53,13 @@
+@@ -54,6 +54,13 @@
      response_id_fallback_from_generation,
      to_input_messages,
  )
@@ -279,7 +279,7 @@ index 8533904913..d02bd4b8fa 100644
  from opentelemetry.semconv.attributes.error_attributes import ErrorTypeValues
  from opentelemetry.util.genai.handler import TelemetryHandler
  from opentelemetry.util.genai.invocation import (
-@@ -363,6 +370,19 @@ def _generation_response_fields(
+@@ -364,6 +371,19 @@ def _generation_response_fields(
      )
  
  
@@ -299,7 +299,7 @@ index 8533904913..d02bd4b8fa 100644
  def _record_inference_result(
      invocation: InferenceInvocation,
      response: LLMResult,
-@@ -873,6 +893,10 @@ def on_llm_end(
+@@ -874,6 +894,10 @@ def on_llm_end(
              self._record_text_completion(llm_invocation, response)
          else:
              self._record_response(llm_invocation, response)
@@ -645,10 +645,10 @@ index 0000000000..ef7705bc5b
 @@ -0,0 +1 @@
 +Set `openai.api.type` on spans for the OpenAI Chat Completions API.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py
-index ac3156c8a9..1dde317250 100644
+index bcf4c4baf2..6eab7c9b60 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py
-@@ -220,6 +220,9 @@ def create_chat_invocation(
+@@ -223,6 +223,9 @@ def create_chat_invocation(
          client_instance,
          GenAIAttributes.GenAiOperationNameValues.CHAT.value,
      )
@@ -659,7 +659,7 @@ index ac3156c8a9..1dde317250 100644
      if (
          response_format := get_value(kwargs.get("response_format"))
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py
-index 0e739144b6..da4077effa 100644
+index 02fb457484..40dc96f23e 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py
 @@ -23,6 +23,9 @@
@@ -672,7 +672,7 @@ index 0e739144b6..da4077effa 100644
  from opentelemetry.semconv._incubating.attributes import (
      server_attributes as ServerAttributes,
  )
-@@ -71,6 +74,10 @@ async def test_async_chat_completion_with_content(
+@@ -73,6 +76,10 @@ async def test_async_chat_completion_with_content(
          )
  
      spans = span_exporter.get_finished_spans()
@@ -683,7 +683,7 @@ index 0e739144b6..da4077effa 100644
      assert_all_attributes(
          spans[0],
          DEFAULT_MODEL,
-@@ -232,6 +239,10 @@ async def test_async_chat_completion_no_content(
+@@ -234,6 +241,10 @@ async def test_async_chat_completion_no_content(
          )
  
      spans = span_exporter.get_finished_spans()
@@ -694,7 +694,7 @@ index 0e739144b6..da4077effa 100644
      assert_all_attributes(
          spans[0],
          DEFAULT_MODEL,
-@@ -305,6 +316,10 @@ async def test_async_chat_completion_404(
+@@ -380,6 +391,10 @@ async def test_async_chat_completion_404(
              )
  
      spans = span_exporter.get_finished_spans()
@@ -705,7 +705,7 @@ index 0e739144b6..da4077effa 100644
  
      assert_all_attributes(
          spans[0], llm_model_value, latest_experimental_enabled
-@@ -1174,6 +1189,10 @@ async def test_async_chat_completion_streaming(
+@@ -1249,6 +1264,10 @@ async def test_async_chat_completion_streaming(
                  response_stream_id = chunk.id
  
      spans = span_exporter.get_finished_spans()
@@ -716,7 +716,7 @@ index 0e739144b6..da4077effa 100644
      assert_all_attributes(
          spans[0],
          llm_model_value,
-@@ -1298,6 +1317,10 @@ async def test_async_chat_completion_streaming_user_exception_propagates(
+@@ -1373,6 +1392,10 @@ async def test_async_chat_completion_streaming_user_exception_propagates(
                      raise RuntimeError("user failure")
  
      spans = span_exporter.get_finished_spans()
@@ -727,7 +727,7 @@ index 0e739144b6..da4077effa 100644
      assert_all_attributes(
          spans[0],
          llm_model_value,
-@@ -1351,6 +1374,10 @@ async def test_async_chat_completion_streaming_not_complete(
+@@ -1426,6 +1449,10 @@ async def test_async_chat_completion_streaming_not_complete(
          else:
              response.close()
      spans = span_exporter.get_finished_spans()
@@ -739,7 +739,7 @@ index 0e739144b6..da4077effa 100644
          spans[0],
          DEFAULT_MODEL,
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py
-index 0a4771aa27..cd27f16117 100644
+index bc154d1034..292e2dc971 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py
 @@ -32,6 +32,9 @@
@@ -796,7 +796,7 @@ index 0a4771aa27..cd27f16117 100644
      assert_all_attributes(
          spans[0],
          DEFAULT_MODEL,
-@@ -1468,6 +1487,10 @@ def test_chat_completion_streaming_user_exception_propagates(
+@@ -1539,6 +1558,10 @@ def test_chat_completion_streaming_user_exception_propagates(
                      raise RuntimeError("user failure")
  
      spans = span_exporter.get_finished_spans()
@@ -807,7 +807,7 @@ index 0a4771aa27..cd27f16117 100644
      assert_all_attributes(
          spans[0],
          DEFAULT_MODEL,
-@@ -1568,6 +1591,10 @@ def test_chat_completion_streaming_not_complete(
+@@ -1639,6 +1662,10 @@ def test_chat_completion_streaming_not_complete(
  
      response.close()
      spans = span_exporter.get_finished_spans()

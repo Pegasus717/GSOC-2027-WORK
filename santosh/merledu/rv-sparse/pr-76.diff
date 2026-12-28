@@ -1,0 +1,127 @@
+diff --git a/bench/analyze.py b/bench/analyze.py
+index 11c0bd1..4cdfed5 100644
+--- a/bench/analyze.py
++++ b/bench/analyze.py
+@@ -5,14 +5,10 @@
+ dtype) summaries, including timing statistics, GOP/s, speedup against a
+ consistent baseline, and a bootstrap 95% CI.
+ 
+-The default speedup denominator is the `arm=baseline` build of the same
+-dtype and matrix. This is intentionally cross-build: the autovec arm uses
+-the same scalar source as the baseline, but is compiled with the V extension
+-available. Comparing it against the gc baseline isolates compiler
+-autovectorization instead of comparing the build against itself.
+-
+-cflags are part of the group identity because the tunables are compile-time
+-macros. The denominator is always the default-cflags baseline.
++The default denominator is the baseline arm for the same matrix and dtype.
++When --baseline names a kernel shared by the baseline and autovec arms,
++prefer the baseline arm. For tunable sweeps within an arm, prefer the
++default flags.
+ 
+ Usage:
+     python3 bench/analyze.py bench/results/spgemm_raw.csv
+@@ -317,17 +313,22 @@ def summarize(rows):
+ def _is_baseline(
+     key,
+     entry,
++    tagged,
+     base_build,
+     baseline_kernel=None,
+     baseline_build=None,
+ ):
+     """Check whether a summary entry supplies the speedup denominator."""
+-    _, build, _, kernel, _ = key
++    label, build, _, kernel, dtype = key
+ 
+     if baseline_kernel is not None:
+         return (
+             kernel == baseline_kernel
+             and build == (baseline_build or base_build)
++            and (
++                entry["arm"] == BASELINE_ARM
++                or (label, build, kernel, dtype) not in tagged
++            )
+         )
+ 
+     return entry["arm"] == BASELINE_ARM
+@@ -344,6 +345,14 @@ def add_speedups(
+     base_times = {}
+     same_build_base_time = {}
+ 
++    # The scalar baseline and autovec share a kernel and build. The baseline
++    # uses explicit flags to disable vectorization, while autovec uses "-".
++    tagged = {
++        (label, build, kernel, dtype)
++        for (label, build, _, kernel, dtype), entry in summary.items()
++        if entry["arm"] == BASELINE_ARM
++    }
++
+     # If a baseline appears in a tunable sweep, always prefer the default
+     # cflags variant so the denominator remains fixed.
+     for key, entry in sorted(summary.items()):
+@@ -352,6 +361,7 @@ def add_speedups(
+         if not _is_baseline(
+             key,
+             entry,
++            tagged,
+             base_build,
+             baseline_kernel,
+             baseline_build,
+@@ -410,6 +420,7 @@ def add_speedups(
+             _is_baseline(
+                 key,
+                 entry,
++                tagged,
+                 base_build,
+                 baseline_kernel,
+                 baseline_build,
+diff --git a/tests/test_analyze_baseline.py b/tests/test_analyze_baseline.py
+new file mode 100644
+index 0000000..5bee2d5
+--- /dev/null
++++ b/tests/test_analyze_baseline.py
+@@ -0,0 +1,43 @@
++# Copyright (C) 2026 rv-sparse contributors
++# SPDX-License-Identifier: GPL-3.0-only
++
++import unittest
++
++from bench.analyze import add_speedups
++
++
++class BaselineTest(unittest.TestCase):
++    def setUp(self):
++        self.summary = {}
++        self.scalar = self.add("baseline", "scalar_f32", 4, "-fno-tree-vectorize")
++        self.autovec = self.add("autovec", "scalar_f32", 2)
++        self.rvv = self.add("intrinsic", "rvv_f32", 1)
++
++    def add(self, arm, kernel, time, flags="-", label="A"):
++        key = (label, "gcv", flags, kernel, "f32")
++        entry = dict(arm=arm, time_median=time, _times=[time] * 4, status="ok")
++        self.summary[key] = entry
++        return entry
++
++    def test_scalar_kernel_shared_by_two_arms(self):
++        other = self.add("autovec", "scalar_f32", 3, label="B")
++        add_speedups(self.summary, "gcv", baseline_kernel="scalar_f32")
++
++        for entry, expected in (
++            (self.scalar, 1), (self.autovec, 2), (self.rvv, 4), (other, 1)
++        ):
++            for field in ("speedup", "speedup_same_build", "speedup_lo", "speedup_hi"):
++                self.assertEqual(entry[field], expected, field)
++
++    def test_alternate_kernel_still_prefers_default_flags(self):
++        tuned = self.add("intrinsic", "rvv_f32", 0.5, "-DTHRESHOLD=8")
++        add_speedups(self.summary, "gcv", baseline_kernel="rvv_f32")
++        self.assertEqual(self.rvv["speedup"], 1)
++        self.assertEqual(tuned["speedup"], 2)
++
++    def test_equal_medians_do_not_imply_an_exact_ratio(self):
++        self.autovec.update(time_median=4, _times=[2, 3, 5, 6])
++        add_speedups(self.summary, "gcv", baseline_kernel="scalar_f32")
++        self.assertEqual(self.autovec["speedup"], 1)
++        self.assertLess(self.autovec["speedup_lo"], 1)
++        self.assertGreater(self.autovec["speedup_hi"], 1)
