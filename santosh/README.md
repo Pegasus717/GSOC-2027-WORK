@@ -9,7 +9,7 @@ Last checked: 2026-12-28
 
 | Merged | Approved | In discussion | Waiting for review | Total |
 |---|---|---|---|---|
-| 6 | 4 | 1 | 18 | 29 |
+| 9 | 1 | 1 | 18 | 29 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -26,8 +26,8 @@ Last checked: 2026-12-28
 | NumFOCUS (CVXPY) | [cvxpy/cvxpy](cvxpy/cvxpy/) | [#3849](https://github.com/cvxpy/cvxpy/pull/3849) | Total variation of a row or column matrix is always 0 | Approved | 2026-12-27 |  |
 | Open Policy Agent | [open-policy-agent/java-opa-sdk](open-policy-agent/java-opa-sdk/) | [#387](https://github.com/open-policy-agent/java-opa-sdk/pull/387) | `to_number` accepts exponents that OPA rejects | Waiting for review | 2026-12-24 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#592](https://github.com/OpenPrinting/libcupsfilters/pull/592) | Text printing loses everything after unprintable characters | Merged | 2026-12-26 | 2026-12-26 |
-| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#608](https://github.com/OpenPrinting/libcupsfilters/pull/608) | Black dots on white areas in 1-bit color output | Approved | 2026-12-28 |  |
-| OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#175](https://github.com/OpenPrinting/libppd/pull/175) | `rastertops` prints W pages as negatives and CMY in wrong colors | Approved | 2026-12-28 |  |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#608](https://github.com/OpenPrinting/libcupsfilters/pull/608) | Black dots on white areas in 1-bit color output | Merged | 2026-12-28 | 2026-12-28 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#175](https://github.com/OpenPrinting/libppd/pull/175) | `rastertops` prints W pages as negatives and CMY in wrong colors | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-kotlin](open-telemetry/opentelemetry-kotlin/) | [#2057](https://github.com/open-telemetry/opentelemetry-kotlin/pull/2057) | Telemetry lost by the batch processor is not reported | Waiting for review | 2026-12-21 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382) | agno embeddings spans have no server address | Waiting for review | 2026-12-24 |  |
@@ -41,7 +41,7 @@ Last checked: 2026-12-28
 | SageMath | [sagemath/sage](sagemath/sage/) | [#43451](https://github.com/sagemath/sage/pull/43451) | `original_encode` of punctured codes always fails | Waiting for review | 2026-12-27 |  |
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3157](https://github.com/su2code/SU2/pull/3157) | Akima interpolation depends on the units of the data | Merged | 2026-12-25 | 2026-12-25 |
 | Synfig | [synfig/synfig](synfig/synfig/) | [#3857](https://github.com/synfig/synfig/pull/3857) | BMP images are imported skewed | Waiting for review | 2026-12-26 |  |
-| WasmEdge | [WasmEdge/WasmEdge](WasmEdge/WasmEdge/) | [#5907](https://github.com/WasmEdge/WasmEdge/pull/5907) | WASI is not ready when the start section of a module runs | Approved | 2026-12-27 |  |
+| WasmEdge | [WasmEdge/WasmEdge](WasmEdge/WasmEdge/) | [#5907](https://github.com/WasmEdge/WasmEdge/pull/5907) | WASI is not ready when the start section of a module runs | Merged | 2026-12-27 | 2026-12-28 |
 <!-- status end -->
 
 ## Next steps

@@ -161,9 +161,9 @@
   },
   "WasmEdge/WasmEdge#5907": {
     "title": "fix(driver): initialize WASI before instantiation",
-    "status": "Approved",
+    "status": "Merged",
     "opened": "2026-12-27",
-    "ended": "",
+    "ended": "2026-12-28",
     "base": "master",
     "lines": "+120 -29"
   },
@@ -217,17 +217,17 @@
   },
   "OpenPrinting/libcupsfilters#608": {
     "title": "bitmap: Print full color at every position when dithering to 1 bit",
-    "status": "Approved",
+    "status": "Merged",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-28",
     "base": "master",
     "lines": "+101 -2"
   },
   "OpenPrinting/libppd#175": {
     "title": "rastertops: Do not invert W and CMY pages",
-    "status": "Approved",
+    "status": "Merged",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-28",
     "base": "master",
     "lines": "+50 -10"
   }

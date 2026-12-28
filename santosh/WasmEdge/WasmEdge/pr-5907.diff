@@ -1,5 +1,5 @@
 diff --git a/lib/driver/runtimeTool.cpp b/lib/driver/runtimeTool.cpp
-index ef856c0fa99b..1a86ed6355b0 100644
+index 41fbda13f313..53ea13cd232a 100644
 --- a/lib/driver/runtimeTool.cpp
 +++ b/lib/driver/runtimeTool.cpp
 @@ -211,6 +211,35 @@ int getFailedExitCode(const VM::VM &VM, const ErrCode &Err) {
@@ -38,9 +38,9 @@ index ef856c0fa99b..1a86ed6355b0 100644
  } // namespace
  
  static int
-@@ -575,55 +604,45 @@ int Tool(struct DriverToolOptions &Opt) noexcept {
-   Host::WasiModule *WasiMod = dynamic_cast<Host::WasiModule *>(
-       VM.getImportModule(HostRegistration::Wasi));
+@@ -579,55 +608,45 @@ int Tool(struct DriverToolOptions &Opt) noexcept {
+     return EXIT_FAILURE;
+   }
  
 -  if (!registerLinkedModules(Opt, VM)) {
 -    return EXIT_FAILURE;
