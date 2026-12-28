@@ -158,5 +158,25 @@
     "tests": "New test fails without the fix. `make check`: 9 pass, 1 skipped.",
     "next": "",
     "issue": ""
+  },
+  {
+    "org": "Open Science Labs",
+    "repo": "sciops-org/makim",
+    "number": 250,
+    "summary": "Variables in the arguments of a hook are not filled in",
+    "change": "Variables are allowed in the arguments of a hook.",
+    "tests": "Tests from the PR fail without the change and pass with it.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "Open Science Labs",
+    "repo": "sciops-org/makim",
+    "number": 251,
+    "summary": "Failed remote tasks can be reported as successful",
+    "change": "The exit code decides the result of remote tasks.",
+    "tests": "Tests from the PR fail without the change and pass with it.",
+    "next": "",
+    "issue": ""
   }
 ]

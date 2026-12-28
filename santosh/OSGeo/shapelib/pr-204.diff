@@ -1,0 +1,46 @@
+diff --git a/dbfopen.c b/dbfopen.c
+index 3564b72..1e3ee79 100644
+--- a/dbfopen.c
++++ b/dbfopen.c
+@@ -478,7 +478,7 @@ DBFHandle SHPAPI_CALL DBFOpenLL(const char *pszFilename, const char *pszAccess,
+         }
+         psDBF->sHooks.FClose(pfCPG);
+     }
+-    if (psDBF->pszCodePage == SHPLIB_NULLPTR && pabyBuf[29] != 0)
++    if (psDBF->pszCodePage == SHPLIB_NULLPTR && psDBF->iLanguageDriver != 0)
+     {
+         snprintf(REINTERPRET_CAST(char *, pabyBuf), nBufSize, "LDID/%d",
+                  psDBF->iLanguageDriver);
+diff --git a/tests/dbf_test.cc b/tests/dbf_test.cc
+index 416c450..a180294 100644
+--- a/tests/dbf_test.cc
++++ b/tests/dbf_test.cc
+@@ -154,6 +154,28 @@ TEST(DBFCreateTest, CloneEmptyReopenFails)
+     fs::remove(clonename);
+ }
+ 
++TEST(DBFOpenTest, EmptyCpgKeepsLdid)
++{
++    const auto filename =
++        fs::temp_directory_path() / GenerateUniqueFilename(".ldid.dbf");
++    const auto handle = DBFCreateEx(filename.string().c_str(), "LDID/87");
++    ASSERT_NE(nullptr, handle);
++    EXPECT_GE(DBFAddField(handle, "name", FTString, 10, 0), 0);
++    DBFClose(handle);
++
++    // An empty .cpg file must not hide the code page from the .dbf header.
++    auto cpgname = filename;
++    cpgname.replace_extension(".cpg");
++    ASSERT_TRUE(SetContents(cpgname, ""));
++
++    const auto reopened = DBFOpen(filename.string().c_str(), "rb");
++    ASSERT_NE(nullptr, reopened);
++    EXPECT_STREQ("LDID/87", DBFGetCodePage(reopened));
++    DBFClose(reopened);
++    fs::remove(filename);
++    fs::remove(cpgname);
++}
++
+ static auto WriteDate(const fs::path &filename,
+                       const std::unique_ptr<const SHPDate> &date) -> auto
+ {

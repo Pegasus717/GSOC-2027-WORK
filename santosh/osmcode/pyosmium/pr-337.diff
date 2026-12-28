@@ -1,0 +1,40 @@
+diff --git a/src/osmium/replication/server.py b/src/osmium/replication/server.py
+index a8e08a4..bb7e31f 100644
+--- a/src/osmium/replication/server.py
++++ b/src/osmium/replication/server.py
+@@ -176,7 +176,7 @@ def collect_diffs(self, start_id: int, max_size: Optional[int] = None,
+             except requests.RequestException as ex:
+                 if start_id == current_id \
+                         and ex.response is not None \
+-                        and (ex.response.status_code % 100 == 4):
++                        and (ex.response.status_code // 100 == 4):
+                     # If server directly responds with a client error,
+                     # reraise the exception to signal a potentially permanent
+                     # error.
+diff --git a/test/test_replication.py b/test/test_replication.py
+index 6fec108..df6327d 100644
+--- a/test/test_replication.py
++++ b/test/test_replication.py
+@@ -420,18 +420,19 @@ def way(self, w):
+     assert h.counts == [1, 1, 0, 0]
+ 
+ 
+-def test_apply_diffs_permanent_error(httpserver, caplog):
++@pytest.mark.parametrize('status', [403, 404, 410])
++def test_apply_diffs_permanent_error(httpserver, caplog, status):
+     httpserver.expect_ordered_request('/state.txt').respond_with_data("""\
+         sequenceNumber=100
+         timestamp=2017-08-26T11\\:04\\:02Z
+     """)
+     httpserver.expect_ordered_request('/000/000/100.opl')\
+-              .respond_with_data('not a file', status=404)
++              .respond_with_data('not a file', status=status)
+ 
+     with caplog.at_level(logging.ERROR):
+         with rserv.ReplicationServer(httpserver.url_for(''), "opl") as svr:
+             h = CountingHandler()
+-            with pytest.raises(requests.HTTPError, match='404'):
++            with pytest.raises(requests.HTTPError, match=str(status)):
+                 svr.apply_diffs(h, 100, 10000)
+ 
+     assert 'Permanent server error' in caplog.text

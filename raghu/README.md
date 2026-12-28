@@ -9,7 +9,7 @@ Last checked: 2026-12-28
 
 | Merged | In discussion | Waiting for review | Closed | Total |
 |---|---|---|---|---|
-| 6 | 3 | 6 | 1 | 16 |
+| 6 | 3 | 8 | 1 | 18 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -24,6 +24,8 @@ Last checked: 2026-12-28
 | Kubescape | [kubescape/storage](kubescape/storage/) | [#606](https://github.com/kubescape/storage/pull/606) | A test searched source text instead of checking behaviour | Merged | 2026-12-24 | 2026-12-26 |
 | NumFOCUS (PySAL) | [pysal/mapclassify](pysal/mapclassify/) | [#340](https://github.com/pysal/mapclassify/pull/340) | `PrettyBreaks` leaves a class out of its fit scores | In discussion | 2026-12-27 |  |
 | NumFOCUS (PySAL) | [pysal/momepy](pysal/momepy/) | [#787](https://github.com/pysal/momepy/pull/787) | `mean_interbuilding_distance` is wrong with self-weights or isolates | Closed | 2026-12-28 | 2026-12-28 |
+| Open Science Labs | [sciops-org/makim](sciops-org/makim/) | [#250](https://github.com/sciops-org/makim/pull/250) | Variables in the arguments of a hook are not filled in | Waiting for review | 2026-12-28 |  |
+| Open Science Labs | [sciops-org/makim](sciops-org/makim/) | [#251](https://github.com/sciops-org/makim/pull/251) | Failed remote tasks can be reported as successful | Waiting for review | 2026-12-28 |  |
 | OpenKruise | [openkruise/kruise](openkruise/kruise/) | [#2744](https://github.com/openkruise/kruise/pull/2744) | Volume expansion is accepted when the storage class does not allow it | Waiting for review | 2026-12-22 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#900](https://github.com/OpenPrinting/cups-filters/pull/900) | RGB pages are rejected with the HP DesignJet PPDs | Waiting for review | 2026-12-28 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#901](https://github.com/OpenPrinting/cups-filters/pull/901) | Fully black rows are not printed for 8-bit W and RGB data | Waiting for review | 2026-12-28 |  |

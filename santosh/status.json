@@ -246,5 +246,37 @@
     "ended": "",
     "base": "master",
     "lines": "+71 -2"
+  },
+  "osmcode/pyosmium#337": {
+    "title": "replication: treat all 4xx responses as permanent errors",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+5 -4"
+  },
+  "osmcode/pyosmium#338": {
+    "title": "tools: report errors from finding the start point",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+46 -4"
+  },
+  "OSGeo/shapelib#204": {
+    "title": "DBFOpen: use the LDID if the .cpg file is empty",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+23 -1"
+  },
+  "OSGeo/shapelib#205": {
+    "title": "DBFCloneEmpty: open the clone with the hooks of the source",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+36 -1"
   }
 }

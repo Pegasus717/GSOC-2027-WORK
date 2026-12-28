@@ -1,0 +1,74 @@
+diff --git a/src/makim/core.py b/src/makim/core.py
+index 309b9350..fc10d7cf 100644
+--- a/src/makim/core.py
++++ b/src/makim/core.py
+@@ -877,6 +877,7 @@ def _process_hooks(
+                     makim_hook,
+                     original_args_clean,
+                     args_hook_original,
++                    variables,
+                 )
+ 
+                 hook_success = self._execute_hook(
+@@ -928,6 +929,7 @@ def _prepare_hook_args(
+         makim_hook: Any,
+         original_args_clean: dict[str, Any],
+         args_hook_original: dict[str, Any],
++        variables: dict[str, Any],
+     ) -> dict[str, Any]:
+         """Prepare arguments for a hook task."""
+         args_hook = {}
+@@ -936,7 +938,9 @@ def _prepare_hook_args(
+             unescaped_value = str(arg_value)
+             args_hook[f'--{arg_name}'] = yaml.safe_load(
+                 TEMPLATE.from_string(unescaped_value).render(
+-                    args=original_args_clean, env=makim_hook.env_scoped
++                    args=original_args_clean,
++                    env=makim_hook.env_scoped,
++                    vars=variables,
+                 )
+             )
+ 
+diff --git a/tests/test_success.py b/tests/test_success.py
+index c9240230..ec972053 100644
+--- a/tests/test_success.py
++++ b/tests/test_success.py
+@@ -35,3 +35,38 @@ def test_success(task, args):
+     )
+ 
+     m.run(args)
++
++
++def test_hook_args_with_vars(tmp_path):
++    """Test if the arguments of a hook can use variables."""
++    output = tmp_path / 'output.txt'
++    makim_file = tmp_path / '.makim.yaml'
++    makim_file.write_text(
++        f"""
++vars:
++  target: staging
++groups:
++  tests:
++    tasks:
++      notify:
++        help: Write the target to a file
++        args:
++          target:
++            help: Name of the target
++            type: string
++        run: echo "${{{{ args.target }}}}" > {output}
++      deploy:
++        help: Call the hook with a variable
++        hooks:
++          pre-run:
++            - task: tests.notify
++              args:
++                target: ${{{{ vars.target }}}}
++        run: echo "done"
++"""
++    )
++
++    m = makim.Makim()
++    m.load(file=str(makim_file))
++    assert m.run({'task': 'tests.deploy', 'file': str(makim_file)})
++    assert output.read_text().strip() == 'staging'

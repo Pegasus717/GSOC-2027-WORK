@@ -1,0 +1,106 @@
+diff --git a/src/osmium/tools/pyosmium_get_changes.py b/src/osmium/tools/pyosmium_get_changes.py
+index 7950959..4cde769 100644
+--- a/src/osmium/tools/pyosmium_get_changes.py
++++ b/src/osmium/tools/pyosmium_get_changes.py
+@@ -32,7 +32,7 @@
+ import sys
+ import logging
+ from textwrap import dedent as msgfmt
+-from argparse import ArgumentParser, RawDescriptionHelpFormatter
++from argparse import ArgumentParser, RawDescriptionHelpFormatter, ArgumentTypeError
+ import http.cookiejar
+ 
+ from ..replication import server as rserv
+@@ -128,8 +128,12 @@ def pyosmium_get_changes(args: list[str]) -> int:
+         return 1
+ 
+     if options.start_file is not None:
+-        options.start = ReplicationStart.from_osm_file(options.start_file,
+-                                                       options.ignore_headers)
++        try:
++            options.start = ReplicationStart.from_osm_file(options.start_file,
++                                                           options.ignore_headers)
++        except ArgumentTypeError as e:
++            log.error(str(e))
++            return 1
+     if options.start is None:
+         if options.seq_file is None:
+             log.error(msgfmt("""
+@@ -140,7 +144,12 @@ def pyosmium_get_changes(args: list[str]) -> int:
+ 
+         with open(options.seq_file, 'r') as f:
+             seq = f.readline()
++
++        try:
+             options.start = ReplicationStart.from_id(seq)
++        except ArgumentTypeError as e:
++            log.error(str(e))
++            return 1
+ 
+     if options.server_url is not None and options.start.source is not None:
+         if options.server_url != options.start.source:
+diff --git a/src/osmium/tools/pyosmium_up_to_date.py b/src/osmium/tools/pyosmium_up_to_date.py
+index 2c717cd..6bb2f33 100644
+--- a/src/osmium/tools/pyosmium_up_to_date.py
++++ b/src/osmium/tools/pyosmium_up_to_date.py
+@@ -259,7 +259,7 @@ def pyosmium_up_to_date(args: list[str]) -> int:
+ 
+     try:
+         start = compute_start_point(options)
+-    except RuntimeError as e:
++    except (ArgumentTypeError, RuntimeError) as e:
+         log.error(str(e))
+         return 2
+ 
+diff --git a/test/test_pyosmium_get_changes.py b/test/test_pyosmium_get_changes.py
+index c0d2739..01fc371 100644
+--- a/test/test_pyosmium_get_changes.py
++++ b/test/test_pyosmium_get_changes.py
+@@ -93,6 +93,19 @@ def test_init_from_seq_file(runner, tmp_path, replication_server):
+     assert fname.read_text() == '140'
+ 
+ 
++def test_init_from_bad_seq_file(runner, tmp_path, caplog):
++    fname = tmp_path / f"{uuid.uuid4()}.seq"
++    fname.write_text('foo')
++
++    assert 1 == runner('-f', fname)
++    assert "Sequence id 'foo' is not a number" in caplog.text
++
++
++def test_init_from_broken_osm_file(runner, test_data, caplog):
++    assert 1 == runner('-O', test_data("not an OSM file"))
++    assert 'OPL error' in caplog.text
++
++
+ def test_init_date_with_cookie(runner, capsys, tmp_path, httpserver):
+     httpserver.expect_request('/state.txt').respond_with_data(dedent("""\
+                 sequenceNumber=100
+diff --git a/test/test_pyosmium_up-to-date.py b/test/test_pyosmium_up-to-date.py
+index 9e93567..a9d924d 100644
+--- a/test/test_pyosmium_up-to-date.py
++++ b/test/test_pyosmium_up-to-date.py
+@@ -217,3 +217,23 @@ def test_change_id_too_old_for_replication_source(caplog, tmp_path, runner, repl
+ 
+     assert 3 == runner(outfile)
+     assert 'Cannot download state information for ID 98' in caplog.text
++
++
++def test_broken_input_file(test_data, runner, caplog):
++    outfile = test_data("not an OSM file")
++
++    assert 2 == runner(outfile)
++    assert 'OPL error' in caplog.text
++
++
++def test_server_differs_from_header(caplog, tmp_path, runner):
++    outfile = tmp_path / f"{uuid.uuid4()}.pbf"
++    h = osmium.io.Header()
++    h.set('osmosis_replication_base_url', 'https://example.com/other/')
++    h.set('osmosis_replication_sequence_number', '101')
++
++    with osmium.SimpleWriter(outfile, 4000, h) as w:
++        w.add_node({'id': 1})
++
++    assert 2 == runner(outfile)
++    assert "Source URL doesn't match replication headers" in caplog.text

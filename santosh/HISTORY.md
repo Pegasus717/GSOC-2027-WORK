@@ -14,3 +14,7 @@
 - 2026-12-28: [OpenPrinting/libppd#175](https://github.com/OpenPrinting/libppd/pull/175): Approved → Merged
 - 2026-12-28: [OpenPrinting/libcupsfilters#613](https://github.com/OpenPrinting/libcupsfilters/pull/613): new → Waiting for review
 - 2026-12-28: [OpenPrinting/libcupsfilters#614](https://github.com/OpenPrinting/libcupsfilters/pull/614): new → Waiting for review
+- 2026-12-28: [osmcode/pyosmium#337](https://github.com/osmcode/pyosmium/pull/337): new → Waiting for review
+- 2026-12-28: [osmcode/pyosmium#338](https://github.com/osmcode/pyosmium/pull/338): new → Waiting for review
+- 2026-12-28: [OSGeo/shapelib#204](https://github.com/OSGeo/shapelib/pull/204): new → Waiting for review
+- 2026-12-28: [OSGeo/shapelib#205](https://github.com/OSGeo/shapelib/pull/205): new → Waiting for review

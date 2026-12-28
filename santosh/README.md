@@ -9,7 +9,7 @@ Last checked: 2026-12-28
 
 | Merged | Approved | In discussion | Waiting for review | Total |
 |---|---|---|---|---|
-| 9 | 1 | 1 | 20 | 31 |
+| 9 | 1 | 1 | 24 | 35 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -31,6 +31,8 @@ Last checked: 2026-12-28
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614) | CMYK images get a gray background when a density below 1.0 is set | Waiting for review | 2026-12-28 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#175](https://github.com/OpenPrinting/libppd/pull/175) | `rastertops` prints W pages as negatives and CMY in wrong colors | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
+| OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#337](https://github.com/osmcode/pyosmium/pull/337) | Replication retries on permanent client errors | Waiting for review | 2026-12-28 |  |
+| OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#338](https://github.com/osmcode/pyosmium/pull/338) | Tools hide errors from finding the start point | Waiting for review | 2026-12-28 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-kotlin](open-telemetry/opentelemetry-kotlin/) | [#2057](https://github.com/open-telemetry/opentelemetry-kotlin/pull/2057) | Telemetry lost by the batch processor is not reported | Waiting for review | 2026-12-21 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382) | agno embeddings spans have no server address | Waiting for review | 2026-12-24 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383) | Chat Completions spans have no `openai.api.type` | Waiting for review | 2026-12-24 |  |
@@ -39,6 +41,8 @@ Last checked: 2026-12-28
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1952](https://github.com/oras-project/oras-go/pull/1952) | Backport of the `Fetch` fix to `v2` | Merged | 2026-12-22 | 2026-12-22 |
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1961](https://github.com/oras-project/oras-go/pull/1961) | A later layer can make an earlier symlink point outside its directory | Merged | 2026-12-23 | 2026-12-24 |
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1962](https://github.com/oras-project/oras-go/pull/1962) | Backport of the symlink check to `v2` | Merged | 2026-12-23 | 2026-12-24 |
+| OSGeo | [OSGeo/shapelib](OSGeo/shapelib/) | [#204](https://github.com/OSGeo/shapelib/pull/204) | An empty .cpg file hides the code page from the DBF header | Waiting for review | 2026-12-28 |  |
+| OSGeo | [OSGeo/shapelib](OSGeo/shapelib/) | [#205](https://github.com/OSGeo/shapelib/pull/205) | `DBFCloneEmpty` ignores the I/O hooks of the source | Waiting for review | 2026-12-28 |  |
 | R Project | [ggobi/tourr](ggobi/tourr/) | [#144](https://github.com/ggobi/tourr/pull/144) | The `loess2d` index divides by the wrong variance | Waiting for review | 2026-12-27 |  |
 | SageMath | [sagemath/sage](sagemath/sage/) | [#43451](https://github.com/sagemath/sage/pull/43451) | `original_encode` of punctured codes always fails | Waiting for review | 2026-12-27 |  |
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3157](https://github.com/su2code/SU2/pull/3157) | Akima interpolation depends on the units of the data | Merged | 2026-12-25 | 2026-12-25 |

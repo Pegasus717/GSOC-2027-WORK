@@ -308,5 +308,45 @@
     "tests": "New test fails without the fix. `make check`: 81 pass, 2 skipped, 6 fail with and without the change on the local machine.",
     "next": "",
     "issue": ""
+  },
+  {
+    "org": "OpenStreetMap",
+    "repo": "osmcode/pyosmium",
+    "number": 337,
+    "summary": "Replication retries on permanent client errors",
+    "change": "All 4xx responses are treated as permanent errors.",
+    "tests": "442 tests pass.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenStreetMap",
+    "repo": "osmcode/pyosmium",
+    "number": 338,
+    "summary": "Tools hide errors from finding the start point",
+    "change": "The error is reported.",
+    "tests": "442 tests pass.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OSGeo",
+    "repo": "OSGeo/shapelib",
+    "number": 204,
+    "summary": "An empty .cpg file hides the code page from the DBF header",
+    "change": "`DBFOpen` uses the LDID if the .cpg file is empty.",
+    "tests": "ctest: 10 of 10 pass.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OSGeo",
+    "repo": "OSGeo/shapelib",
+    "number": 205,
+    "summary": "`DBFCloneEmpty` ignores the I/O hooks of the source",
+    "change": "The clone is opened with the hooks of the source.",
+    "tests": "ctest: 10 of 10 pass.",
+    "next": "",
+    "issue": ""
   }
 ]
