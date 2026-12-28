@@ -214,5 +214,21 @@
     "ended": "",
     "base": "main",
     "lines": "+154 -5"
+  },
+  "OpenPrinting/libcupsfilters#608": {
+    "title": "bitmap: Print full color at every position when dithering to 1 bit",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+101 -2"
+  },
+  "OpenPrinting/libppd#175": {
+    "title": "rastertops: Do not invert W and CMY pages",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+50 -10"
   }
 }

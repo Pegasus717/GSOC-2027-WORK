@@ -102,5 +102,13 @@
     "ended": "",
     "base": "main",
     "lines": "+70 -0"
+  },
+  "pysal/momepy#787": {
+    "title": "BUG: ignore self-weights and isolates in mean_interbuilding_distance",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "main",
+    "lines": "+35 -3"
   }
 }

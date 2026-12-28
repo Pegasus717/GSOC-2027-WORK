@@ -9,7 +9,7 @@ Last checked: 2026-12-28
 
 | Merged | Approved | In discussion | Waiting for review | Total |
 |---|---|---|---|---|
-| 6 | 1 | 1 | 19 | 27 |
+| 6 | 1 | 1 | 21 | 29 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -26,6 +26,8 @@ Last checked: 2026-12-28
 | NumFOCUS (CVXPY) | [cvxpy/cvxpy](cvxpy/cvxpy/) | [#3849](https://github.com/cvxpy/cvxpy/pull/3849) | Total variation of a row or column matrix is always 0 | Approved | 2026-12-27 |  |
 | Open Policy Agent | [open-policy-agent/java-opa-sdk](open-policy-agent/java-opa-sdk/) | [#387](https://github.com/open-policy-agent/java-opa-sdk/pull/387) | `to_number` accepts exponents that OPA rejects | Waiting for review | 2026-12-24 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#592](https://github.com/OpenPrinting/libcupsfilters/pull/592) | Text printing loses everything after unprintable characters | Merged | 2026-12-26 | 2026-12-26 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#608](https://github.com/OpenPrinting/libcupsfilters/pull/608) | Black dots on white areas in 1-bit color output | Waiting for review | 2026-12-28 |  |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#175](https://github.com/OpenPrinting/libppd/pull/175) | `rastertops` prints W pages as negatives and CMY in wrong colors | Waiting for review | 2026-12-28 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-kotlin](open-telemetry/opentelemetry-kotlin/) | [#2057](https://github.com/open-telemetry/opentelemetry-kotlin/pull/2057) | Telemetry lost by the batch processor is not reported | Waiting for review | 2026-12-21 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382) | agno embeddings spans have no server address | Waiting for review | 2026-12-24 |  |

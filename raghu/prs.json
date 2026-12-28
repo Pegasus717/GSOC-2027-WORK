@@ -128,5 +128,15 @@
     "tests": "",
     "next": "",
     "issue": ""
+  },
+  {
+    "org": "NumFOCUS (PySAL)",
+    "repo": "pysal/momepy",
+    "number": 787,
+    "summary": "`mean_interbuilding_distance` is wrong with self-weights or isolates",
+    "change": "A building is counted once in its neighborhood, and its distance to itself is left out.",
+    "tests": "Matches a plain loop over the building pairs. The full test suite passes.",
+    "next": "",
+    "issue": ""
   }
 ]

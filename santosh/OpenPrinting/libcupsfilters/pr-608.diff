@@ -1,0 +1,152 @@
+diff --git a/Makefile.am b/Makefile.am
+index 4120dbccb..55bb01fc7 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -178,6 +178,7 @@ check_PROGRAMS = \
+ 	test-raster-color-mode \
+ 	test-rgb-separation \
+ 	test-image-rgbadjust \
++	test-convert-bits \
+ 	test-cmyk-api \
+ 	test-ipp-media-sizes \
+ 	test-filter-allocation \
+@@ -211,6 +212,7 @@ TESTS = \
+ 	test-raster-color-mode \
+ 	test-rgb-separation \
+ 	test-image-rgbadjust \
++	test-convert-bits \
+ 	test-cmyk-api \
+ 	test-ipp-media-sizes \
+ 	test-filter-allocation \
+@@ -487,6 +489,15 @@ test_image_rgbadjust_LDADD = \
+ 	libcupsfilters.la \
+ 	$(CUPS_LIBS)
+ 
++test_convert_bits_SOURCES = \
++	cupsfilters/test-convert-bits.c
++test_convert_bits_CFLAGS = \
++	-I$(srcdir)/cupsfilters/ \
++	$(CUPS_CFLAGS)
++test_convert_bits_LDADD = \
++	libcupsfilters.la \
++	$(CUPS_LIBS)
++
+ test_rgb_separation_SOURCES = \
+ 	cupsfilters/test-rgb-separation.c
+ test_rgb_separation_CFLAGS = \
+diff --git a/cupsfilters/bitmap.c b/cupsfilters/bitmap.c
+index 26d9f1cd4..f0b682242 100644
+--- a/cupsfilters/bitmap.c
++++ b/cupsfilters/bitmap.c
+@@ -90,8 +90,8 @@ cfConvertBits(unsigned char *src,        // I - Input string
+ 	  for (unsigned int i = 0; i < cupsNumColors; i++)
+ 	  {
+ 	    c <<= 1;
+-	    // ordered dithering
+-	    if (src[i] > dither1[y & 0xf][x & 0xf])
++	    // ordered dithering, the largest threshold is 255
++	    if (src[i] == 0xff || src[i] > dither1[y & 0xf][x & 0xf])
+ 	      c |= 0x1;
+ 	  }
+ 	  *dst = c;
+@@ -470,6 +470,9 @@ unsigned char                             // O - Output pixel
+   cfImageRGBToCMYK(src, cmyk, 1);
+   c = 0;
+   d = dither1[y & 0xf][x & 0xf];
++  // The largest threshold is 255, lower it so that full ink always prints
++  if (d == 0xff)
++    d = 0xfe;
+   // K
+   if (cmyk[3] > d)
+     c |= 0x20;
+diff --git a/cupsfilters/test-convert-bits.c b/cupsfilters/test-convert-bits.c
+new file mode 100644
+index 000000000..7c9882cfd
+--- /dev/null
++++ b/cupsfilters/test-convert-bits.c
+@@ -0,0 +1,85 @@
++//
++// Regression test for the 1-bit dithering of colors in libcupsfilters.
++//
++// Copyright © 2026 by OpenPrinting.
++//
++// Licensed under Apache License v2.0.  See the file "LICENSE" for more
++// information.
++//
++// The dither matrix goes up to 255, so a component of 255 has to be set even
++// where it is not larger than the threshold.  Otherwise one pixel of each
++// 16x16 block is wrong, which puts black dots on white RGB pages.
++//
++
++#include "bitmap.h"
++#include <stdio.h>
++
++
++//
++// 'main()' - Run the regression test.
++//
++
++int					// O - Exit status
++main(void)
++{
++  unsigned char	full[4] = { 255, 255, 255, 255 },
++					// All components at the maximum
++		none[4] = { 0, 0, 0, 0 },
++					// All components at 0
++		out[2];			// Converted pixel
++  unsigned int	x, y,			// Position in the dither matrix
++		n;			// Number of colors
++  int		failures = 0;		// Number of failures
++
++
++  for (n = 3; n <= 4; n ++)
++  {
++    for (y = 0; y < 16; y ++)
++    {
++      for (x = 0; x < 16; x ++)
++      {
++	cfConvertBits(full, out, x, y, n, 1);
++	if (out[0] != (1 << n) - 1)
++	{
++	  printf("FAIL: %u colors at 255, pixel %u,%u is 0x%02x\n", n, x, y,
++		 out[0]);
++	  failures ++;
++	}
++
++	cfConvertBits(none, out, x, y, n, 1);
++	if (out[0] != 0)
++	{
++	  printf("FAIL: %u colors at 0, pixel %u,%u is 0x%02x\n", n, x, y,
++		 out[0]);
++	  failures ++;
++	}
++      }
++    }
++  }
++
++  // Black and white RGB pixels in KCMYcm, K is 0x20
++  for (y = 0; y < 16; y ++)
++  {
++    for (x = 0; x < 16; x ++)
++    {
++      cfRGB8toKCMYcm(none, out, x, y);
++      if (out[0] != 0x20)
++      {
++	printf("FAIL: KCMYcm black, pixel %u,%u is 0x%02x\n", x, y, out[0]);
++	failures ++;
++      }
++
++      cfRGB8toKCMYcm(full, out, x, y);
++      if (out[0] != 0)
++      {
++	printf("FAIL: KCMYcm white, pixel %u,%u is 0x%02x\n", x, y, out[0]);
++	failures ++;
++      }
++    }
++  }
++
++  if (!failures)
++    puts("PASS: 0 and 255 are solid at 1 bit per color");
++
++  return (failures ? 1 : 0);
++}

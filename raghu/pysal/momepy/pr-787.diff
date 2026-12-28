@@ -1,0 +1,68 @@
+diff --git a/momepy/distribution.py b/momepy/distribution.py
+index fdb6fa99..b6560693 100644
+--- a/momepy/distribution.py
++++ b/momepy/distribution.py
+@@ -369,12 +369,21 @@ def mean_interbuilding_distance(
+     )
+     neighborhood_matrix = sparse.coo_matrix(neighborhood_graph.sparse).tocsr()
+ 
+-    mean_distances = np.zeros(distance_matrix.shape[0], dtype=float)
++    # isolates and self-weights are stored as an edge from a geometry to itself,
++    # which is not a distance between buildings and must not be counted
++    self_loops = distance_matrix.copy()
++    self_loops.data = np.ones_like(self_loops.data)
++    has_self_loop = self_loops.diagonal()
++
++    mean_distances = np.full(distance_matrix.shape[0], np.nan, dtype=float)
+ 
+     for i in range(distance_matrix.shape[0]):
+-        neighborhood_indices = np.append(neighborhood_matrix[i].indices, i)
++        # the neighborhood may already contain the focal geometry
++        neighborhood_indices = np.union1d(neighborhood_matrix[i].indices, i)
+         sub_matrix = distance_matrix[neighborhood_indices][:, neighborhood_indices]
+-        mean_distances[i] = sub_matrix.sum() / sub_matrix.nnz
++        n_distances = sub_matrix.nnz - has_self_loop[neighborhood_indices].sum()
++        if n_distances > 0:
++            mean_distances[i] = sub_matrix.sum() / n_distances
+ 
+     return Series(
+         mean_distances, index=geometry.index, name="mean_interbuilding_distance"
+diff --git a/momepy/tests/test_distribution.py b/momepy/tests/test_distribution.py
+index 4bfbec19..ff6b4335 100644
+--- a/momepy/tests/test_distribution.py
++++ b/momepy/tests/test_distribution.py
+@@ -1,4 +1,6 @@
+ import geopandas as gpd
++import numpy as np
++import pytest
+ from libpysal.graph import Graph
+ from pandas.testing import assert_series_equal
+ 
+@@ -97,6 +99,27 @@ def test_mean_interbuilding_distance(self):
+         )
+         assert_result(r, expected, self.df_buildings)
+ 
++        # self-weights do not change the result
++        r_self = mm.mean_interbuilding_distance(
++            self.df_buildings,
++            self.graph.assign_self_weight(),
++            self.neighborhood_graph.assign_self_weight(),
++        )
++        assert_series_equal(r, r_self)
++
++    def test_mean_interbuilding_distance_isolates(self):
++        geometry = gpd.GeoSeries.from_xy([0, 2, 100], [0, 0, 0]).buffer(0.5)
++        adjacency = Graph.build_distance_band(geometry.centroid, 5)
++        neighborhood = Graph.build_knn(geometry.centroid, k=2)
++        assert adjacency.isolates.tolist() == [2]
++
++        r = mm.mean_interbuilding_distance(geometry, adjacency, neighborhood)
++        assert r.tolist() == pytest.approx([1, 1, 1])
++
++        # no distance to measure within the neighborhood
++        r = mm.mean_interbuilding_distance(geometry, adjacency, adjacency)
++        assert r.tolist() == pytest.approx([1, 1, np.nan], nan_ok=True)
++
+     def test_building_adjacency(self):
+         expected = {
+             "mean": 0.3784722222222222,
