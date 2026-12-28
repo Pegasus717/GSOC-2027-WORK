@@ -138,5 +138,25 @@
     "tests": "Matches a plain loop over the building pairs. The full test suite passes.",
     "next": "The maintainer asked for a bug report instead of a PR; reported in [pysal/momepy#788](https://github.com/pysal/momepy/issues/788).",
     "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/cups-filters",
+    "number": 900,
+    "summary": "RGB pages are rejected with the HP DesignJet PPDs",
+    "change": "The row length and color order checks skip 1-bit banded RGB, which is sent as separate planes.",
+    "tests": "New test fails without the fix. `make check`: 9 pass, 1 skipped. A color page came out right with the DesignJet 750c PPD, together with libcupsfilters#613.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/cups-filters",
+    "number": 901,
+    "summary": "Fully black rows are not printed for 8-bit W and RGB data",
+    "change": "0xff is the blank value for W and RGB, because 0 is black there.",
+    "tests": "New test fails without the fix. `make check`: 9 pass, 1 skipped.",
+    "next": "",
+    "issue": ""
   }
 ]

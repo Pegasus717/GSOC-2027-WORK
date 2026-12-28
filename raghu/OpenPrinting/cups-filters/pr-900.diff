@@ -1,0 +1,228 @@
+diff --git a/Makefile.am b/Makefile.am
+index 9ef684640..b41c2be3e 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -237,11 +237,13 @@ endif
+ 
+ check_PROGRAMS = \
+ 	test-external \
++	test-rastertopclx-banded-rgb \
+ 	test-rastertopclx-dot-planes \
+ 	test-rastertopclx-format-string \
+ 	test-rastertoescpx-page-size
+ 
+ TESTS = \
++	test-rastertopclx-banded-rgb \
+ 	test-rastertopclx-dot-planes \
+ 	test-rastertopclx-format-string \
+ 	test-rastertoescpx-page-size \
+@@ -264,6 +266,7 @@ EXTRA_DIST += \
+ 	filter/test-foomatic-rip-page-setup.sh \
+ 	filter/test-foomatic-rip-valid-path.sh \
+ 	filter/test-foomatic-rip-pdf-to-ps.sh \
++	filter/test-rastertopclx-banded-rgb.c \
+ 	filter/test-rastertopclx-dot-planes.c \
+ 	filter/test-rastertopclx-format-string.c \
+ 	filter/test-rastertoescpx-page-size.c
+@@ -643,6 +646,21 @@ test_external_LDADD = \
+ 	$(LIBPPD_LIBS) \
+ 	$(CUPS_LIBS)
+ 
++test_rastertopclx_banded_rgb_SOURCES = \
++	filter/test-rastertopclx-banded-rgb.c \
++	filter/pcl-common.c
++test_rastertopclx_banded_rgb_CFLAGS = \
++	$(CUPS_CFLAGS) \
++	$(LIBPNG_CFLAGS) \
++	$(LIBCUPSFILTERS_CFLAGS) \
++	$(LIBPPD_CFLAGS)
++test_rastertopclx_banded_rgb_LDADD = \
++	$(CUPS_LIBS) \
++	$(LIBPNG_LIBS) \
++	$(LIBCUPSFILTERS_LIBS) \
++	$(LIBPPD_LIBS) \
++	libfilter-sandbox.la
++
+ test_rastertopclx_dot_planes_SOURCES = \
+ 	filter/test-rastertopclx-dot-planes.c \
+ 	filter/pcl-common.c
+diff --git a/filter/rastertopclx.c b/filter/rastertopclx.c
+index 4bb5e4bc9..5bbad988d 100644
+--- a/filter/rastertopclx.c
++++ b/filter/rastertopclx.c
+@@ -190,36 +190,31 @@ StartPage(cf_filter_data_t      *data,	// I - filter data
+   fprintf(stderr, "DEBUG: cupsCompression = %d\n", header->cupsCompression);
+ 
+   //
+-  // Reject an RGB page whose declared row length is too short for chunked RGB: ReadLine()
+-  // sizes PixelBuffer from cupsBytesPerLine, but the RGB conversion path (cfCMYKDoRGB(),
+-  // called with cupsWidth) reads 3 bytes per pixel from it regardless of the header's actual
+-  // channel/bit-depth geometry. A header that declares RGB with fewer color channels or bits
+-  // per pixel than 24 bpp produces a short row, so the conversion reads past PixelBuffer.
++  // Pages with 1 bit per color are sent to the printer as separate bit
++  // planes, so they need banded data: OutputLine() takes one band after the
++  // other from the row. All other RGB pages are read as chunked pixels with
++  // 3 bytes each, so check that the row is long enough and really chunked...
+   //
+ 
+   if (header->cupsColorSpace == CUPS_CSPACE_RGB &&
+-      header->cupsBytesPerLine < header->cupsWidth * 3)
++      (header->cupsBitsPerColor != 1 ||
++       header->cupsColorOrder != CUPS_ORDER_BANDED))
+   {
+-    fprintf(stderr,
+-            "ERROR: cupsBytesPerLine (%d) is too short for RGB at cupsWidth %d (needs at least %d).\n",
+-            header->cupsBytesPerLine, header->cupsWidth, header->cupsWidth * 3);
+-    return (0);
+-  }
+-
+-  //
+-  // Reject planar/banded RGB: the conversion path below (cfCMYKDoRGB, via
+-  // ReadLine) reads PixelBuffer as chunked RGB (3 bytes/pixel across one
+-  // decoded row), but a planar or banded page only has one color's worth of
+-  // data per row, so the conversion reads past the row allocation.
+-  //
++    if (header->cupsBytesPerLine < header->cupsWidth * 3)
++    {
++      fprintf(stderr,
++	      "ERROR: cupsBytesPerLine (%d) is too short for RGB at cupsWidth %d (needs at least %d).\n",
++	      header->cupsBytesPerLine, header->cupsWidth, header->cupsWidth * 3);
++      return (0);
++    }
+ 
+-  if (header->cupsColorSpace == CUPS_CSPACE_RGB &&
+-      header->cupsColorOrder != CUPS_ORDER_CHUNKED)
+-  {
+-    fprintf(stderr,
+-            "ERROR: Unsupported cupsColorOrder %d for RGB; only CUPS_ORDER_CHUNKED is supported.\n",
+-            header->cupsColorOrder);
+-    return (0);
++    if (header->cupsColorOrder != CUPS_ORDER_CHUNKED)
++    {
++      fprintf(stderr,
++	      "ERROR: Unsupported cupsColorOrder %d for RGB; only CUPS_ORDER_CHUNKED is supported.\n",
++	      header->cupsColorOrder);
++      return (0);
++    }
+   }
+ 
+ #ifdef __APPLE__
+diff --git a/filter/test-rastertopclx-banded-rgb.c b/filter/test-rastertopclx-banded-rgb.c
+new file mode 100644
+index 000000000..065be9e8e
+--- /dev/null
++++ b/filter/test-rastertopclx-banded-rgb.c
+@@ -0,0 +1,113 @@
++//
++// Regression test for 1-bit banded RGB pages in rastertopclx.
++//
++// Licensed under Apache License v2.0. See the file "LICENSE" for more
++// information.
++//
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++
++#define main rastertopclx_filter_main
++#include "rastertopclx.c"
++#undef main
++
++#define TEST_WIDTH	16
++#define TEST_BYTES	((TEST_WIDTH + 7) / 8)
++
++
++int					// O - Exit status
++main(void)
++{
++  cups_page_header2_t	header;		// Page header
++  cf_filter_data_t	data;		// Filter data
++  FILE			*output;	// Captured output
++  int			saved_stdout;	// Original stdout
++  int			status;		// Return value of StartPage()
++  char			record[64];	// Captured raster row
++  size_t		length;		// Length of captured row
++  static const unsigned char pixels[] =	// Red, green, and blue band
++  {
++    0xff, 0x00, 0x0f, 0xf0, 0xaa, 0x55
++  };
++  static const char	expected[] =	// Inverted bands, one plane each
++    "\033*b2V\x00\xff\033*b2V\xf0\x0f\033*b2W\x55\xaa";
++
++
++  memset(&data, 0, sizeof(data));
++  memset(&header, 0, sizeof(header));
++  header.HWResolution[0]  = 300;
++  header.HWResolution[1]  = 300;
++  header.PageSize[0]      = 612;
++  header.PageSize[1]      = 792;
++  header.cupsWidth        = TEST_WIDTH;
++  header.cupsHeight       = 1;
++  header.cupsBitsPerColor = 1;
++  header.cupsBitsPerPixel = 1;
++  header.cupsNumColors    = 3;
++  header.cupsColorOrder   = CUPS_ORDER_BANDED;
++  header.cupsColorSpace   = CUPS_CSPACE_RGB;
++  header.cupsBytesPerLine = 3 * TEST_BYTES;
++
++  //
++  // Run the filter functions with stdout going to a file...
++  //
++
++  if ((output = tmpfile()) == NULL || (saved_stdout = dup(1)) < 0)
++  {
++    perror("Unable to capture stdout");
++    return (1);
++  }
++
++  dup2(fileno(output), 1);
++  Page   = 1;
++  status = StartPage(&data, NULL, &header, 1, "user", "title", 0, NULL);
++  fflush(stdout);
++
++  if (status)
++  {
++    if (ftruncate(fileno(output), 0))
++      status = 0;
++    lseek(fileno(output), 0, SEEK_SET);
++    memcpy(PixelBuffer, pixels, sizeof(pixels));
++    OutputLine(NULL, &header);
++    fflush(stdout);
++  }
++
++  dup2(saved_stdout, 1);
++  close(saved_stdout);
++
++  if (!status)
++  {
++    fputs("FAIL: 1-bit banded RGB page got rejected.\n", stderr);
++    return (1);
++  }
++
++  rewind(output);
++  length = fread(record, 1, sizeof(record), output);
++  fclose(output);
++
++  if (length != sizeof(expected) - 1 || memcmp(record, expected, length))
++  {
++    fputs("FAIL: Wrong raster data for 1-bit banded RGB page.\n", stderr);
++    return (1);
++  }
++
++  //
++  // Other RGB pages still need chunked pixels...
++  //
++
++  header.cupsBitsPerColor = 8;
++  header.cupsBitsPerPixel = 8;
++  header.cupsBytesPerLine = 3 * TEST_WIDTH;
++
++  if (StartPage(&data, NULL, &header, 1, "user", "title", 0, NULL))
++  {
++    fputs("FAIL: 8-bit banded RGB page got accepted.\n", stderr);
++    return (1);
++  }
++
++  return (0);
++}

@@ -9,7 +9,7 @@ Last checked: 2026-12-28
 
 | Merged | Approved | In discussion | Waiting for review | Total |
 |---|---|---|---|---|
-| 9 | 1 | 1 | 18 | 29 |
+| 9 | 1 | 1 | 20 | 31 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -27,6 +27,8 @@ Last checked: 2026-12-28
 | Open Policy Agent | [open-policy-agent/java-opa-sdk](open-policy-agent/java-opa-sdk/) | [#387](https://github.com/open-policy-agent/java-opa-sdk/pull/387) | `to_number` accepts exponents that OPA rejects | Waiting for review | 2026-12-24 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#592](https://github.com/OpenPrinting/libcupsfilters/pull/592) | Text printing loses everything after unprintable characters | Merged | 2026-12-26 | 2026-12-26 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#608](https://github.com/OpenPrinting/libcupsfilters/pull/608) | Black dots on white areas in 1-bit color output | Merged | 2026-12-28 | 2026-12-28 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#613](https://github.com/OpenPrinting/libcupsfilters/pull/613) | Banded raster output from `pdftoraster` is corrupt | Waiting for review | 2026-12-28 |  |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614) | CMYK images get a gray background when a density below 1.0 is set | Waiting for review | 2026-12-28 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#175](https://github.com/OpenPrinting/libppd/pull/175) | `rastertops` prints W pages as negatives and CMY in wrong colors | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-kotlin](open-telemetry/opentelemetry-kotlin/) | [#2057](https://github.com/open-telemetry/opentelemetry-kotlin/pull/2057) | Telemetry lost by the batch processor is not reported | Waiting for review | 2026-12-21 |  |

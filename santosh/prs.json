@@ -288,5 +288,25 @@
     "tests": "Output rendered with Ghostscript before and after. `make check`: 17 of 17 pass.",
     "next": "",
     "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/libcupsfilters",
+    "number": 613,
+    "summary": "Banded raster output from `pdftoraster` is corrupt",
+    "change": "All bands of a line are collected and written as one line.",
+    "tests": "New banded RGB and CMYK cases fail without the fix. `make check`: 80 pass, 2 skipped, 6 fail with and without the change on the local machine.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/libcupsfilters",
+    "number": 614,
+    "summary": "CMYK images get a gray background when a density below 1.0 is set",
+    "change": "The density is applied to the ink instead of the luminance.",
+    "tests": "New test fails without the fix. `make check`: 81 pass, 2 skipped, 6 fail with and without the change on the local machine.",
+    "next": "",
+    "issue": ""
   }
 ]

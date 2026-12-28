@@ -19,3 +19,21 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 - **Tests:** A blank page had 20 black dots before, 0 after. The new test fails before the fix.
 - **Branch and size:** into `master`, +101 -2 lines
 - **Code:** [pr-608.diff](pr-608.diff)
+
+## [#613](https://github.com/OpenPrinting/libcupsfilters/pull/613): pdftoraster: Write all bands of a line at once in banded output
+
+- **Status:** Waiting for review (opened 2026-12-28)
+- **Problem:** Banded raster output from `pdftoraster` is corrupt
+- **Change:** All bands of a line are collected and written as one line.
+- **Tests:** New banded RGB and CMYK cases fail without the fix. `make check`: 80 pass, 2 skipped, 6 fail with and without the change on the local machine.
+- **Branch and size:** into `master`, +36 -16 lines
+- **Code:** [pr-613.diff](pr-613.diff)
+
+## [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614): image-colorspace: Fix density in cfImageCMYKToWhite()
+
+- **Status:** Waiting for review (opened 2026-12-28)
+- **Problem:** CMYK images get a gray background when a density below 1.0 is set
+- **Change:** The density is applied to the ink instead of the luminance.
+- **Tests:** New test fails without the fix. `make check`: 81 pass, 2 skipped, 6 fail with and without the change on the local machine.
+- **Branch and size:** into `master`, +71 -2 lines
+- **Code:** [pr-614.diff](pr-614.diff)

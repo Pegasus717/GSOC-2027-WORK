@@ -110,5 +110,21 @@
     "ended": "2026-12-28",
     "base": "main",
     "lines": "+35 -3"
+  },
+  "OpenPrinting/cups-filters#900": {
+    "title": "rastertopclx: Accept 1-bit banded RGB again",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+151 -25"
+  },
+  "OpenPrinting/cups-filters#901": {
+    "title": "rastertopclx: Do not skip black rows in W and RGB",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+145 -0"
   }
 }

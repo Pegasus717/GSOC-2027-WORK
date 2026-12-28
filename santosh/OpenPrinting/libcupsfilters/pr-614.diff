@@ -1,0 +1,117 @@
+diff --git a/Makefile.am b/Makefile.am
+index 55bb01fc7..974697207 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -179,6 +179,7 @@ check_PROGRAMS = \
+ 	test-rgb-separation \
+ 	test-image-rgbadjust \
+ 	test-convert-bits \
++	test-image-density \
+ 	test-cmyk-api \
+ 	test-ipp-media-sizes \
+ 	test-filter-allocation \
+@@ -213,6 +214,7 @@ TESTS = \
+ 	test-rgb-separation \
+ 	test-image-rgbadjust \
+ 	test-convert-bits \
++	test-image-density \
+ 	test-cmyk-api \
+ 	test-ipp-media-sizes \
+ 	test-filter-allocation \
+@@ -498,6 +500,15 @@ test_convert_bits_LDADD = \
+ 	libcupsfilters.la \
+ 	$(CUPS_LIBS)
+ 
++test_image_density_SOURCES = \
++	cupsfilters/test-image-density.c
++test_image_density_CFLAGS = \
++	-I$(srcdir)/cupsfilters/ \
++	$(CUPS_CFLAGS)
++test_image_density_LDADD = \
++	libcupsfilters.la \
++	$(CUPS_LIBS)
++
+ test_rgb_separation_SOURCES = \
+ 	cupsfilters/test-rgb-separation.c
+ test_rgb_separation_CFLAGS = \
+diff --git a/cupsfilters/image-colorspace.c b/cupsfilters/image-colorspace.c
+index fc90269ec..95d2478e6 100644
+--- a/cupsfilters/image-colorspace.c
++++ b/cupsfilters/image-colorspace.c
+@@ -439,10 +439,11 @@ cfImageCMYKToWhite(
+     {
+       w = 255 - (31 * in[0] + 61 * in[1] + 8 * in[2]) / 100 - in[3];
+ 
++      // The density applies to the ink, not to the luminance
+       if (w > 0)
+-        *out++ = cfImageDensity[w];
++        *out++ = 255 - cfImageDensity[255 - w];
+       else
+-        *out++ = cfImageDensity[0];
++        *out++ = 255 - cfImageDensity[255];
+ 
+       in += 4;
+       count --;
+diff --git a/cupsfilters/test-image-density.c b/cupsfilters/test-image-density.c
+new file mode 100644
+index 000000000..f31c0dc25
+--- /dev/null
++++ b/cupsfilters/test-image-density.c
+@@ -0,0 +1,57 @@
++//
++// Regression test for the ink density in the conversion to luminance.
++//
++// Licensed under Apache License v2.0.  See the file "LICENSE" for more
++// information.
++//
++
++#include <stdio.h>
++#include <string.h>
++#include "image-private.h"
++
++
++int					// O - Exit status
++main(void)
++{
++  int		i;			// Looping var
++  int		status = 0;		// Exit status
++  float		matrix[3][3] =		// Color transform matrix
++  {
++    { 1.0, 0.0, 0.0 },
++    { 0.0, 1.0, 0.0 },
++    { 0.0, 0.0, 1.0 }
++  };
++
++
++  //
++  // The density applies to the ink, so the same gray given as luminance and
++  // as black ink has to give the same result, and white has to stay white...
++  //
++
++  cfImageSetProfile(0.5, 1.0, matrix);
++
++  for (i = 0; i < 256; i ++)
++  {
++    cf_ib_t	cmyk[4] = { 0, 0, 0, (cf_ib_t)(255 - i) },
++					// Gray level as black ink
++		white = (cf_ib_t)i,	// Gray level as luminance
++		from_cmyk,		// Converted from CMYK
++		from_white;		// Converted from luminance
++
++
++    cfImageCMYKToWhite(cmyk, &from_cmyk, 1);
++    cfImageWhiteToWhite(&white, &from_white, 1);
++
++    if (from_cmyk != from_white)
++    {
++      printf("FAIL: Gray level %d: %d from CMYK, %d from luminance\n", i,
++	     from_cmyk, from_white);
++      status = 1;
++    }
++  }
++
++  if (!status)
++    puts("PASS");
++
++  return (status);
++}

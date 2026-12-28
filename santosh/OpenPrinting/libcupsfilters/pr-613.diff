@@ -1,0 +1,155 @@
+diff --git a/cupsfilters/pdftoraster.c b/cupsfilters/pdftoraster.c
+index 39eb88eee..73b89f681 100644
+--- a/cupsfilters/pdftoraster.c
++++ b/cupsfilters/pdftoraster.c
+@@ -1749,7 +1749,7 @@ copy_image_rows(cups_raster_t *raster,           // I - CUPS raster output
+                 unsigned char *blank,            // I - scratch source row
+                 unsigned char white)             // I - white source byte
+ {
+-  unsigned char *dp;
++  unsigned char *dp = lineBuf;
+   convert_line_func convertLine;
+ 
+   if ((pageNo & 1) == 0)
+@@ -1775,11 +1775,14 @@ copy_image_rows(cups_raster_t *raster,           // I - CUPS raster output
+ 
+         for (unsigned int band = 0; band < doc->nbands; band ++)
+         {
+-          dp = convertLine(src, lineBuf, h - 1, plane + band,
+-                           copy_width,
++          dp = convertLine(src, lineBuf + (size_t)band * doc->bytesPerLine,
++                           h - 1, plane + band, copy_width,
+                            doc->bytesPerLine, doc, convert->convertCSpace);
+-          cupsRasterWritePixels(raster, dp, doc->bytesPerLine);
+         }
++        // A line of banded output holds all bands, put it out in one go
++        if (doc->nbands > 1)
++          dp = lineBuf;
++        cupsRasterWritePixels(raster, dp, doc->header.cupsBytesPerLine);
+ 
+         if (src == bp)
+           bp -= image_rowsize;
+@@ -1803,10 +1806,14 @@ copy_image_rows(cups_raster_t *raster,           // I - CUPS raster output
+ 
+         for (unsigned int band = 0; band < doc->nbands; band++)
+         {
+-          dp = convertLine(src, lineBuf, h, plane + band, copy_width,
++          dp = convertLine(src, lineBuf + (size_t)band * doc->bytesPerLine,
++                           h, plane + band, copy_width,
+                            doc->bytesPerLine, doc, convert->convertCSpace);
+-          cupsRasterWritePixels(raster, dp, doc->bytesPerLine);
+         }
++        // A line of banded output holds all bands, put it out in one go
++        if (doc->nbands > 1)
++          dp = lineBuf;
++        cupsRasterWritePixels(raster, dp, doc->header.cupsBytesPerLine);
+ 
+         if (src == bp)
+           bp += image_rowsize;
+@@ -2084,7 +2091,7 @@ write_page_image(cups_raster_t *raster,			// I - Cups raster output data struct
+   // Allocate line buffer if needed
+   if (doc->allocLineBuf) 
+   {
+-    lineBuf = (unsigned char *)malloc(doc->bytesPerLine);
++    lineBuf = (unsigned char *)malloc(doc->header.cupsBytesPerLine);
+     if (!lineBuf) 
+     {
+       if (doc->logfunc) doc->logfunc(doc->logdata, CF_LOGLEVEL_ERROR,
+@@ -2360,6 +2367,8 @@ out_page(pdftoraster_doc_t *doc,		// I - conversion attributes
+     size_t bytes_per_line = ((size_t)doc->header.cupsBitsPerPixel *
+                               (size_t)doc->header.cupsWidth + 7) / 8;
+ 
++    size_t bytes_per_band = bytes_per_line;
++
+     if (doc->header.cupsColorOrder == CUPS_ORDER_BANDED)
+       bytes_per_line *= doc->header.cupsNumColors;
+ 
+@@ -2372,7 +2381,8 @@ out_page(pdftoraster_doc_t *doc,		// I - conversion attributes
+       return (1);
+     }
+ 
+-    doc->bytesPerLine = doc->header.cupsBytesPerLine = (unsigned)bytes_per_line;
++    doc->bytesPerLine = (unsigned)bytes_per_band;
++    doc->header.cupsBytesPerLine = (unsigned)bytes_per_line;
+   }
+ 
+   if (log) log(ld,CF_LOGLEVEL_DEBUG,
+diff --git a/cupsfilters/test-pdftoraster-1bit-polarity.sh b/cupsfilters/test-pdftoraster-1bit-polarity.sh
+index 5ae96b31f..6e340bf2b 100755
+--- a/cupsfilters/test-pdftoraster-1bit-polarity.sh
++++ b/cupsfilters/test-pdftoraster-1bit-polarity.sh
+@@ -6,9 +6,10 @@
+ # a set bit for black.  K, GOLD and SILVER want a set bit for ink, W, SW and
+ # WHITE a set bit for white, so a page that is one quarter black must come
+ # out with about 25% or 75% of its bits set.  CMYK is rendered from RGB and
+-# only sets K.  The narrow and tall cases render a page smaller than the
+-# raster page: the rest must be written as white, and ASan (when usable
+-# here) catches line converters running past the rendered rows.
++# only sets K.  Banded output must hold all bands of a row in one line.  The
++# narrow and tall cases render a page smaller than the raster page: the rest
++# must be written as white, and ASan (when usable here) catches line
++# converters running past the rendered rows.
+ #
+ set -euo pipefail
+ 
+@@ -88,7 +89,8 @@ make_pdf(const char *path)
+ // Fraction of set bits on the first output page, -1 on error.
+ static double
+ set_fraction(const char *pdf, const char *ras, cups_cspace_t cspace,
+-             unsigned width, unsigned height, unsigned colors)
++             unsigned width, unsigned height, unsigned colors,
++             cups_order_t order)
+ {
+   cups_page_header_t header, out;
+   cf_filter_data_t   data;
+@@ -105,8 +107,9 @@ set_fraction(const char *pdf, const char *ras, cups_cspace_t cspace,
+   header.cupsPageSize[0] = (float)width;
+   header.cupsPageSize[1] = (float)height;
+   header.cupsBitsPerColor = 1;
+-  header.cupsBitsPerPixel = header.cupsNumColors = colors;
+-  header.cupsColorOrder = CUPS_ORDER_CHUNKED;
++  header.cupsNumColors = colors;
++  header.cupsBitsPerPixel = order == CUPS_ORDER_CHUNKED ? colors : 1;
++  header.cupsColorOrder = order;
+   header.cupsColorSpace = cspace;
+ 
+   memset(&data, 0, sizeof(data));
+@@ -142,6 +145,10 @@ set_fraction(const char *pdf, const char *ras, cups_cspace_t cspace,
+   {
+     if (!cupsRasterReadPixels(r, line, out.cupsBytesPerLine))
+       return (-1.0);
++    // A row of banded output holds one band per color
++    if (order == CUPS_ORDER_BANDED &&
++        out.cupsBytesPerLine != (out.cupsWidth + 7) / 8 * colors)
++      return (-1.0);
+     for (unsigned x = 0; x < out.cupsWidth * colors; x ++)
+       set += (line[x / 8] >> (7 - x % 8)) & 1;
+   }
+@@ -159,6 +166,7 @@ main(int argc, char **argv)
+     const char    *name;
+     unsigned      width, height, colors;
+     double        expected;
++    cups_order_t  order;
+   } tests[] =
+   {
+     { CUPS_CSPACE_K,     "K",         72,  72,  1, 0.25 },
+@@ -169,7 +177,9 @@ main(int argc, char **argv)
+     { CUPS_CSPACE_K,     "K narrow",  144, 72,  1, 0.125 },
+     { CUPS_CSPACE_SW,    "SW narrow", 144, 72,  1, 0.875 },
+     { CUPS_CSPACE_K,     "K tall",    72,  144, 1, 0.125 },
+-    { CUPS_CSPACE_W,     "W tall",    72,  144, 1, 0.875 }
++    { CUPS_CSPACE_W,     "W tall",    72,  144, 1, 0.875 },
++    { CUPS_CSPACE_RGB,   "RGB band",  72,  144, 3, 0.875, CUPS_ORDER_BANDED },
++    { CUPS_CSPACE_CMYK,  "CMYK band", 72,  72,  4, 0.0625, CUPS_ORDER_BANDED }
+   };
+   char pdf[1024], ras[1024];
+   int  failed = 0;
+@@ -184,7 +194,7 @@ main(int argc, char **argv)
+   for (size_t i = 0; i < sizeof(tests) / sizeof(tests[0]); i ++)
+   {
+     double f = set_fraction(pdf, ras, tests[i].cspace, tests[i].width,
+-                            tests[i].height, tests[i].colors);
++                            tests[i].height, tests[i].colors, tests[i].order);
+ 
+     printf("%-10s set=%.3f expected=%.3f\n", tests[i].name, f,
+            tests[i].expected);

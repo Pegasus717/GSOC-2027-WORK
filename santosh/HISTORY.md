@@ -12,3 +12,5 @@
 - 2026-12-28: [WasmEdge/WasmEdge#5907](https://github.com/WasmEdge/WasmEdge/pull/5907): Approved → Merged
 - 2026-12-28: [OpenPrinting/libcupsfilters#608](https://github.com/OpenPrinting/libcupsfilters/pull/608): Approved → Merged
 - 2026-12-28: [OpenPrinting/libppd#175](https://github.com/OpenPrinting/libppd/pull/175): Approved → Merged
+- 2026-12-28: [OpenPrinting/libcupsfilters#613](https://github.com/OpenPrinting/libcupsfilters/pull/613): new → Waiting for review
+- 2026-12-28: [OpenPrinting/libcupsfilters#614](https://github.com/OpenPrinting/libcupsfilters/pull/614): new → Waiting for review

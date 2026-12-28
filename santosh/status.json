@@ -230,5 +230,21 @@
     "ended": "2026-12-28",
     "base": "master",
     "lines": "+50 -10"
+  },
+  "OpenPrinting/libcupsfilters#613": {
+    "title": "pdftoraster: Write all bands of a line at once in banded output",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+36 -16"
+  },
+  "OpenPrinting/libcupsfilters#614": {
+    "title": "image-colorspace: Fix density in cfImageCMYKToWhite()",
+    "status": "Waiting for review",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "master",
+    "lines": "+71 -2"
   }
 }
