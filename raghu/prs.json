@@ -136,7 +136,7 @@
     "summary": "`mean_interbuilding_distance` is wrong with self-weights or isolates",
     "change": "A building is counted once in its neighborhood, and its distance to itself is left out.",
     "tests": "Matches a plain loop over the building pairs. The full test suite passes.",
-    "next": "The maintainer asked for a bug report instead of a PR.",
+    "next": "The maintainer asked for a bug report instead of a PR; reported in [pysal/momepy#788](https://github.com/pysal/momepy/issues/788).",
     "issue": ""
   }
 ]
