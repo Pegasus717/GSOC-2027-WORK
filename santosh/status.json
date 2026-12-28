@@ -81,7 +81,7 @@
   },
   "cvxpy/cvxpy#3849": {
     "title": "Fix tv of row and column matrices",
-    "status": "Changes requested",
+    "status": "Approved",
     "opened": "2026-12-27",
     "ended": "",
     "base": "master",
@@ -169,7 +169,7 @@
   },
   "kokkos/kokkos-kernels#3480": {
     "title": "Batched SVD: fix hang when singular values are close",
-    "status": "Waiting for review",
+    "status": "In discussion",
     "opened": "2026-12-27",
     "ended": "",
     "base": "develop",

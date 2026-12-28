@@ -106,7 +106,7 @@
     "summary": "Total variation of a row or column matrix is always 0",
     "change": "Rows and columns now give the same value as a vector, matrices of different shapes raise an error, and the gradient is right for complex values.",
     "tests": "The new tests fail before the fix. The tests for atoms, complex numbers, gradients and examples pass after it. Benchmarks were not run.",
-    "next": "",
+    "next": "Wait for a CVXPY maintainer. The approval is from a reviewer outside the project team",
     "issue": ""
   },
   {

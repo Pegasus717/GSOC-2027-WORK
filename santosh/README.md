@@ -5,11 +5,11 @@ GitHub: [wildwolf07](https://github.com/wildwolf07)
 ## Pull requests
 
 <!-- status start -->
-Last checked: 2026-12-27
+Last checked: 2026-12-28
 
-| Merged | Changes requested | Waiting for review | Total |
-|---|---|---|---|
-| 6 | 1 | 20 | 27 |
+| Merged | Approved | In discussion | Waiting for review | Total |
+|---|---|---|---|---|
+| 6 | 1 | 1 | 19 | 27 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -17,13 +17,13 @@ Last checked: 2026-12-27
 | CERN-HSF | [AIDASoft/podio](AIDASoft/podio/) | [#1131](https://github.com/AIDASoft/podio/pull/1131) | The generator fails on components and interfaces from another data model | Waiting for review | 2026-12-27 |  |
 | Fortran-lang | [fortran-lang/fpm](fortran-lang/fpm/) | [#1481](https://github.com/fortran-lang/fpm/pull/1481) | `#if` conditions with `&&` and `\|\|` pick the wrong branch | Waiting for review | 2026-12-26 |  |
 | GeomScale | [GeomScale/Rvolesti](GeomScale/Rvolesti/) | [#50](https://github.com/GeomScale/Rvolesti/pull/50) | Negative arguments make sampling and volume functions hang | Waiting for review | 2026-12-27 |  |
-| Kokkos | [kokkos/kokkos-kernels](kokkos/kokkos-kernels/) | [#3480](https://github.com/kokkos/kokkos-kernels/pull/3480) | `SerialSVD` hangs when singular values are very close | Waiting for review | 2026-12-27 |  |
+| Kokkos | [kokkos/kokkos-kernels](kokkos/kokkos-kernels/) | [#3480](https://github.com/kokkos/kokkos-kernels/pull/3480) | `SerialSVD` hangs when singular values are very close | In discussion | 2026-12-27 |  |
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#51](https://github.com/merledu/ai4org/pull/51) | The admin PIN is fixed in the code | Waiting for review | 2026-12-18 |  |
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#52](https://github.com/merledu/ai4org/pull/52) | `chat.js` contains an old copy of itself | Waiting for review | 2026-12-19 |  |
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#53](https://github.com/merledu/ai4org/pull/53) | The evaluation fails with an empty question list | Waiting for review | 2026-12-19 |  |
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#54](https://github.com/merledu/ai4org/pull/54) | An empty corpus gives an unclear error | Waiting for review | 2026-12-22 |  |
 | MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#47](https://github.com/merledu/rv-sparse/pull/47) | Skew-symmetric Matrix Market files are loaded wrong | Waiting for review | 2026-12-18 |  |
-| NumFOCUS (CVXPY) | [cvxpy/cvxpy](cvxpy/cvxpy/) | [#3849](https://github.com/cvxpy/cvxpy/pull/3849) | Total variation of a row or column matrix is always 0 | Changes requested | 2026-12-27 |  |
+| NumFOCUS (CVXPY) | [cvxpy/cvxpy](cvxpy/cvxpy/) | [#3849](https://github.com/cvxpy/cvxpy/pull/3849) | Total variation of a row or column matrix is always 0 | Approved | 2026-12-27 |  |
 | Open Policy Agent | [open-policy-agent/java-opa-sdk](open-policy-agent/java-opa-sdk/) | [#387](https://github.com/open-policy-agent/java-opa-sdk/pull/387) | `to_number` accepts exponents that OPA rejects | Waiting for review | 2026-12-24 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#592](https://github.com/OpenPrinting/libcupsfilters/pull/592) | Text printing loses everything after unprintable characters | Merged | 2026-12-26 | 2026-12-26 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
@@ -45,6 +45,7 @@ Last checked: 2026-12-27
 ## Next steps
 
 <!-- todo start -->
+- [ ] [cvxpy/cvxpy#3849](https://github.com/cvxpy/cvxpy/pull/3849): Wait for a CVXPY maintainer. The approval is from a reviewer outside the project team
 - [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Answer the 2 open review comments. The code changes are already pushed
 - [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Answer the 4 open review comments, and open an issue for re-recording the generated test recordings
 - [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Answer the 2 open review comments, and open an issue for re-recording the generated test recording

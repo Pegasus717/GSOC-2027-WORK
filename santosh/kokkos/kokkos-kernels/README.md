@@ -4,7 +4,7 @@ Organization: Kokkos · Contributor: Santosh ([wildwolf07](https://github.com/wi
 
 ## [#3480](https://github.com/kokkos/kokkos-kernels/pull/3480): Batched SVD: fix hang when singular values are close
 
-- **Status:** Waiting for review (opened 2026-12-27)
+- **Status:** In discussion (opened 2026-12-27)
 - **Problem:** `SerialSVD` hangs when singular values are very close
 - **Change:** The gap between the eigenvalues is computed in a more exact way.
 - **Issue:** [kokkos/kokkos-kernels#2650](https://github.com/kokkos/kokkos-kernels/issues/2650)

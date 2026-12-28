@@ -16,7 +16,7 @@
     "summary": "The STL converter skips `.STL` files in a folder",
     "change": "The file extension is matched in upper and lower case.",
     "tests": "3 new tests fail before the fix. After it, all 36 STL tests and 214 neighbouring tests pass. Solver tests were not run.",
-    "next": "Open no other gprMax PR until this one is closed (project rule)",
+    "next": "Add the \"Readiness for review\" checklist to the description. Open no other gprMax PR until this one is closed (project rule)",
     "issue": ""
   },
   {

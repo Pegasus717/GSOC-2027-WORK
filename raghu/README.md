@@ -5,7 +5,7 @@ GitHub: [Pegasus717](https://github.com/Pegasus717)
 ## Pull requests
 
 <!-- status start -->
-Last checked: 2026-12-27
+Last checked: 2026-12-28
 
 | Merged | In discussion | Waiting for review | Total |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Last checked: 2026-12-27
 ## Next steps
 
 <!-- todo start -->
-- [ ] [gprMax/gprMax#1185](https://github.com/gprMax/gprMax/pull/1185): Open no other gprMax PR until this one is closed (project rule)
+- [ ] [gprMax/gprMax#1185](https://github.com/gprMax/gprMax/pull/1185): Add the "Readiness for review" checklist to the description. Open no other gprMax PR until this one is closed (project rule)
 <!-- todo end -->
 - [ ] Read each patch and be able to explain it
 - [ ] Choose two or three organizations to stay with, and introduce yourself there

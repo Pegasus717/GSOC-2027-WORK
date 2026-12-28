@@ -8,6 +8,6 @@ Organization: gprMax · Contributor: Raghu ([Pegasus717](https://github.com/Pega
 - **Problem:** The STL converter skips `.STL` files in a folder
 - **Change:** The file extension is matched in upper and lower case.
 - **Tests:** 3 new tests fail before the fix. After it, all 36 STL tests and 214 neighbouring tests pass. Solver tests were not run.
-- **Next step:** Open no other gprMax PR until this one is closed (project rule)
+- **Next step:** Add the "Readiness for review" checklist to the description. Open no other gprMax PR until this one is closed (project rule)
 - **Branch and size:** into `master`, +35 -1 lines
 - **Code:** [pr-1185.diff](pr-1185.diff)
