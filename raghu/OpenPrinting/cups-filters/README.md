@@ -17,6 +17,5 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Raghu ([Pegasus717
 - **Problem:** Fully black rows are not printed for 8-bit W and RGB data
 - **Change:** 0xff is the blank value for W and RGB, because 0 is black there.
 - **Tests:** New test fails without the fix. `make check`: 9 pass, 1 skipped.
-- **Next step:** Add sRGB and AdobeRGB, and move the test into test-rastertopclx-dot-planes.c with an RGB case, as the review asks
-- **Branch and size:** into `master`, +145 -0 lines
+- **Branch and size:** into `master`, +175 -1 lines
 - **Code:** [pr-901.diff](pr-901.diff)

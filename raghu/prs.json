@@ -156,7 +156,7 @@
     "summary": "Fully black rows are not printed for 8-bit W and RGB data",
     "change": "0xff is the blank value for W and RGB, because 0 is black there.",
     "tests": "New test fails without the fix. `make check`: 9 pass, 1 skipped.",
-    "next": "Add sRGB and AdobeRGB, and move the test into test-rastertopclx-dot-planes.c with an RGB case, as the review asks",
+    "next": "",
     "issue": ""
   },
   {
@@ -176,6 +176,36 @@
     "summary": "Failed remote tasks can be reported as successful",
     "change": "The exit code decides the result of remote tasks.",
     "tests": "Tests from the PR fail without the change and pass with it.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/cups-browsed",
+    "number": 139,
+    "summary": "Clusters get the job presets of other printers",
+    "change": "Only available printers of the cluster are used, and presets are stored without gaps.",
+    "tests": "The function was run on its own with made up printers. No real printers.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "Kivy",
+    "repo": "kivy/oscpy",
+    "number": 81,
+    "summary": "Sending a blob fails with an error",
+    "change": "The blob is written as its size and the padded data.",
+    "tests": "New test fails without the change and passes with it.",
+    "next": "",
+    "issue": "kivy/oscpy#68"
+  },
+  {
+    "org": "preCICE",
+    "repo": "precice/micro-manager",
+    "number": 331,
+    "summary": "A minimum size on one axis changes the grid of the next axes",
+    "change": "The growth factor starts from 2 for each axis.",
+    "tests": "New test fails without the change and passes with it.",
     "next": "",
     "issue": ""
   }

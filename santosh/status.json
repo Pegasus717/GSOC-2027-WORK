@@ -245,7 +245,7 @@
     "opened": "2026-12-28",
     "ended": "",
     "base": "master",
-    "lines": "+71 -2"
+    "lines": "+86 -4"
   },
   "osmcode/pyosmium#337": {
     "title": "replication: treat all 4xx responses as permanent errors",
@@ -302,5 +302,21 @@
     "ended": "",
     "base": "main",
     "lines": "+63 -9"
+  },
+  "OpenPrinting/libcupsfilters#621": {
+    "title": "rgb: Use all samples of RGB profiles with any cube size",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "master",
+    "lines": "+79 -4"
+  },
+  "AIDASoft/DD4hep#1776": {
+    "title": "DDSim: fix printStartTracking and replace_gRandom",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "master",
+    "lines": "+2 -1"
   }
 }

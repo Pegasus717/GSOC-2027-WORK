@@ -4,13 +4,14 @@ Checked 2026-12-29. "Free" means: no assignee, no comment claiming it and no ope
 
 ## Ready, tested, not opened
 
+The libcupsfilters RGB profile fix is open since 2026-12-29 as [#621](https://github.com/OpenPrinting/libcupsfilters/pull/621).
+
 | Order | Repo | Problem | Files | When to open |
 |---|---|---|---|---|
-| 1 | OpenPrinting/libcupsfilters | RGB profiles lose most of their samples with 8 of the 15 allowed cube sizes | [text](libcupsfilters__rgb-cube-samples.md), [patch](libcupsfilters__rgb-cube-samples.patch) | After #613 or #614 is reviewed (two are open now) |
-| 2 | su2code/SU2 | Van der Waals gas gives the wrong density at high pressure | [text](SU2__van-der-waals-pt.md), [patch](SU2__van-der-waals-pt.patch) | After #3180 is merged or closed |
-| 3 | su2code/SU2 | 2D interface interpolation is mirrored past the end of a line | [text](SU2__isoparametric-line.md), [patch](SU2__isoparametric-line.patch) | After number 2 |
+| 1 | su2code/SU2 | Van der Waals gas gives the wrong density at high pressure | [text](SU2__van-der-waals-pt.md), [patch](SU2__van-der-waals-pt.patch) | After #3180 is merged or closed |
+| 2 | su2code/SU2 | 2D interface interpolation is mirrored past the end of a line | [text](SU2__isoparametric-line.md), [patch](SU2__isoparametric-line.patch) | After number 1 |
 
-SU2 closes a second open PR from the same person automatically. All three were found by reading the code, nobody has reported them.
+SU2 closes a second open PR from the same person automatically. Both were found by reading the code, nobody has reported them.
 
 ### Test results
 

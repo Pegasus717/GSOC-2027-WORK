@@ -35,6 +35,14 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 - **Problem:** CMYK images get a gray background when a density below 1.0 is set
 - **Change:** The density is applied to the ink instead of the luminance.
 - **Tests:** New test fails without the fix. `make check`: 81 pass, 2 skipped, 6 fail with and without the change on the local machine.
-- **Next step:** Approved twice. Reviewers suggest moving the test into test-cmyk-api.c and adding colored values
-- **Branch and size:** into `master`, +71 -2 lines
+- **Branch and size:** into `master`, +86 -4 lines
 - **Code:** [pr-614.diff](pr-614.diff)
+
+## [#621](https://github.com/OpenPrinting/libcupsfilters/pull/621): rgb: Use all samples of RGB profiles with any cube size
+
+- **Status:** Waiting for review (opened 2026-12-29)
+- **Problem:** RGB profiles lose most of their samples with 8 of 15 cube sizes
+- **Change:** The position of a sample in the cube is rounded to the nearest one.
+- **Tests:** New test fails without the change and passes with it.
+- **Branch and size:** into `master`, +79 -4 lines
+- **Code:** [pr-621.diff](pr-621.diff)

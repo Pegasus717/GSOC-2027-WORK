@@ -125,7 +125,7 @@
     "opened": "2026-12-28",
     "ended": "",
     "base": "master",
-    "lines": "+145 -0"
+    "lines": "+175 -1"
   },
   "sciops-org/makim#250": {
     "title": "fix: allow variables in the arguments of a hook",
@@ -142,5 +142,29 @@
     "ended": "",
     "base": "main",
     "lines": "+66 -2"
+  },
+  "OpenPrinting/cups-browsed#139": {
+    "title": "Only add the job presets of the cluster's own printers",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "master",
+    "lines": "+7 -1"
+  },
+  "kivy/oscpy#81": {
+    "title": "Fix sending of blobs",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "master",
+    "lines": "+24 -10"
+  },
+  "precice/micro-manager#331": {
+    "title": "Fix growth factor of non-uniform decomposition for the axes after a minimum size",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "develop",
+    "lines": "+25 -3"
   }
 }

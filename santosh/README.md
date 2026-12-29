@@ -11,11 +11,12 @@ Last checked: 2026-12-29
 
 | Merged | Approved | In discussion | Waiting for review | Closed | Total |
 |---|---|---|---|---|---|
-| 12 | 3 | 4 | 18 | 1 | 38 |
+| 12 | 3 | 4 | 20 | 1 | 40 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
 | BRL-CAD | [BRL-CAD/brlcad](BRL-CAD/brlcad/) | [#300](https://github.com/BRL-CAD/brlcad/pull/300) | `off-g` reads and writes outside an array on bad vertex numbers | Waiting for review | 2026-12-26 |  |
+| CERN-HSF | [AIDASoft/DD4hep](AIDASoft/DD4hep/) | [#1776](https://github.com/AIDASoft/DD4hep/pull/1776) | `printStartTracking` changes the wrong option in DDSim | Waiting for review | 2026-12-29 |  |
 | CERN-HSF | [AIDASoft/podio](AIDASoft/podio/) | [#1131](https://github.com/AIDASoft/podio/pull/1131) | The generator fails on components and interfaces from another data model | Waiting for review | 2026-12-27 |  |
 | Fortran-lang | [fortran-lang/fpm](fortran-lang/fpm/) | [#1481](https://github.com/fortran-lang/fpm/pull/1481) | `#if` conditions with `&&` and `\|\|` pick the wrong branch | Waiting for review | 2026-12-26 |  |
 | GeomScale | [GeomScale/Rvolesti](GeomScale/Rvolesti/) | [#50](https://github.com/GeomScale/Rvolesti/pull/50) | Negative arguments make sampling and volume functions hang | Waiting for review | 2026-12-27 |  |
@@ -32,6 +33,7 @@ Last checked: 2026-12-29
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#608](https://github.com/OpenPrinting/libcupsfilters/pull/608) | Black dots on white areas in 1-bit color output | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#613](https://github.com/OpenPrinting/libcupsfilters/pull/613) | Banded raster output from `pdftoraster` is corrupt | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614) | CMYK images get a gray background when a density below 1.0 is set | Approved | 2026-12-28 |  |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#621](https://github.com/OpenPrinting/libcupsfilters/pull/621) | RGB profiles lose most of their samples with 8 of 15 cube sizes | Waiting for review | 2026-12-29 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#175](https://github.com/OpenPrinting/libppd/pull/175) | `rastertops` prints W pages as negatives and CMY in wrong colors | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#179](https://github.com/OpenPrinting/libppd/pull/179) | RGB profiles are not found if other profiles follow in the PPD | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
@@ -62,7 +64,6 @@ Last checked: 2026-12-29
 - [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Answer the 3 review comments of 28 December: HTTPX base URL, server.port, Ollama host without a scheme
 - [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Answer the open Copilot review comments, as a reviewer asked
 - [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Answer the 3 review comments of 28 December: serialization cache, async client URL, server.port
-- [ ] [OpenPrinting/libcupsfilters#614](https://github.com/OpenPrinting/libcupsfilters/pull/614): Approved twice. Reviewers suggest moving the test into test-cmyk-api.c and adding colored values
 - [ ] [su2code/SU2#3180](https://github.com/su2code/SU2/pull/3180): Approved. Wait for the merge, then open the next SU2 fix
 <!-- todo end -->
 - [ ] P4: read the local fix for [p4lang/p4c#6268](https://github.com/p4lang/p4c/issues/6268), then write the description, sign off the commit and open the PR

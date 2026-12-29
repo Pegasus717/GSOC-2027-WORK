@@ -1,24 +1,5 @@
-From 7464515123d36b7b61b761d29172737b00197c7d Mon Sep 17 00:00:00 2001
-From: wildwolf07 <padavalasantosh0@gmail.com>
-Date: Mon, 28 Dec 2026 20:59:03 +0000
-Subject: [PATCH] rgb: Use all samples of RGB profiles with any cube size
-
-cfRGBNew() computed the position of a sample in the color cube by
-rounding down. Samples are 8-bit values, so with a cube size for which
-255 cannot be divided evenly (5, 8, 9, 10, 12, 13, 14, and 15) many of
-them ended up one position too low. They overwrote other samples and left
-cube entries empty. With an 8x8x8 profile 504 of the 512 entries were
-wrong.
-
-Round to the nearest position instead, and let test-rgb-separation check
-all cube sizes which ppdRGBLoad() of libppd accepts.
----
- cupsfilters/rgb.c                 |  6 +--
- cupsfilters/test-rgb-separation.c | 77 ++++++++++++++++++++++++++++++-
- 2 files changed, 79 insertions(+), 4 deletions(-)
-
 diff --git a/cupsfilters/rgb.c b/cupsfilters/rgb.c
-index 64f6db59..fbf080c9 100644
+index 64f6db59b..fbf080c90 100644
 --- a/cupsfilters/rgb.c
 +++ b/cupsfilters/rgb.c
 @@ -377,9 +377,9 @@ cfRGBNew(int           num_samples,	// I - Number of samples
@@ -35,7 +16,7 @@ index 64f6db59..fbf080c9 100644
      memcpy(tempr[r][g][b], samples[i].colors, num_channels);
    }
 diff --git a/cupsfilters/test-rgb-separation.c b/cupsfilters/test-rgb-separation.c
-index 4f30af5a..15e8cf0a 100644
+index 4f30af5a0..15e8cf0a0 100644
 --- a/cupsfilters/test-rgb-separation.c
 +++ b/cupsfilters/test-rgb-separation.c
 @@ -55,6 +55,77 @@ check_pixel(
@@ -131,6 +112,3 @@ index 4f30af5a..15e8cf0a 100644
      return (1);
    }
  
--- 
-2.53.0
-

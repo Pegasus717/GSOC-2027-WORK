@@ -9,12 +9,13 @@ Last checked: 2026-12-29
 
 | Merged | Approved | In discussion | Waiting for review | Closed | Total |
 |---|---|---|---|---|---|
-| 7 | 1 | 3 | 6 | 1 | 18 |
+| 7 | 1 | 3 | 9 | 1 | 21 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
 | Chaos Mesh | [chaos-mesh/chaos-mesh](chaos-mesh/chaos-mesh/) | [#5363](https://github.com/chaos-mesh/chaos-mesh/pull/5363) | Disks can be restored with the settings of another disk | In discussion | 2026-12-22 |  |
 | gprMax | [gprMax/gprMax](gprMax/gprMax/) | [#1185](https://github.com/gprMax/gprMax/pull/1185) | The STL converter skips `.STL` files in a folder | Waiting for review | 2026-12-25 |  |
+| Kivy | [kivy/oscpy](kivy/oscpy/) | [#81](https://github.com/kivy/oscpy/pull/81) | Sending a blob fails with an error | Waiting for review | 2026-12-29 |  |
 | Kiwix / openZIM | [openzim/python-scraperlib](openzim/python-scraperlib/) | [#459](https://github.com/openzim/python-scraperlib/pull/459) | Title and language are not found in HTML files that are not UTF-8 | Waiting for review | 2026-12-25 |  |
 | Knative | [knative/func](knative/func/) | [#4350](https://github.com/knative/func/pull/4350) | `builderImages` of one template changes other templates | Merged | 2026-12-23 | 2026-12-25 |
 | Knative | [knative/func](knative/func/) | [#4355](https://github.com/knative/func/pull/4355) | Building with another builder overwrites the configured image | Merged | 2026-12-24 | 2026-12-25 |
@@ -27,8 +28,10 @@ Last checked: 2026-12-29
 | Open Science Labs | [sciops-org/makim](sciops-org/makim/) | [#250](https://github.com/sciops-org/makim/pull/250) | Variables in the arguments of a hook are not filled in | Waiting for review | 2026-12-28 |  |
 | Open Science Labs | [sciops-org/makim](sciops-org/makim/) | [#251](https://github.com/sciops-org/makim/pull/251) | Failed remote tasks can be reported as successful | Waiting for review | 2026-12-28 |  |
 | OpenKruise | [openkruise/kruise](openkruise/kruise/) | [#2744](https://github.com/openkruise/kruise/pull/2744) | Volume expansion is accepted when the storage class does not allow it | Waiting for review | 2026-12-22 |  |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/cups-browsed](OpenPrinting/cups-browsed/) | [#139](https://github.com/OpenPrinting/cups-browsed/pull/139) | Clusters get the job presets of other printers | Waiting for review | 2026-12-29 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#900](https://github.com/OpenPrinting/cups-filters/pull/900) | RGB pages are rejected with the HP DesignJet PPDs | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#901](https://github.com/OpenPrinting/cups-filters/pull/901) | Fully black rows are not printed for 8-bit W and RGB data | Approved | 2026-12-28 |  |
+| preCICE | [precice/micro-manager](precice/micro-manager/) | [#331](https://github.com/precice/micro-manager/pull/331) | A minimum size on one axis changes the grid of the next axes | Waiting for review | 2026-12-29 |  |
 | RISC-V | [riscv/riscv-unified-db](riscv/riscv-unified-db/) | [#3028](https://github.com/riscv/riscv-unified-db/pull/3028) | Access checks for two `mstateen0`/`hstateen0` bits are missing | In discussion | 2026-12-18 |  |
 | SageMath | [sagemath/sage](sagemath/sage/) | [#43452](https://github.com/sagemath/sage/pull/43452) | A labelled Dyck word cannot be turned back into a parking function | Waiting for review | 2026-12-27 |  |
 <!-- status end -->
@@ -37,7 +40,6 @@ Last checked: 2026-12-29
 
 <!-- todo start -->
 - [ ] [gprMax/gprMax#1185](https://github.com/gprMax/gprMax/pull/1185): Add the "Readiness for review" checklist to the description. Open no other gprMax PR until this one is closed (project rule)
-- [ ] [OpenPrinting/cups-filters#901](https://github.com/OpenPrinting/cups-filters/pull/901): Add sRGB and AdobeRGB, and move the test into test-rastertopclx-dot-planes.c with an RGB case, as the review asks
 <!-- todo end -->
 - [ ] Read each patch and be able to explain it
 - [ ] Choose two or three organizations to stay with, and introduce yourself there

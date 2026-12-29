@@ -1,0 +1,71 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index e7d133a4..a5fc5551 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,7 @@
+ 
+ ## latest
+ 
++- Fixed the growth factor of the non-uniform domain decomposition for the axes after one with a minimum access region size. [#331](https://github.com/precice/micro-manager/pull/331)
+ - Fixed micro sim initialization with dict having more than one key and handling of time window size when reading data. [#327](https://github.com/precice/micro-manager/pull/327)
+ 
+ ## v0.12.0
+diff --git a/micro_manager/domain_decomposition.py b/micro_manager/domain_decomposition.py
+index df2607ff..da12706d 100644
+--- a/micro_manager/domain_decomposition.py
++++ b/micro_manager/domain_decomposition.py
+@@ -350,8 +350,9 @@ def get_mesh_bounds(self) -> List[float]:
+         rank_in_axis: List[int] = self._calc_rank_in_axis()
+ 
+         mesh_bounds = []
+-        multiplier = 2  # factor by which the local mesh bounds increase in each rank. 2 means geometric progression.
+         for d in range(self._dims):
++            # factor by which the local mesh bounds increase in each rank. 2 means geometric progression.
++            multiplier = 2
+             macro_bounds_diff = abs(
+                 self._macro_bounds[d * 2 + 1] - self._macro_bounds[d * 2]
+             )
+diff --git a/tests/unit/test_domain_decomposition.py b/tests/unit/test_domain_decomposition.py
+index fc60bda4..ee357710 100644
+--- a/tests/unit/test_domain_decomposition.py
++++ b/tests/unit/test_domain_decomposition.py
+@@ -193,7 +193,7 @@ def test_nonuniform_rank15_out_of_128_2d(self):
+         mesh_bounds = domain_decomposer.get_mesh_bounds()
+ 
+         self.assertTrue(
+-            np.allclose(mesh_bounds, [0.756153, 1.0, 0.0, 0.019664], atol=1e-5)
++            np.allclose(mesh_bounds, [0.756153, 1.0, 0.0, 1.0 / 128.0], atol=1e-5)
+         )
+ 
+         # In a 16 x 8 grid, rank 112 is in the lower right corner.
+@@ -206,9 +206,29 @@ def test_nonuniform_rank15_out_of_128_2d(self):
+         mesh_bounds = domain_decomposer.get_mesh_bounds()
+ 
+         self.assertTrue(
+-            np.allclose(mesh_bounds, [0.0, 1.0 / 256.0, 0.364631, 0.5], atol=1e-5)
++            np.allclose(mesh_bounds, [0.0, 1.0 / 256.0, 0.312602, 0.5], atol=1e-5)
+         )
+ 
++    def test_nonuniform_minimum_size_only_affects_own_axis(self):
++        """
++        Check that a minimum access region size in x does not change the widths in y,
++        which still double from one rank to the next.
++        """
++        self._configuration_mock.decomposition_type.return_value = "nonuniform"
++        self._configuration_mock.macro_domain_bounds.return_value = [0, 1, 0, 1]
++        self._configuration_mock.ranks_per_axis.return_value = [2, 2]
++        self._configuration_mock.minimum_access_region_size.return_value = [0.4, 0.1]
++
++        mpi = MagicMock()
++        mpi.rank = 0
++        mpi.size = 4
++        domain_decomposer = NonUniformGridDecomp(
++            self._configuration_mock, mpi, MagicMock()
++        )
++        mesh_bounds = domain_decomposer.get_mesh_bounds()
++
++        self.assertTrue(np.allclose(mesh_bounds, [0.0, 0.4, 0.0, 1.0 / 3.0]))
++
+     def test_nonuniform_rank1_out_of_4_3d(self):
+         """
+         Check non-uniform bounds for rank 1 in a setting of axis-wise ranks: [2, 2, 1].

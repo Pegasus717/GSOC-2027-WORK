@@ -10,3 +10,6 @@
 - 2026-12-28: [sciops-org/makim#251](https://github.com/sciops-org/makim/pull/251): new → Waiting for review
 - 2026-12-29: [OpenPrinting/cups-filters#900](https://github.com/OpenPrinting/cups-filters/pull/900): Waiting for review → Merged
 - 2026-12-29: [OpenPrinting/cups-filters#901](https://github.com/OpenPrinting/cups-filters/pull/901): Waiting for review → Approved
+- 2026-12-29: [OpenPrinting/cups-browsed#139](https://github.com/OpenPrinting/cups-browsed/pull/139): new → Waiting for review
+- 2026-12-29: [kivy/oscpy#81](https://github.com/kivy/oscpy/pull/81): new → Waiting for review
+- 2026-12-29: [precice/micro-manager#331](https://github.com/precice/micro-manager/pull/331): new → Waiting for review

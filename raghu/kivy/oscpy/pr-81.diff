@@ -1,0 +1,91 @@
+diff --git a/oscpy/parser.py b/oscpy/parser.py
+index ff12d11..975fc85 100644
+--- a/oscpy/parser.py
++++ b/oscpy/parser.py
+@@ -94,7 +94,7 @@ def parse_blob(value, offset=0, **kwargs):
+     size = INT.size
+     length = INT.unpack_from(value, offset)[0]
+     data = unpack_from('>%is' % length, value, offset + size)[0]
+-    return data, padded(length)
++    return data, size + padded(length)
+ 
+ 
+ def parse_midi(value, offset=0, **kwargs):
+@@ -113,6 +113,10 @@ def parse_timeage(value, offset=0, **kwargs):
+     return sec, 8
+ 
+ 
++def format_blob(value):
++    return INT.pack(len(value)) + bytes(value)
++
++
+ def format_midi(value):
+     return sum((val & 0xFF) << 8 * (3 - pos) for pos, val in enumerate(value))
+ 
+@@ -183,7 +187,7 @@ def format_infinitum(value):
+     (int, (b'i', b'i')),
+     (bytes, (b's', b'%is')),
+     (UNICODE, (b's', b'%is')),
+-    (bytearray, (b'b', b'%ib')),
++    (bytearray, (b'b', b'%is')),
+     (True, (b'T', b'')),
+     (False, (b'F', b'')),
+     (None, (b'N', b'')),
+@@ -191,12 +195,6 @@ def format_infinitum(value):
+ )
+ 
+ 
+-PADSIZES = {
+-    bytes: 4,
+-    bytearray: 8
+-}
+-
+-
+ def parse(hint, value, offset=0, encoding='', encoding_errors='strict'):
+     """Call the correct parser function for the provided hint.
+ 
+@@ -258,8 +256,10 @@ def format_message(address, values, encoding='', encoding_errors='strict'):
+         assert cls_or_value, writer
+ 
+         tag, v_fmt = writer
+-        if b'%i' in v_fmt:
+-            v_fmt = v_fmt % padded(len(value) + 1, PADSIZES[cls_or_value])
++        if cls_or_value is bytearray:
++            v_fmt = v_fmt % (INT.size + padded(len(value)))
++        elif b'%i' in v_fmt:
++            v_fmt = v_fmt % padded(len(value) + 1)
+ 
+         tags.append(tag)
+         fmt.append(v_fmt)
+@@ -282,6 +282,7 @@ def format_message(address, values, encoding='', encoding_errors='strict'):
+         *(
+             (
+                 encode_cache.get(v) + NULL if isinstance(v, UNICODE) and encoding
++                else format_blob(v) if isinstance(v, bytearray)
+                 else (v + NULL) if t in (b's', b'b')
+                 else format_midi(v) if isinstance(v, MidiTuple)
+                 else v
+diff --git a/tests/test_parser.py b/tests/test_parser.py
+index 359ae4a..36469b9 100644
+--- a/tests/test_parser.py
++++ b/tests/test_parser.py
+@@ -116,6 +116,19 @@ def test_parse_blob():
+     assert result == data
+ 
+ 
++def test_format_blob():
++    for data in (b'', b'abc', b'abcd', bytes(bytearray(range(250, 256)))):
++        message, stats = format_message(b'/blob', [bytearray(data), 42])
++
++        assert len(message) % 4 == 0
++        assert stats.types['b'] == 1
++
++        address, tags, values, index = read_message(message)
++        assert tags == b'bi'
++        assert values == [data, 42]
++        assert index == len(message)
++
++
+ def test_parse_midi():
+     data = MidiTuple(0, 144, 72, 64)
+     result = parse(b'm', struct.pack('>I', format_midi(data)))[0]

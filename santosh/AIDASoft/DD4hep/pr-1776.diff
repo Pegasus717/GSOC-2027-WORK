@@ -1,0 +1,25 @@
+diff --git a/DDG4/python/DDSim/Helper/ParticleHandler.py b/DDG4/python/DDSim/Helper/ParticleHandler.py
+index fdbb474a2..59c2a8d3c 100644
+--- a/DDG4/python/DDSim/Helper/ParticleHandler.py
++++ b/DDG4/python/DDSim/Helper/ParticleHandler.py
+@@ -84,7 +84,7 @@ def printStartTracking(self):
+ 
+   @printStartTracking.setter
+   def printStartTracking(self, val):
+-    self._printEndTracking = val
++    self._printStartTracking = val
+ 
+   @property
+   def printEndTracking(self):
+diff --git a/DDG4/python/DDSim/Helper/Random.py b/DDG4/python/DDSim/Helper/Random.py
+index dd37ee81d..12e2f4b64 100644
+--- a/DDG4/python/DDSim/Helper/Random.py
++++ b/DDG4/python/DDSim/Helper/Random.py
+@@ -63,6 +63,7 @@ def initialize(self, DDG4, kernel, output):
+ 
+     self._random.Seed = self.seed
+     self._random.Luxury = self.luxury
++    self._random.Replace_gRandom = self.replace_gRandom
+ 
+     if self.type is not None:
+       self._random.Type = self.type

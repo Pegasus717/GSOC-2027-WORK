@@ -306,7 +306,7 @@
     "summary": "CMYK images get a gray background when a density below 1.0 is set",
     "change": "The density is applied to the ink instead of the luminance.",
     "tests": "New test fails without the fix. `make check`: 81 pass, 2 skipped, 6 fail with and without the change on the local machine.",
-    "next": "Approved twice. Reviewers suggest moving the test into test-cmyk-api.c and adding colored values",
+    "next": "",
     "issue": ""
   },
   {
@@ -376,6 +376,26 @@
     "summary": "The benchmark report compares against the wrong baseline",
     "change": "The baseline build is preferred when two builds share a kernel.",
     "tests": "See the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/libcupsfilters",
+    "number": 621,
+    "summary": "RGB profiles lose most of their samples with 8 of 15 cube sizes",
+    "change": "The position of a sample in the cube is rounded to the nearest one.",
+    "tests": "New test fails without the change and passes with it.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "CERN-HSF",
+    "repo": "AIDASoft/DD4hep",
+    "number": 1776,
+    "summary": "`printStartTracking` changes the wrong option in DDSim",
+    "change": "The setter changes its own value, and `replace_gRandom` also reaches the main random generator.",
+    "tests": "Python side only, with a small script. No full DD4hep build.",
     "next": "",
     "issue": ""
   }
