@@ -1,0 +1,203 @@
+diff --git a/workloadinterface/workloadmethods.go b/workloadinterface/workloadmethods.go
+index d1ff39f..07ac8b4 100644
+--- a/workloadinterface/workloadmethods.go
++++ b/workloadinterface/workloadmethods.go
+@@ -618,20 +618,49 @@ func (w *Workload) GetJobID() *apis.JobTracking {
+ 	return &jobTracking
+ }
+ 
++// getAllContainers returns the containers, init containers and ephemeral containers.
++// Their names are unique within a pod.
++func (w *Workload) getAllContainers() ([]corev1.Container, error) {
++	containers, err := w.GetContainers()
++	if err != nil {
++		return nil, err
++	}
++	initContainers, err := w.GetInitContainers()
++	if err != nil {
++		return nil, err
++	}
++	containers = append(containers, initContainers...)
++	ephemeralContainers, err := w.GetEphemeralContainers()
++	if err != nil {
++		return nil, err
++	}
++	for _, container := range ephemeralContainers {
++		containers = append(containers, corev1.Container(container.EphemeralContainerCommon))
++	}
++	return containers, nil
++}
++
+ // Returns map of container name to container's secrets
+ func (w *Workload) GetSecretsOfContainer() (map[string][]string, error) {
+-	mapMountToSecretName := make(map[string]string)
++	mapMountToSecretNames := make(map[string][]string)
+ 	volumes, err := w.GetVolumes()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	for _, volume := range volumes {
+ 		if volume.Secret != nil {
+-			mapMountToSecretName[volume.Name] = volume.Secret.SecretName
++			mapMountToSecretNames[volume.Name] = []string{volume.Secret.SecretName}
++		}
++		if volume.Projected != nil {
++			for _, source := range volume.Projected.Sources {
++				if source.Secret != nil {
++					mapMountToSecretNames[volume.Name] = append(mapMountToSecretNames[volume.Name], source.Secret.Name)
++				}
++			}
+ 		}
+ 	}
+ 
+-	containers, err := w.GetContainers()
++	containers, err := w.getAllContainers()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -640,7 +669,7 @@ func (w *Workload) GetSecretsOfContainer() (map[string][]string, error) {
+ 	for _, container := range containers {
+ 		secretsOfContainer[container.Name] = []string{}
+ 		for _, volumeMount := range container.VolumeMounts {
+-			if secretName, ok := mapMountToSecretName[volumeMount.Name]; ok {
++			for _, secretName := range mapMountToSecretNames[volumeMount.Name] {
+ 				if !slices.Contains(secretsOfContainer[container.Name], secretName) {
+ 					secretsOfContainer[container.Name] = append(secretsOfContainer[container.Name], secretName)
+ 				}
+@@ -666,19 +695,33 @@ func (w *Workload) GetSecretsOfContainer() (map[string][]string, error) {
+ 	return secretsOfContainer, nil
+ }
+ 
++// isServiceAccountCA reports whether a projected ConfigMap is a CA bundle of the
++// token volume that Kubernetes adds to pods. The workload does not ask for it.
++func isServiceAccountCA(volumeName, configMapName string) bool {
++	return strings.HasPrefix(volumeName, "kube-api-access-") &&
++		(configMapName == "kube-root-ca.crt" || configMapName == "openshift-service-ca.crt")
++}
++
+ // Returns map of container name to container's configmaps
+ func (w *Workload) GetConfigMapsOfContainer() (map[string][]string, error) {
+-	mapMountToConfigMapName := make(map[string]string)
++	mapMountToConfigMapNames := make(map[string][]string)
+ 	volumes, err := w.GetVolumes()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	for _, volume := range volumes {
+ 		if volume.ConfigMap != nil {
+-			mapMountToConfigMapName[volume.Name] = volume.ConfigMap.Name
++			mapMountToConfigMapNames[volume.Name] = []string{volume.ConfigMap.Name}
++		}
++		if volume.Projected != nil {
++			for _, source := range volume.Projected.Sources {
++				if source.ConfigMap != nil && !isServiceAccountCA(volume.Name, source.ConfigMap.Name) {
++					mapMountToConfigMapNames[volume.Name] = append(mapMountToConfigMapNames[volume.Name], source.ConfigMap.Name)
++				}
++			}
+ 		}
+ 	}
+-	containers, err := w.GetContainers()
++	containers, err := w.getAllContainers()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -687,7 +730,7 @@ func (w *Workload) GetConfigMapsOfContainer() (map[string][]string, error) {
+ 	for _, container := range containers {
+ 		configMapsOfContainer[container.Name] = []string{}
+ 		for _, volumeMount := range container.VolumeMounts {
+-			if configMapName, ok := mapMountToConfigMapName[volumeMount.Name]; ok {
++			for _, configMapName := range mapMountToConfigMapNames[volumeMount.Name] {
+ 				if !slices.Contains(configMapsOfContainer[container.Name], configMapName) {
+ 					configMapsOfContainer[container.Name] = append(configMapsOfContainer[container.Name], configMapName)
+ 				}
+diff --git a/workloadinterface/workloadmethods_refs_test.go b/workloadinterface/workloadmethods_refs_test.go
+new file mode 100644
+index 0000000..a290249
+--- /dev/null
++++ b/workloadinterface/workloadmethods_refs_test.go
+@@ -0,0 +1,85 @@
++package workloadinterface
++
++import (
++	"testing"
++
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++)
++
++const allContainersAndProjectedVolumes = `{
++  "apiVersion": "v1",
++  "kind": "Pod",
++  "metadata": {"name": "app"},
++  "spec": {
++    "initContainers": [
++      {
++        "name": "init",
++        "envFrom": [{"secretRef": {"name": "init-secret"}}, {"configMapRef": {"name": "init-config"}}],
++        "volumeMounts": [{"name": "secret-volume", "mountPath": "/secret"}]
++      }
++    ],
++    "containers": [
++      {
++        "name": "main",
++        "volumeMounts": [
++          {"name": "projected-volume", "mountPath": "/projected"},
++          {"name": "kube-api-access-x7k2p", "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount"}
++        ]
++      },
++      {"name": "no-refs"}
++    ],
++    "ephemeralContainers": [
++      {"name": "debug", "env": [
++        {"name": "A", "valueFrom": {"secretKeyRef": {"name": "debug-secret", "key": "a"}}},
++        {"name": "B", "valueFrom": {"configMapKeyRef": {"name": "debug-config", "key": "b"}}}
++      ]}
++    ],
++    "volumes": [
++      {"name": "secret-volume", "secret": {"secretName": "volume-secret"}},
++      {"name": "projected-volume", "projected": {"sources": [
++        {"secret": {"name": "projected-secret1"}},
++        {"configMap": {"name": "projected-config1"}},
++        {"secret": {"name": "projected-secret2"}},
++        {"configMap": {"name": "projected-config2"}},
++        {"serviceAccountToken": {"path": "token"}}
++      ]}},
++      {"name": "kube-api-access-x7k2p", "projected": {"sources": [
++        {"serviceAccountToken": {"path": "token"}},
++        {"configMap": {"name": "kube-root-ca.crt"}},
++        {"configMap": {"name": "openshift-service-ca.crt"}}
++      ]}}
++    ]
++  }
++}`
++
++func TestSecretsAndConfigMapsOfAllContainersAndProjectedVolumes(t *testing.T) {
++	workload, err := NewWorkload([]byte(allContainersAndProjectedVolumes))
++	require.NoError(t, err)
++
++	secretsOfContainer, err := workload.GetSecretsOfContainer()
++	require.NoError(t, err)
++	assert.Equal(t, map[string][]string{
++		"init":    {"volume-secret", "init-secret"},
++		"main":    {"projected-secret1", "projected-secret2"},
++		"no-refs": {},
++		"debug":   {"debug-secret"},
++	}, secretsOfContainer)
++
++	configMapsOfContainer, err := workload.GetConfigMapsOfContainer()
++	require.NoError(t, err)
++	assert.Equal(t, map[string][]string{
++		"init":    {"init-config"},
++		"main":    {"projected-config1", "projected-config2"},
++		"no-refs": {},
++		"debug":   {"debug-config"},
++	}, configMapsOfContainer)
++
++	secrets, err := workload.GetSecrets()
++	require.NoError(t, err)
++	assert.ElementsMatch(t, []string{"init-secret", "volume-secret", "projected-secret1", "projected-secret2", "debug-secret"}, secrets)
++
++	configMaps, err := workload.GetConfigMaps()
++	require.NoError(t, err)
++	assert.ElementsMatch(t, []string{"init-config", "projected-config1", "projected-config2", "debug-config"}, configMaps)
++}

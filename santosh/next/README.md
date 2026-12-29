@@ -4,12 +4,11 @@ Checked 2026-12-29. "Free" means: no assignee, no comment claiming it and no ope
 
 ## Ready, tested, not opened
 
-The libcupsfilters RGB profile fix is open since 2026-12-29 as [#621](https://github.com/OpenPrinting/libcupsfilters/pull/621).
+The libcupsfilters RGB profile fix is open since 2026-12-29 as [#621](https://github.com/OpenPrinting/libcupsfilters/pull/621), merged the same day. The van der Waals fix is open as [#3188](https://github.com/su2code/SU2/pull/3188).
 
 | Order | Repo | Problem | Files | When to open |
 |---|---|---|---|---|
-| 1 | su2code/SU2 | Van der Waals gas gives the wrong density at high pressure | [text](SU2__van-der-waals-pt.md), [patch](SU2__van-der-waals-pt.patch) | After #3180 is merged or closed |
-| 2 | su2code/SU2 | 2D interface interpolation is mirrored past the end of a line | [text](SU2__isoparametric-line.md), [patch](SU2__isoparametric-line.patch) | After number 1 |
+| 1 | su2code/SU2 | 2D interface interpolation is mirrored past the end of a line | [text](SU2__isoparametric-line.md), [patch](SU2__isoparametric-line.patch) | After #3188 is merged or closed |
 
 SU2 closes a second open PR from the same person automatically. Both were found by reading the code, nobody has reported them.
 

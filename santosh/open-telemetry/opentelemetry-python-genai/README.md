@@ -9,8 +9,8 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Change:** The address and port are read from the client or its base URL.
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1371](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1371)
 - **Tests:** agno tests, type check and conformance tests pass.
-- **Next step:** Answer the 3 review comments of 28 December: HTTPX base URL, server.port, Ollama host without a scheme
-- **Branch and size:** into `main`, +361 -12 lines
+- **Next step:** Reviewed changes are pushed. Santosh answers rads-1996 and Copilot
+- **Branch and size:** into `main`, +442 -17 lines
 - **Code:** [pr-1382.diff](pr-1382.diff)
 
 ## [#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): fix: set openai.api.type on Chat Completions spans
@@ -20,7 +20,7 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Change:** The attribute is set in four instrumentations.
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1366](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1366)
 - **Tests:** Tests for the four packages, type check and conformance tests were run. Some unrelated tests fail on Windows.
-- **Next step:** Answer the open Copilot review comments, as a reviewer asked
+- **Next step:** Santosh answers the 4 Copilot comments, a reviewer already said LGTM
 - **Branch and size:** into `main`, +745 -6 lines
 - **Code:** [pr-1383.diff](pr-1383.diff)
 
@@ -31,6 +31,6 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Change:** The address and port are set for OpenAI and Anthropic models.
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1372](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1372)
 - **Tests:** langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.
-- **Next step:** Answer the 3 review comments of 28 December: serialization cache, async client URL, server.port
-- **Branch and size:** into `main`, +432 -91 lines
+- **Next step:** Reviewed changes are pushed. Santosh answers rads-1996 and Copilot
+- **Branch and size:** into `main`, +504 -90 lines
 - **Code:** [pr-1384.diff](pr-1384.diff)

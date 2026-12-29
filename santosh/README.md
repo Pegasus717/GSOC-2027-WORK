@@ -11,7 +11,7 @@ Last checked: 2026-12-29
 
 | Merged | Approved | In discussion | Waiting for review | Closed | Total |
 |---|---|---|---|---|---|
-| 12 | 3 | 4 | 20 | 1 | 40 |
+| 18 | 2 | 4 | 23 | 1 | 48 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -27,15 +27,22 @@ Last checked: 2026-12-29
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#54](https://github.com/merledu/ai4org/pull/54) | An empty corpus gives an unclear error | Waiting for review | 2026-12-22 |  |
 | MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#47](https://github.com/merledu/rv-sparse/pull/47) | Skew-symmetric Matrix Market files are loaded wrong | Waiting for review | 2026-12-18 |  |
 | MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#76](https://github.com/merledu/rv-sparse/pull/76) | The benchmark report compares against the wrong baseline | Waiting for review | 2026-12-28 |  |
+| MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#81](https://github.com/merledu/rv-sparse/pull/81) | Filtered benchmark runs have no baseline | Waiting for review | 2026-12-29 |  |
+| MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#82](https://github.com/merledu/rv-sparse/pull/82) | Plots crash on filtered benchmark results | Waiting for review | 2026-12-29 |  |
+| MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#83](https://github.com/merledu/rv-sparse/pull/83) | `ONLY_MTX` checks a different matrix | Waiting for review | 2026-12-29 |  |
 | NumFOCUS (CVXPY) | [cvxpy/cvxpy](cvxpy/cvxpy/) | [#3849](https://github.com/cvxpy/cvxpy/pull/3849) | Total variation of a row or column matrix is always 0 | Approved | 2026-12-27 |  |
 | Open Policy Agent | [open-policy-agent/java-opa-sdk](open-policy-agent/java-opa-sdk/) | [#387](https://github.com/open-policy-agent/java-opa-sdk/pull/387) | `to_number` accepts exponents that OPA rejects | Waiting for review | 2026-12-24 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#592](https://github.com/OpenPrinting/libcupsfilters/pull/592) | Text printing loses everything after unprintable characters | Merged | 2026-12-26 | 2026-12-26 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#608](https://github.com/OpenPrinting/libcupsfilters/pull/608) | Black dots on white areas in 1-bit color output | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#613](https://github.com/OpenPrinting/libcupsfilters/pull/613) | Banded raster output from `pdftoraster` is corrupt | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614) | CMYK images get a gray background when a density below 1.0 is set | Approved | 2026-12-28 |  |
-| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#621](https://github.com/OpenPrinting/libcupsfilters/pull/621) | RGB profiles lose most of their samples with 8 of 15 cube sizes | Waiting for review | 2026-12-29 |  |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#621](https://github.com/OpenPrinting/libcupsfilters/pull/621) | RGB profiles lose most of their samples with 8 of 15 cube sizes | Merged | 2026-12-29 | 2026-12-29 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#622](https://github.com/OpenPrinting/libcupsfilters/pull/622) | The default print quality of the printer is ignored for the color depth | Merged | 2026-12-29 | 2026-12-29 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#175](https://github.com/OpenPrinting/libppd/pull/175) | `rastertops` prints W pages as negatives and CMY in wrong colors | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#179](https://github.com/OpenPrinting/libppd/pull/179) | RGB profiles are not found if other profiles follow in the PPD | Merged | 2026-12-28 | 2026-12-28 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#182](https://github.com/OpenPrinting/libppd/pull/182) | Generated PPDs lose the default print quality of the queue | Merged | 2026-12-29 | 2026-12-29 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#183](https://github.com/OpenPrinting/libppd/pull/183) | Generated PPDs lose the default duplex setting of the queue | Merged | 2026-12-29 | 2026-12-29 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#184](https://github.com/OpenPrinting/libppd/pull/184) | Filters do not see the marked `cupsPrintQuality` | Merged | 2026-12-29 | 2026-12-29 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
 | OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#337](https://github.com/osmcode/pyosmium/pull/337) | Replication retries on permanent client errors | Waiting for review | 2026-12-28 |  |
 | OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#338](https://github.com/osmcode/pyosmium/pull/338) | Tools hide errors from finding the start point | Waiting for review | 2026-12-28 |  |
@@ -52,7 +59,8 @@ Last checked: 2026-12-29
 | R Project | [ggobi/tourr](ggobi/tourr/) | [#144](https://github.com/ggobi/tourr/pull/144) | The `loess2d` index divides by the wrong variance | Waiting for review | 2026-12-27 |  |
 | SageMath | [sagemath/sage](sagemath/sage/) | [#43451](https://github.com/sagemath/sage/pull/43451) | `original_encode` of punctured codes always fails | Waiting for review | 2026-12-27 |  |
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3157](https://github.com/su2code/SU2/pull/3157) | Akima interpolation depends on the units of the data | Merged | 2026-12-25 | 2026-12-25 |
-| SU2 | [su2code/SU2](su2code/SU2/) | [#3180](https://github.com/su2code/SU2/pull/3180) | Splines with two points give NaN if a slope is set at the end | Approved | 2026-12-28 |  |
+| SU2 | [su2code/SU2](su2code/SU2/) | [#3180](https://github.com/su2code/SU2/pull/3180) | Splines with two points give NaN if a slope is set at the end | Merged | 2026-12-28 | 2026-12-29 |
+| SU2 | [su2code/SU2](su2code/SU2/) | [#3188](https://github.com/su2code/SU2/pull/3188) | Van der Waals gas gives the wrong density at high pressure | Waiting for review | 2026-12-29 |  |
 | Synfig | [synfig/synfig](synfig/synfig/) | [#3857](https://github.com/synfig/synfig/pull/3857) | BMP images are imported skewed | Waiting for review | 2026-12-26 |  |
 | WasmEdge | [WasmEdge/WasmEdge](WasmEdge/WasmEdge/) | [#5907](https://github.com/WasmEdge/WasmEdge/pull/5907) | WASI is not ready when the start section of a module runs | Merged | 2026-12-27 | 2026-12-28 |
 <!-- status end -->
@@ -61,10 +69,10 @@ Last checked: 2026-12-29
 
 <!-- todo start -->
 - [ ] [cvxpy/cvxpy#3849](https://github.com/cvxpy/cvxpy/pull/3849): Wait for a CVXPY maintainer. The approval is from a reviewer outside the project team
-- [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Answer the 3 review comments of 28 December: HTTPX base URL, server.port, Ollama host without a scheme
-- [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Answer the open Copilot review comments, as a reviewer asked
-- [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Answer the 3 review comments of 28 December: serialization cache, async client URL, server.port
-- [ ] [su2code/SU2#3180](https://github.com/su2code/SU2/pull/3180): Approved. Wait for the merge, then open the next SU2 fix
+- [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Reviewed changes are pushed. Santosh answers rads-1996 and Copilot
+- [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Santosh answers the 4 Copilot comments, a reviewer already said LGTM
+- [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Reviewed changes are pushed. Santosh answers rads-1996 and Copilot
+- [ ] [su2code/SU2#3188](https://github.com/su2code/SU2/pull/3188): SU2 allows one open PR per person, so the last prepared fix waits for this one.
 <!-- todo end -->
 - [ ] P4: read the local fix for [p4lang/p4c#6268](https://github.com/p4lang/p4c/issues/6268), then write the description, sign off the commit and open the PR
 - [ ] Read each patch and be able to explain it

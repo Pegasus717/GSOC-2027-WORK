@@ -1,0 +1,89 @@
+diff --git a/apis/githubapi/apis.go b/apis/githubapi/apis.go
+index e218a91..c3bf407 100644
+--- a/apis/githubapi/apis.go
++++ b/apis/githubapi/apis.go
+@@ -4,6 +4,8 @@ import (
+ 	"encoding/json"
+ 	"fmt"
+ 	"net/http"
++	"net/url"
++	"strings"
+ 
+ 	"github.com/kubescape/go-git-url/apis"
+ )
+@@ -88,14 +90,24 @@ func (gh *GitHubAPI) GetFileLatestCommit(owner, repo, branch, fullPath string, h
+ 	return data, nil
+ }
+ 
++// escapePath escapes a ref or a file path for use in a URL path. The slashes are
++// kept: GitHub accepts them in both, as in feature/x or dir/file.yaml.
++func escapePath(path string) string {
++	segments := strings.Split(path, "/")
++	for i := range segments {
++		segments[i] = url.PathEscape(segments[i])
++	}
++	return strings.Join(segments, "/")
++}
++
+ // APIRepoTree github tree api
+ func APIRepoTree(owner, repo, branch string) string {
+-	return fmt.Sprintf("https://api.%s/repos/%s/%s/git/trees/%s?recursive=1", DEFAULT_HOST, owner, repo, branch)
++	return fmt.Sprintf("https://api.%s/repos/%s/%s/git/trees/%s?recursive=1", DEFAULT_HOST, owner, repo, escapePath(branch))
+ }
+ 
+ // APIRaw github raw file api
+ func APIRaw(owner, repo, branch, path string) string {
+-	return fmt.Sprintf("https://%s/%s/%s/%s/%s", RAW_HOST, owner, repo, branch, path)
++	return fmt.Sprintf("https://%s/%s/%s/%s/%s", RAW_HOST, owner, repo, escapePath(branch), escapePath(path))
+ }
+ 
+ // APIDefaultBranch github repo metadata api
+@@ -110,10 +122,10 @@ func APILastCommits(owner, repo string) string {
+ 
+ // APILastCommitsOfBranch github last commit of specific branch api
+ func APILastCommitsOfBranch(owner, repo, branch string) string {
+-	return fmt.Sprintf("%s/%s", APILastCommits(owner, repo), branch)
++	return fmt.Sprintf("%s/%s", APILastCommits(owner, repo), escapePath(branch))
+ }
+ 
+ // APILastCommitsOfPath github last commit of specific branch api
+ func APILastCommitsOfPath(owner, repo, branch, path string) string {
+-	return fmt.Sprintf("%s?path=%s", APILastCommitsOfBranch(owner, repo, branch), path)
++	return fmt.Sprintf("%s?path=%s", APILastCommitsOfBranch(owner, repo, branch), url.QueryEscape(path))
+ }
+diff --git a/apis/githubapi/apis_test.go b/apis/githubapi/apis_test.go
+new file mode 100644
+index 0000000..b90af55
+--- /dev/null
++++ b/apis/githubapi/apis_test.go
+@@ -0,0 +1,30 @@
++package githubapi
++
++import (
++	"testing"
++
++	"github.com/stretchr/testify/assert"
++)
++
++func TestURLsEscapeBranchAndPath(t *testing.T) {
++	tests := []struct {
++		name string
++		got  string
++		want string
++	}{
++		{"tree of a branch with #", APIRepoTree("o", "r", "fix-#12"), "https://api.github.com/repos/o/r/git/trees/fix-%2312?recursive=1"},
++		{"tree of a branch with a slash", APIRepoTree("o", "r", "feature/x"), "https://api.github.com/repos/o/r/git/trees/feature/x?recursive=1"},
++		{"commit of a branch with #", APILastCommitsOfBranch("o", "r", "fix-#12"), "https://api.github.com/repos/o/r/commits/fix-%2312"},
++		{"commit of a branch with %", APILastCommitsOfBranch("o", "r", "50%"), "https://api.github.com/repos/o/r/commits/50%25"},
++		{"commits of a path with &", APILastCommitsOfPath("o", "r", "main", "a&b.yaml"), "https://api.github.com/repos/o/r/commits/main?path=a%26b.yaml"},
++		{"raw file with #", APIRaw("o", "r", "main", "dir/a#b.yaml"), "https://raw.githubusercontent.com/o/r/main/dir/a%23b.yaml"},
++		{"raw file with ?", APIRaw("o", "r", "main", "a?b.yaml"), "https://raw.githubusercontent.com/o/r/main/a%3Fb.yaml"},
++		{"raw file of a full ref", APIRaw("o", "r", "refs/heads/fix-#12", "a.yaml"), "https://raw.githubusercontent.com/o/r/refs/heads/fix-%2312/a.yaml"},
++		{"raw file with nothing to escape", APIRaw("o", "r", "main", "dir/a.yaml"), "https://raw.githubusercontent.com/o/r/main/dir/a.yaml"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			assert.Equal(t, tt.want, tt.got)
++		})
++	}
++}

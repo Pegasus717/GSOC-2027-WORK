@@ -133,7 +133,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+361 -12"
+    "lines": "+442 -17"
   },
   "open-telemetry/opentelemetry-python-genai#1383": {
     "title": "fix: set openai.api.type on Chat Completions spans",
@@ -149,7 +149,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+432 -91"
+    "lines": "+504 -90"
   },
   "open-policy-agent/java-opa-sdk#387": {
     "title": "fix(evaluator): reject to_number strings with an exponent OPA rejects",
@@ -289,9 +289,9 @@
   },
   "su2code/SU2#3180": {
     "title": "Fix NaN in two-knot cubic splines with first-derivative boundaries",
-    "status": "Approved",
+    "status": "Merged",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-29",
     "base": "develop",
     "lines": "+20 -6"
   },
@@ -305,9 +305,9 @@
   },
   "OpenPrinting/libcupsfilters#621": {
     "title": "rgb: Use all samples of RGB profiles with any cube size",
-    "status": "Waiting for review",
+    "status": "Merged",
     "opened": "2026-12-29",
-    "ended": "",
+    "ended": "2026-12-29",
     "base": "master",
     "lines": "+79 -4"
   },
@@ -318,5 +318,69 @@
     "ended": "",
     "base": "master",
     "lines": "+2 -1"
+  },
+  "OpenPrinting/libcupsfilters#622": {
+    "title": "raster: honor the printer’s IPP quality default when selecting color depth",
+    "status": "Merged",
+    "opened": "2026-12-29",
+    "ended": "2026-12-29",
+    "base": "master",
+    "lines": "+59 -0"
+  },
+  "OpenPrinting/libppd#182": {
+    "title": "ppd-generator: preserve the printer’s default print quality",
+    "status": "Merged",
+    "opened": "2026-12-29",
+    "ended": "2026-12-29",
+    "base": "master",
+    "lines": "+55 -2"
+  },
+  "OpenPrinting/libppd#183": {
+    "title": "ppd-generator: preserve the default duplex binding edge from IPP",
+    "status": "Merged",
+    "opened": "2026-12-29",
+    "ended": "2026-12-29",
+    "base": "master",
+    "lines": "+52 -2"
+  },
+  "OpenPrinting/libppd#184": {
+    "title": "ppd-ipp: pass the marked cupsPrintQuality to filters",
+    "status": "Merged",
+    "opened": "2026-12-29",
+    "ended": "2026-12-29",
+    "base": "master",
+    "lines": "+49 -5"
+  },
+  "merledu/rv-sparse#81": {
+    "title": "bench: include the baseline when running --kernels autovec",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "main",
+    "lines": "+20 -13"
+  },
+  "merledu/rv-sparse#82": {
+    "title": "bench: handle filtered sweeps in the speedup plots",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "main",
+    "lines": "+84 -28"
+  },
+  "merledu/rv-sparse#83": {
+    "title": "bench: validate and run the matrix requested by ONLY_MTX",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "main",
+    "lines": "+22 -13"
+  },
+  "su2code/SU2#3188": {
+    "title": "Fix the state from pressure and temperature of the van der Waals gas",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "develop",
+    "lines": "+60 -12"
   }
 }

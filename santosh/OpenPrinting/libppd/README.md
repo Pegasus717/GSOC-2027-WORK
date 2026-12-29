@@ -19,3 +19,30 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 - **Tests:** See the PR.
 - **Branch and size:** into `master`, +11 -18 lines
 - **Code:** [pr-179.diff](pr-179.diff)
+
+## [#182](https://github.com/OpenPrinting/libppd/pull/182): ppd-generator: preserve the printer’s default print quality
+
+- **Status:** Merged (opened 2026-12-29, merged 2026-12-29)
+- **Problem:** Generated PPDs lose the default print quality of the queue
+- **Change:** `print-quality-default` is used if the printer supports it.
+- **Tests:** See the PR.
+- **Branch and size:** into `master`, +55 -2 lines
+- **Code:** [pr-182.diff](pr-182.diff)
+
+## [#183](https://github.com/OpenPrinting/libppd/pull/183): ppd-generator: preserve the default duplex binding edge from IPP
+
+- **Status:** Merged (opened 2026-12-29, merged 2026-12-29)
+- **Problem:** Generated PPDs lose the default duplex setting of the queue
+- **Change:** `sides-default` is used if the printer supports it.
+- **Tests:** See the PR.
+- **Branch and size:** into `master`, +52 -2 lines
+- **Code:** [pr-183.diff](pr-183.diff)
+
+## [#184](https://github.com/OpenPrinting/libppd/pull/184): ppd-ipp: pass the marked cupsPrintQuality to filters
+
+- **Status:** Merged (opened 2026-12-29, merged 2026-12-29)
+- **Problem:** Filters do not see the marked `cupsPrintQuality`
+- **Change:** The marked choice is passed on.
+- **Tests:** See the PR.
+- **Branch and size:** into `master`, +49 -5 lines
+- **Code:** [pr-184.diff](pr-184.diff)

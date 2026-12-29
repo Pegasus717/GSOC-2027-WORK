@@ -4,7 +4,7 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Raghu ([Pegasus717
 
 ## [#139](https://github.com/OpenPrinting/cups-browsed/pull/139): Only add the job presets of the cluster's own printers
 
-- **Status:** Waiting for review (opened 2026-12-29)
+- **Status:** Merged (opened 2026-12-29, merged 2026-12-29)
 - **Problem:** Clusters get the job presets of other printers
 - **Change:** Only available printers of the cluster are used, and presets are stored without gaps.
 - **Tests:** The function was run on its own with made up printers. No real printers.

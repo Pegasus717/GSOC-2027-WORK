@@ -13,3 +13,8 @@
 - 2026-12-29: [OpenPrinting/cups-browsed#139](https://github.com/OpenPrinting/cups-browsed/pull/139): new → Waiting for review
 - 2026-12-29: [kivy/oscpy#81](https://github.com/kivy/oscpy/pull/81): new → Waiting for review
 - 2026-12-29: [precice/micro-manager#331](https://github.com/precice/micro-manager/pull/331): new → Waiting for review
+- 2026-12-29: [OpenPrinting/cups-browsed#139](https://github.com/OpenPrinting/cups-browsed/pull/139): Waiting for review → Merged
+- 2026-12-29: [precice/micro-manager#331](https://github.com/precice/micro-manager/pull/331): Waiting for review → Approved
+- 2026-12-29: [kubescape/k8s-interface#206](https://github.com/kubescape/k8s-interface/pull/206): new → Changes requested
+- 2026-12-29: [kubescape/synchronizer#247](https://github.com/kubescape/synchronizer/pull/247): new → Merged
+- 2026-12-29: [kubescape/go-git-url#57](https://github.com/kubescape/go-git-url/pull/57): new → Changes requested

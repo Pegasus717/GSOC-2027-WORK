@@ -166,7 +166,7 @@
     "summary": "agno embeddings spans have no server address",
     "change": "The address and port are read from the client or its base URL.",
     "tests": "agno tests, type check and conformance tests pass.",
-    "next": "Answer the 3 review comments of 28 December: HTTPX base URL, server.port, Ollama host without a scheme",
+    "next": "Reviewed changes are pushed. Santosh answers rads-1996 and Copilot",
     "issue": "open-telemetry/opentelemetry-python-genai#1371"
   },
   {
@@ -176,7 +176,7 @@
     "summary": "Chat Completions spans have no `openai.api.type`",
     "change": "The attribute is set in four instrumentations.",
     "tests": "Tests for the four packages, type check and conformance tests were run. Some unrelated tests fail on Windows.",
-    "next": "Answer the open Copilot review comments, as a reviewer asked",
+    "next": "Santosh answers the 4 Copilot comments, a reviewer already said LGTM",
     "issue": "open-telemetry/opentelemetry-python-genai#1366"
   },
   {
@@ -186,7 +186,7 @@
     "summary": "LangChain spans have no server address",
     "change": "The address and port are set for OpenAI and Anthropic models.",
     "tests": "langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.",
-    "next": "Answer the 3 review comments of 28 December: serialization cache, async client URL, server.port",
+    "next": "Reviewed changes are pushed. Santosh answers rads-1996 and Copilot",
     "issue": "open-telemetry/opentelemetry-python-genai#1372"
   },
   {
@@ -397,6 +397,86 @@
     "change": "The setter changes its own value, and `replace_gRandom` also reaches the main random generator.",
     "tests": "Python side only, with a small script. No full DD4hep build.",
     "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/libcupsfilters",
+    "number": 622,
+    "summary": "The default print quality of the printer is ignored for the color depth",
+    "change": "The quality default is also read as an enum.",
+    "tests": "See the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/libppd",
+    "number": 182,
+    "summary": "Generated PPDs lose the default print quality of the queue",
+    "change": "`print-quality-default` is used if the printer supports it.",
+    "tests": "See the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/libppd",
+    "number": 183,
+    "summary": "Generated PPDs lose the default duplex setting of the queue",
+    "change": "`sides-default` is used if the printer supports it.",
+    "tests": "See the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/libppd",
+    "number": 184,
+    "summary": "Filters do not see the marked `cupsPrintQuality`",
+    "change": "The marked choice is passed on.",
+    "tests": "See the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "MERL",
+    "repo": "merledu/rv-sparse",
+    "number": 81,
+    "summary": "Filtered benchmark runs have no baseline",
+    "change": "The baseline is included with `--kernels`.",
+    "tests": "See the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "MERL",
+    "repo": "merledu/rv-sparse",
+    "number": 82,
+    "summary": "Plots crash on filtered benchmark results",
+    "change": "Missing kernels are handled.",
+    "tests": "See the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "MERL",
+    "repo": "merledu/rv-sparse",
+    "number": 83,
+    "summary": "`ONLY_MTX` checks a different matrix",
+    "change": "The requested matrix is checked and used.",
+    "tests": "See the PR.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "SU2",
+    "repo": "su2code/SU2",
+    "number": 3188,
+    "summary": "Van der Waals gas gives the wrong density at high pressure",
+    "change": "All physical roots are accepted and the iteration restarts if it fails.",
+    "tests": "New tests fail without the change and pass with it. No MPI or automatic differentiation build.",
+    "next": "SU2 allows one open PR per person, so the last prepared fix waits for this one.",
     "issue": ""
   }
 ]

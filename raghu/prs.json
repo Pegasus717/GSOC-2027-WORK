@@ -206,7 +206,37 @@
     "summary": "A minimum size on one axis changes the grid of the next axes",
     "change": "The growth factor starts from 2 for each axis.",
     "tests": "New test fails without the change and passes with it.",
+    "next": "Approved. Raghu answers how the bug was found",
+    "issue": ""
+  },
+  {
+    "org": "Kubescape",
+    "repo": "kubescape/k8s-interface",
+    "number": 206,
+    "summary": "Secrets and ConfigMaps of init containers are not listed",
+    "change": "Init containers are included.",
+    "tests": "See the PR.",
+    "next": "Wait for a maintainer with access to the license check",
+    "issue": ""
+  },
+  {
+    "org": "Kubescape",
+    "repo": "kubescape/synchronizer",
+    "number": 247,
+    "summary": "Proxy addresses without a scheme or port are rejected",
+    "change": "They are accepted now.",
+    "tests": "See the PR.",
     "next": "",
+    "issue": ""
+  },
+  {
+    "org": "Kubescape",
+    "repo": "kubescape/go-git-url",
+    "number": 57,
+    "summary": "Branch and file names with special characters give wrong GitHub addresses",
+    "change": "Names are escaped.",
+    "tests": "See the PR.",
+    "next": "Keep already escaped input working, as the review asks",
     "issue": ""
   }
 ]

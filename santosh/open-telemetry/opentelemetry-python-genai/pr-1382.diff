@@ -6,10 +6,10 @@ index 0000000000..3eb625a8a4
 @@ -0,0 +1 @@
 +Set `server.address` and `server.port` on embeddings spans and metrics.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
-index 5719bc1e1f..d18ce836a9 100644
+index 96e6c7e5c0..d5588a89ab 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
-@@ -558,12 +558,19 @@ def _extract_embedder_input_tokens(usage: Mapping[str, Any]) -> int | None:
+@@ -562,12 +562,19 @@ def _extract_embedder_input_tokens(usage: Mapping[str, Any]) -> int | None:
  def _start_embedding(
      handler: TelemetryHandler,
      instance: Embedder,
@@ -29,7 +29,7 @@ index 5719bc1e1f..d18ce836a9 100644
          _attach_to_context=False,
      )
      if encoding_format := getattr(instance, "encoding_format", None):
-@@ -642,7 +649,7 @@ async def traced_method(
+@@ -646,7 +653,7 @@ async def traced_method(
          args: tuple[Any, ...],
          kwargs: dict[str, Any],
      ) -> Sequence[float] | str:
@@ -38,7 +38,7 @@ index 5719bc1e1f..d18ce836a9 100644
              token = _in_async_embedding.set(True)
              try:
                  result = await wrapped(*args, **kwargs)
-@@ -665,7 +672,7 @@ async def traced_method(
+@@ -669,7 +676,7 @@ async def traced_method(
          args: tuple[Any, ...],
          kwargs: dict[str, Any],
      ) -> tuple[Sequence[float] | str, dict[str, Any] | None]:
@@ -47,7 +47,44 @@ index 5719bc1e1f..d18ce836a9 100644
              token = _in_async_embedding.set(True)
              try:
                  result = await wrapped(*args, **kwargs)
-@@ -1988,14 +1995,52 @@ def _resolve_model_endpoint(
+@@ -1951,15 +1958,34 @@ def _extract_client_base_url(client: Any) -> Any:
+ }
+ 
+ 
+-def _parse_endpoint_url(raw_url: Any) -> tuple[str | None, int | None]:
++def _parse_endpoint_url(
++    raw_url: Any, *, embedding: bool = False, ollama_host: bool = False
++) -> tuple[str | None, int | None]:
+     if raw_url is None or not (
+         isinstance(raw_url, str) or hasattr(raw_url, "host")
+     ):
+         return None, None
+     try:
+-        parsed = urllib.parse.urlparse(str(raw_url))
++        url = str(raw_url)
++        if ollama_host and "://" not in url:
++            # Ollama uses port 11434 for a bare host, but 80 for http://host.
++            parsed = urllib.parse.urlparse("//" + url)
++            if parsed.hostname:
++                return (
++                    parsed.hostname,
++                    parsed.port if parsed.port is not None else 11434,
++                )
++            return None, None
++        parsed = urllib.parse.urlparse(url)
+         if parsed.scheme in _DEFAULT_SCHEME_PORTS and parsed.hostname:
+             port = safe_int(parsed.port)
++            if embedding:
++                return (
++                    parsed.hostname,
++                    port
++                    if port is not None
++                    else _DEFAULT_SCHEME_PORTS[parsed.scheme],
++                )
+             if port == _DEFAULT_SCHEME_PORTS[parsed.scheme]:
+                 port = None
+             return parsed.hostname, port
+@@ -1990,14 +2016,56 @@ def _resolve_model_endpoint(
      else:
          effective_client = _get_property_value(instance, "client")
  
@@ -84,15 +121,19 @@ index 5719bc1e1f..d18ce836a9 100644
 +    if client is not None and _extract_client_base_url(client) is None:
 +        # Ollama clients keep the endpoint on the httpx client they wrap.
 +        client = getattr(client, "_client", None)
-+    return _resolve_endpoint(instance, client)
++    return _resolve_endpoint(instance, client, embedding=True)
 +
 +
 +def _resolve_endpoint(
 +    instance: Model | Embedder,
 +    client: Any,
++    *,
++    embedding: bool = False,
 +) -> tuple[str | None, int | None]:
++    parse = functools.partial(_parse_endpoint_url, embedding=embedding)
++    ollama = embedding and type(instance).__name__ == "OllamaEmbedder"
 +    if client is not None:
-+        addr, port = _parse_endpoint_url(_extract_client_base_url(client))
++        addr, port = parse(_extract_client_base_url(client))
          if addr is not None:
              return addr, port
  
@@ -103,6 +144,40 @@ index 5719bc1e1f..d18ce836a9 100644
      typed_client_params = (
          cast(Mapping[str, Any], client_params)
          if isinstance(client_params, Mapping)
+@@ -2006,12 +2074,15 @@ def _resolve_model_endpoint(
+     if typed_client_params is not None:
+         for key in ("base_url", "azure_endpoint", "host"):
+             if key in typed_client_params:
+-                addr, port = _parse_endpoint_url(typed_client_params[key])
++                addr, port = parse(
++                    typed_client_params[key],
++                    ollama_host=ollama and key == "host",
++                )
+                 if addr is not None:
+                     return addr, port
+         http_options = typed_client_params.get("http_options")
+         if http_options is not None:
+-            addr, port = _parse_endpoint_url(
++            addr, port = parse(
+                 _extract_mapping_or_attr(http_options, "base_url")
+             )
+             if addr is not None:
+@@ -2022,10 +2093,14 @@ def _resolve_model_endpoint(
+             continue
+         raw_url = _get_property_value(instance, key)
+         if raw_url:
+-            addr, port = _parse_endpoint_url(raw_url)
++            addr, port = parse(raw_url, ollama_host=ollama and key == "host")
+             if addr is not None:
+                 return addr, port
+ 
++    if embedding:
++        # An HTTP transport's base URL need not be the SDK's request endpoint.
++        return None, None
++
+     http_client = _get_property_value(instance, "http_client")
+     if http_client is None and typed_client_params is not None:
+         http_client = typed_client_params.get("http_client")
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/embedding.py b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/embedding.py
 index be35b1e9ce..6e518728d9 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/embedding.py
@@ -128,10 +203,10 @@ index be35b1e9ce..6e518728d9 100644
  
          with instrument(
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.latest.txt b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.latest.txt
-index 880897d5c9..ddadd24359 100644
+index 85cceec466..d74c20ed90 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.latest.txt
 +++ b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.latest.txt
-@@ -41,6 +41,7 @@ agno~=3.3.5
+@@ -41,6 +41,7 @@ agno~=3.3.6
  wrapt>=2.5.2
  fastapi
  google-genai
@@ -152,7 +227,7 @@ index 10620691ab..8c8c7c4904 100644
  
  -e util/opentelemetry-util-genai[wrapt]
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py
-index ed6f15aff7..5b9ee3c9c2 100644
+index ed6f15aff7..cc22f8cc0b 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py
 @@ -8,9 +8,13 @@
@@ -269,7 +344,7 @@ index ed6f15aff7..5b9ee3c9c2 100644
  
  
  def test_embedder_provider_extraction_azure(
-@@ -814,3 +852,270 @@ async def run() -> None:
+@@ -814,3 +852,316 @@ async def run() -> None:
      embedding = next(s for s in spans if s.name.startswith("embeddings "))
      assert embedding.parent is not None
      assert embedding.parent.span_id == parent.context.span_id
@@ -344,6 +419,7 @@ index ed6f15aff7..5b9ee3c9c2 100644
 +def test_embedder_server_address_default_openai_endpoint(
 +    instrument_agno,
 +    span_exporter,
++    metric_reader,
 +    monkeypatch,
 +) -> None:
 +    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
@@ -353,7 +429,39 @@ index ed6f15aff7..5b9ee3c9c2 100644
 +
 +    (span,) = span_exporter.get_finished_spans()
 +    assert span.attributes[SERVER_ADDRESS] == "api.openai.com"
++    assert span.attributes[SERVER_PORT] == 443
++    assert _duration_endpoints(metric_reader) == {("api.openai.com", 443)}
++
++
++@pytest.mark.parametrize("asynchronous", [False, True])
++def test_http_transport_base_url_is_not_the_embedding_endpoint(
++    instrument_agno, span_exporter, metric_reader, monkeypatch, asynchronous
++):
++    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
++    requested = []
++
++    def respond(request: httpx.Request) -> httpx.Response:
++        requested.append(request.url.host)
++        return httpx.Response(200, json=_EMBEDDINGS_PAYLOAD)
++
++    client_class = httpx.AsyncClient if asynchronous else httpx.Client
++    client = client_class(
++        base_url="https://unrelated.example.com",
++        transport=httpx.MockTransport(respond),
++    )
++    embedder = OpenAIEmbedder(
++        api_key="fake", client_params={"http_client": client}
++    )
++    if asynchronous:
++        asyncio.run(embedder.async_get_embedding("text"))
++    else:
++        embedder.get_embedding("text")
++
++    assert requested == ["api.openai.com"]
++    (span,) = span_exporter.get_finished_spans()
++    assert SERVER_ADDRESS not in span.attributes
 +    assert SERVER_PORT not in span.attributes
++    assert _duration_endpoints(metric_reader) == {(None, None)}
 +
 +
 +@pytest.mark.parametrize("asynchronous", [False, True])
@@ -450,9 +558,21 @@ index ed6f15aff7..5b9ee3c9c2 100644
 +
 +@pytest.mark.parametrize("asynchronous", [False, True])
 +@pytest.mark.parametrize("injected", [False, True])
++@pytest.mark.parametrize(
++    ("host", "address", "port"),
++    [
++        ("https://proxy.example.com:8443", "proxy.example.com", 8443),
++        ("localhost:11450", "localhost", 11450),
++        ("localhost", "localhost", 11434),
++    ],
++)
 +def test_ollama_embedder_server_address(
 +    instrument_agno,
 +    span_exporter,
++    host,
++    address,
++    port,
++    metric_reader,
 +    injected,
 +    asynchronous,
 +) -> None:
@@ -464,7 +584,7 @@ index ed6f15aff7..5b9ee3c9c2 100644
 +        return httpx.Response(200, json={"embeddings": [[0.1, 0.2]]})
 +
 +    proxy = {
-+        "host": "https://proxy.example.com:8443",
++        "host": host,
 +        "transport": httpx.MockTransport(_respond),
 +    }
 +    options: dict[str, Any] = {"client_kwargs": proxy}
@@ -483,10 +603,11 @@ index ed6f15aff7..5b9ee3c9c2 100644
 +    else:
 +        embedder.get_embedding("text")
 +
-+    assert requested == [("proxy.example.com", 8443)]
++    assert requested == [(address, port)]
 +    (span,) = span_exporter.get_finished_spans()
-+    assert span.attributes[SERVER_ADDRESS] == "proxy.example.com"
-+    assert span.attributes[SERVER_PORT] == 8443
++    assert span.attributes[SERVER_ADDRESS] == address
++    assert span.attributes[SERVER_PORT] == port
++    assert _duration_endpoints(metric_reader) == {(address, port)}
 +
 +
 +@pytest.mark.parametrize("asynchronous", [False, True])

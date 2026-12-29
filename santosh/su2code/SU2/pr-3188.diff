@@ -1,22 +1,5 @@
-From 664bf59e42d95977325939a7f2b870eca1e1f250 Mon Sep 17 00:00:00 2001
-From: wildwolf07 <padavalasantosh0@gmail.com>
-Date: Mon, 28 Dec 2026 20:59:58 +0000
-Subject: [PATCH] Fix the state from pressure and temperature of the van der
- Waals gas
-
-CVanDerWaalsGas::SetTDState_PT rejected compressibility factors above
-1.01 and kept the previous one, so the density did not match the
-requested pressure. It could also stop on a non-physical root or run out
-of iterations when starting from a dense state. Accept all physical roots
-and restart the iteration from the outer side of a root if needed, as in
-the Peng-Robinson model.
----
- SU2_CFD/src/fluid/CVanDerWaalsGas.cpp         | 43 +++++++++++++------
- UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp | 29 +++++++++++++
- 2 files changed, 60 insertions(+), 12 deletions(-)
-
 diff --git a/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp b/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp
-index 039fdf7..cdbdfdd 100644
+index 039fdf7df48..cdbdfddab59 100644
 --- a/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp
 +++ b/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp
 @@ -54,9 +54,9 @@ void CVanDerWaalsGas::SetTDState_rhoe(su2double rho, su2double e) {
@@ -83,7 +66,7 @@ index 039fdf7..cdbdfdd 100644
    Density = P / (Zed * Gas_Constant * T);
  
 diff --git a/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp b/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp
-index b8b83f3..479e15b 100644
+index b8b83f3c993..479e15b8bb4 100644
 --- a/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp
 +++ b/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp
 @@ -30,6 +30,7 @@
@@ -129,6 +112,3 @@ index b8b83f3..479e15b 100644
  TEST_CASE("Test case for data-driven fluid model") {
    std::stringstream config_options;
  
--- 
-2.53.0
-

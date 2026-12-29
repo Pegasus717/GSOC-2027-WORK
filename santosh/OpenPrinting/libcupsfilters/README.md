@@ -40,9 +40,18 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 
 ## [#621](https://github.com/OpenPrinting/libcupsfilters/pull/621): rgb: Use all samples of RGB profiles with any cube size
 
-- **Status:** Waiting for review (opened 2026-12-29)
+- **Status:** Merged (opened 2026-12-29, merged 2026-12-29)
 - **Problem:** RGB profiles lose most of their samples with 8 of 15 cube sizes
 - **Change:** The position of a sample in the cube is rounded to the nearest one.
 - **Tests:** New test fails without the change and passes with it.
 - **Branch and size:** into `master`, +79 -4 lines
 - **Code:** [pr-621.diff](pr-621.diff)
+
+## [#622](https://github.com/OpenPrinting/libcupsfilters/pull/622): raster: honor the printer’s IPP quality default when selecting color depth
+
+- **Status:** Merged (opened 2026-12-29, merged 2026-12-29)
+- **Problem:** The default print quality of the printer is ignored for the color depth
+- **Change:** The quality default is also read as an enum.
+- **Tests:** See the PR.
+- **Branch and size:** into `master`, +59 -0 lines
+- **Code:** [pr-622.diff](pr-622.diff)

@@ -145,9 +145,9 @@
   },
   "OpenPrinting/cups-browsed#139": {
     "title": "Only add the job presets of the cluster's own printers",
-    "status": "Waiting for review",
+    "status": "Merged",
     "opened": "2026-12-29",
-    "ended": "",
+    "ended": "2026-12-29",
     "base": "master",
     "lines": "+7 -1"
   },
@@ -161,10 +161,34 @@
   },
   "precice/micro-manager#331": {
     "title": "Fix growth factor of non-uniform decomposition for the axes after a minimum size",
-    "status": "Waiting for review",
+    "status": "Approved",
     "opened": "2026-12-29",
     "ended": "",
     "base": "develop",
     "lines": "+25 -3"
+  },
+  "kubescape/k8s-interface#206": {
+    "title": "fix(workloadinterface): list Secrets and ConfigMaps of init containers and projected volumes",
+    "status": "Changes requested",
+    "opened": "2026-12-28",
+    "ended": "",
+    "base": "main",
+    "lines": "+136 -8"
+  },
+  "kubescape/synchronizer#247": {
+    "title": "fix(utils): accept proxy URLs without a scheme or port",
+    "status": "Merged",
+    "opened": "2026-12-28",
+    "ended": "2026-12-28",
+    "base": "main",
+    "lines": "+50 -1"
+  },
+  "kubescape/go-git-url#57": {
+    "title": "fix(github): escape the branch and path in API URLs",
+    "status": "Changes requested",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "master",
+    "lines": "+46 -4"
   }
 }

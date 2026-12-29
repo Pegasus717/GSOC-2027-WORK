@@ -6,34 +6,113 @@ index 000000000..4b665d3fe
 @@ -0,0 +1 @@
 +Set `server.address` and `server.port` on chat and text completion spans for OpenAI and Anthropic models.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py
-index a8fb9630c..667edbbd1 100644
+index a8fb9630c..aec3c7a92 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py
-@@ -29,6 +29,9 @@
+@@ -29,6 +29,10 @@
  from opentelemetry.instrumentation.genai.langchain.invocation_manager import (
      _InvocationManager,
  )
 +from opentelemetry.instrumentation.genai.langchain.utils import (
-+    wrap_model_dump,
++    current_model_endpoint,
++    model_endpoint,
 +)
  from opentelemetry.instrumentation.utils import unwrap
  
  __all__ = ["_ExecutionContext"]
-@@ -246,6 +249,14 @@ def _patch(
+@@ -245,7 +249,49 @@ def _patch(
+                 library,
              )
  
++    @staticmethod
++    def _wrap_generate(original: Callable[..., Any]) -> Callable[..., Any]:
++        @wraps(original)
++        def sync(
++            wrapped: Callable[..., Any],
++            instance: Any,
++            args: tuple[Any, ...],
++            kwargs: dict[str, Any],
++        ) -> Any:
++            token = current_model_endpoint.set(model_endpoint(instance, False))
++            try:
++                return wrapped(*args, **kwargs)
++            finally:
++                current_model_endpoint.reset(token)
++
++        @wraps(original)
++        async def asynchronous(
++            wrapped: Callable[..., Any],
++            instance: Any,
++            args: tuple[Any, ...],
++            kwargs: dict[str, Any],
++        ) -> Any:
++            token = current_model_endpoint.set(model_endpoint(instance, True))
++            try:
++                return await wrapped(*args, **kwargs)
++            finally:
++                current_model_endpoint.reset(token)
++
++        return asynchronous if iscoroutinefunction(original) else sync
++
      def instrument(self) -> None:
-+        for module in ("chat_models", "llms"):
-+            self._patch(
-+                f"langchain_core.language_models.{module}",
-+                None,
-+                "dumpd",
-+                lambda _original: wrap_model_dump,
-+            )
++        for module, cls in (
++            ("chat_models", "BaseChatModel"),
++            ("llms", "BaseLLM"),
++        ):
++            for method in ("generate", "agenerate"):
++                self._patch(
++                    f"langchain_core.language_models.{module}",
++                    cls,
++                    method,
++                    self._wrap_generate,
++                )
 +
          for module_name, class_name, method in _METHODS:
              self._patch(module_name, class_name, method, self._wrap)
  
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py
+index 0bae5c543..3dafb8c16 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py
+@@ -35,6 +35,10 @@
+ from opentelemetry.instrumentation.genai.langchain.invocation_manager import (
+     _InvocationManager,
+ )
++from opentelemetry.instrumentation.genai.langchain.utils import (
++    current_model_endpoint,
++    model_endpoint,
++)
+ from opentelemetry.util.genai.stream import (
+     AsyncStreamWrapper,
+     SyncStreamWrapper,
+@@ -64,6 +68,7 @@ def __init__(
+         self.invocations = invocations
+         self.context: Context | None = None
+         self.on_error = on_error
++        self.endpoint: tuple[str | None, int | None] | None = None
+ 
+     @contextmanager
+     def activate(self) -> Iterator[None]:
+@@ -72,6 +77,11 @@ def activate(self) -> Iterator[None]:
+                 _RunActivation(self, stack, _current_task())
+             )
+             stack.callback(_active_run.reset, token)
++            if self.endpoint is not None:
++                stack.callback(
++                    current_model_endpoint.reset,
++                    current_model_endpoint.set(self.endpoint),
++                )
+             # A stream read inside an enclosing read of the same run tree
+             # already has this context current.
+             if self.context is not None and get_current() is not self.context:
+@@ -267,6 +277,7 @@ def wrapper(
+         kwargs: dict[str, Any],
+     ) -> Any:
+         scope = _RunScope(None, invocations)
++        scope.endpoint = model_endpoint(instance, asynchronous)
+         bound = parameters.bind(instance, *args, **kwargs)
+ 
+         def start() -> Any:
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
 index 9cd70b382..9920bb45c 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
@@ -66,21 +145,20 @@ index 9cd70b382..9920bb45c 100644
              conversation_id=_conversation_id(metadata),
              _attach_to_context=False,
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py
-index 308dfd5fc..851733558 100644
+index 308dfd5fc..6b5a143f1 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py
-@@ -6,8 +6,9 @@
- 
+@@ -7,7 +7,9 @@
  import json
  import re
--from collections.abc import Iterable, Mapping, Sequence
-+from collections.abc import Callable, Iterable, Mapping, Sequence
+ from collections.abc import Iterable, Mapping, Sequence
++from contextvars import ContextVar
  from typing import Any, TypeGuard, cast
 +from urllib.parse import urlsplit
  
  from langchain_core.messages import (
      AIMessage,
-@@ -88,6 +89,72 @@ def normalize_provider(metadata: dict[str, Any] | None) -> str | None:
+@@ -88,6 +90,64 @@ def normalize_provider(metadata: dict[str, Any] | None) -> str | None:
      return _PROVIDER_NAME_OVERRIDES.get(raw, raw)
  
  
@@ -90,46 +168,38 @@ index 308dfd5fc..851733558 100644
 +_DEFAULT_PORTS = {"http": 80, "https": 443}
 +
 +
-+class _SerializedModel(dict[str, Any]):
-+    # Keep endpoint data out of the mapping shared with other callbacks.
-+    endpoint: tuple[str | None, int | None]
++# Callbacks get a cached serialization, which can predate instrumentation and
++# does not distinguish the clients used for synchronous and asynchronous calls.
++current_model_endpoint: ContextVar[tuple[str | None, int | None] | None] = (
++    ContextVar("otel_langchain_model_endpoint", default=None)
++)
 +
 +
-+def wrap_model_dump(
-+    wrapped: Callable[..., dict[str, Any]],
-+    instance: None,
-+    args: tuple[Any, ...],
-+    kwargs: dict[str, Any],
-+) -> dict[str, Any]:
-+    serialized = wrapped(*args, **kwargs)
-+    if (
-+        not args
-+        or type(args[0]).__name__ not in _OPENAI_MODEL_CLASSES
-+        or not type(args[0]).__module__.startswith("langchain_openai.")
-+    ):
-+        return serialized
++def model_endpoint(
++    model: Any, asynchronous: bool
++) -> tuple[str | None, int | None] | None:
++    if type(model).__name__ not in _OPENAI_MODEL_CLASSES or not type(
++        model
++    ).__module__.startswith("langchain_openai."):
++        return None
 +
-+    # The SDK resolves OPENAI_BASE_URL at client creation. LangChain omits
-+    # this value from the constructor arguments passed to callbacks.
-+    model = args[0]
-+    client = getattr(model, "root_client", None)
-+    if client is None:
-+        client = getattr(getattr(model, "client", None), "_client", None)
++    resource = getattr(
++        model, "async_client" if asynchronous else "client", None
++    )
++    client = getattr(resource, "_client", None)
 +    base_url = getattr(client, "base_url", None)
 +    if base_url is None:
-+        return serialized
-+
-+    result = _SerializedModel(serialized)
-+    result.endpoint = _parse_server_url(str(base_url))
-+    return result
++        return None
++    return _parse_server_url(str(base_url))
 +
 +
 +def resolve_server_address_and_port(
 +    serialized: Mapping[str, Any],
 +) -> tuple[str | None, int | None]:
 +    """Return the ``server.address`` and ``server.port`` of a serialized model."""
-+    if isinstance(serialized, _SerializedModel):
-+        return serialized.endpoint
++    endpoint = current_model_endpoint.get()
++    if endpoint is not None:
++        return endpoint
 +
 +    kwargs: Mapping[str, Any] = serialized.get("kwargs") or {}
 +    for key in _ENDPOINT_KWARGS:
@@ -145,8 +215,8 @@ index 308dfd5fc..851733558 100644
 +        port = parsed.port
 +    except ValueError:
 +        return None, None
-+    if port == _DEFAULT_PORTS.get(parsed.scheme):
-+        port = None
++    if port is None:
++        port = _DEFAULT_PORTS.get(parsed.scheme)
 +    return parsed.hostname, port
 +
 +
@@ -558,18 +628,10 @@ index aac72c284..3da97597c 100644
          TextCompletionScenario(),
          TextCompletionStreamingScenario(),
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
-index 34a65a9dc..70cc362bf 100644
+index 34a65a9dc..d68a20ce8 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
-@@ -13,6 +13,7 @@
- from langchain_core.language_models.fake_chat_models import (
-     FakeMessagesListChatModel,
- )
-+from langchain_core.load import dumpd
- from langchain_core.messages import (
-     AIMessage,
-     AIMessageChunk,
-@@ -24,13 +25,14 @@
+@@ -24,13 +24,14 @@
  from langchain_core.outputs import ChatGenerationChunk
  from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
  from langchain_core.tools import tool
@@ -585,7 +647,7 @@ index 34a65a9dc..70cc362bf 100644
      to_input_messages,
  )
  from opentelemetry.sdk.trace import ReadableSpan
-@@ -38,7 +40,10 @@
+@@ -38,7 +39,10 @@
      event_attributes as EventAttributes,
  )
  from opentelemetry.semconv._incubating.attributes import gen_ai_attributes
@@ -597,37 +659,40 @@ index 34a65a9dc..70cc362bf 100644
  from opentelemetry.test_util_genai.instrumentor import instrument
  from opentelemetry.util.genai.types import TextPart
  
-@@ -1691,7 +1696,8 @@ def assert_duration_metric_attributes(attributes, parent_span):
+@@ -1691,7 +1695,9 @@ def assert_duration_metric_attributes(attributes, parent_span):
      # Older langchain-openai doesn't surface the response service tier.
      service_tier = parent_span.attributes.get("gen_ai.response.service_tier")
      assert attributes.get("gen_ai.response.service_tier") == service_tier
 -    assert len(attributes) == (4 if service_tier is None else 5)
-+    assert len(attributes) == (5 if service_tier is None else 6)
++    assert len(attributes) == (6 if service_tier is None else 7)
 +    assert attributes[server_attributes.SERVER_ADDRESS] == "api.openai.com"
++    assert attributes[server_attributes.SERVER_PORT] == 443
      assert attributes.get(gen_ai_attributes.GEN_AI_PROVIDER_NAME) == "openai"
      assert (
          attributes.get(gen_ai_attributes.GEN_AI_OPERATION_NAME)
-@@ -1723,7 +1729,8 @@ def assert_duration_metric_when_error(metric, parent_span):
+@@ -1723,7 +1729,9 @@ def assert_duration_metric_when_error(metric, parent_span):
  
  
  def assert_duration_metric_attributes_when_error(attributes, parent_span):
 -    assert len(attributes) == 4
-+    assert len(attributes) == 5
++    assert len(attributes) == 6
 +    assert attributes[server_attributes.SERVER_ADDRESS] == "api.openai.com"
++    assert attributes[server_attributes.SERVER_PORT] == 443
      assert (
          attributes[error_attributes.ERROR_TYPE]
          == parent_span.attributes[error_attributes.ERROR_TYPE]
-@@ -1757,7 +1764,8 @@ def assert_token_usage_metric(metric, parent_span):
+@@ -1757,7 +1765,9 @@ def assert_token_usage_metric(metric, parent_span):
  def assert_token_usage_metric_attributes(attributes, parent_span):
      service_tier = parent_span.attributes.get("gen_ai.response.service_tier")
      assert attributes.get("gen_ai.response.service_tier") == service_tier
 -    assert len(attributes) == (4 if service_tier is None else 5)
-+    assert len(attributes) == (5 if service_tier is None else 6)
++    assert len(attributes) == (6 if service_tier is None else 7)
 +    assert attributes[server_attributes.SERVER_ADDRESS] == "api.openai.com"
++    assert attributes[server_attributes.SERVER_PORT] == 443
      assert attributes.get(gen_ai_attributes.GEN_AI_PROVIDER_NAME) == "openai"
      assert (
          attributes.get(gen_ai_attributes.GEN_AI_OPERATION_NAME)
-@@ -2360,3 +2368,129 @@ def _get_ls_params(self, stop=None, **kwargs):
+@@ -2360,3 +2370,144 @@ def _get_ls_params(self, stop=None, **kwargs):
          span.attributes.get(gen_ai_attributes.GEN_AI_PROVIDER_NAME)
          == "mistral"
      )
@@ -653,7 +718,7 @@ index 34a65a9dc..70cc362bf 100644
 +            {},
 +            {"OPENAI_API_BASE": "http://api-base.example.com:80/v1"},
 +            "api-base.example.com",
-+            None,
++            80,
 +            id="openai-OPENAI_API_BASE",
 +        ),
 +        pytest.param(
@@ -665,10 +730,10 @@ index 34a65a9dc..70cc362bf 100644
 +            id="openai-OPENAI_BASE_URL",
 +        ),
 +        pytest.param(
-+            ChatOpenAI, {}, {}, "api.openai.com", None, id="openai-default"
++            ChatOpenAI, {}, {}, "api.openai.com", 443, id="openai-default"
 +        ),
 +        pytest.param(
-+            OpenAI, {}, {}, "api.openai.com", None, id="openai-text-default"
++            OpenAI, {}, {}, "api.openai.com", 443, id="openai-text-default"
 +        ),
 +        pytest.param(
 +            ChatAnthropic,
@@ -683,7 +748,7 @@ index 34a65a9dc..70cc362bf 100644
 +            {},
 +            {},
 +            "api.anthropic.com",
-+            None,
++            443,
 +            id="anthropic-default",
 +        ),
 +    ],
@@ -720,19 +785,34 @@ index 34a65a9dc..70cc362bf 100644
 +
 +@pytest.mark.parametrize("model_class", [ChatOpenAI, OpenAI])
 +def test_server_address_uses_initialized_client(
-+    span_exporter, start_instrumentation, monkeypatch, model_class
++    span_exporter,
++    tracer_provider,
++    meter_provider,
++    logger_provider,
++    monkeypatch,
++    model_class,
 +):
 +    monkeypatch.delenv("OPENAI_API_BASE", raising=False)
 +    monkeypatch.setenv("OPENAI_BASE_URL", "https://proxy.example.com:8443/v1")
 +    model = model_class(model="test-model", api_key="test")
-+    monkeypatch.setenv("OPENAI_BASE_URL", "https://other.example.com/v1")
 +    monkeypatch.setattr(model_class, "_generate", _raise_connection_error)
 +
++    # Invoke once before instrumentation so LangChain caches its serialization.
 +    with pytest.raises(ConnectionError):
 +        model.invoke("hi")
 +
-+    # Other callbacks receive the original serialized fields.
-+    assert model._serialized == dumpd(model)
++    monkeypatch.setenv("OPENAI_BASE_URL", "https://other.example.com/v1")
++    with (
++        instrument(
++            LangChainInstrumentor(),
++            tracer_provider=tracer_provider,
++            meter_provider=meter_provider,
++            logger_provider=logger_provider,
++        ),
++        pytest.raises(ConnectionError),
++    ):
++        model.invoke("hi")
++
 +    (span,) = span_exporter.get_finished_spans()
 +    assert (
 +        span.attributes[server_attributes.SERVER_ADDRESS]
@@ -758,7 +838,7 @@ index 34a65a9dc..70cc362bf 100644
 +
 +    assert resolve_server_address_and_port(serialized) == (None, None)
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
-index 989385103..759f90a44 100644
+index 989385103..b8f7237f8 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
 @@ -33,9 +33,13 @@
@@ -791,7 +871,7 @@ index 989385103..759f90a44 100644
      )
  
  
-@@ -825,3 +830,74 @@ def attach(ctx: context.Context) -> object:
+@@ -825,3 +830,91 @@ def attach(ctx: context.Context) -> object:
      assert attached
      assert not any(attached)
      _assert_no_runs()
@@ -808,7 +888,18 @@ index 989385103..759f90a44 100644
 +    asynchronous: bool,
 +    streaming: bool,
 +) -> None:
-+    model = make_model(clients, base_url="https://proxy.example.com:8443/v1")
++    sdk = openai.AsyncOpenAI(
++        api_key="test",
++        http_client=clients.ahttp,
++        base_url="https://async.example.com:9443/v1",
++    )
++    model = make_model(
++        clients,
++        base_url="https://proxy.example.com:8443/v1",
++        async_client=sdk.chat.completions
++        if make_model is _model
++        else sdk.completions,
++    )
 +    if streaming:
 +        if asynchronous:
 +            assert [chunk async for chunk in model.astream("hello")]
@@ -819,12 +910,18 @@ index 989385103..759f90a44 100644
 +
 +    (model_span,) = _spans(span_exporter, _LC_SCOPE)
 +    assert model_span.status.status_code == StatusCode.UNSET
++    request = clients.requests[-1]
++    assert request.url.host == (
++        "async.example.com" if asynchronous else "proxy.example.com"
++    )
 +    assert (
 +        model_span.attributes[server_attributes.SERVER_ADDRESS]
-+        == "proxy.example.com"
++        == request.url.host
 +    )
-+    assert model_span.attributes[server_attributes.SERVER_PORT] == 8443
-+    assert clients.requests
++    assert (
++        model_span.attributes[server_attributes.SERVER_PORT]
++        == request.url.port
++    )
 +
 +
 +@pytest.mark.asyncio

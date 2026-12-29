@@ -20,3 +20,30 @@ Organization: MERL · Contributor: Santosh ([wildwolf07](https://github.com/wild
 - **Tests:** See the PR.
 - **Branch and size:** into `main`, +63 -9 lines
 - **Code:** [pr-76.diff](pr-76.diff)
+
+## [#81](https://github.com/merledu/rv-sparse/pull/81): bench: include the baseline when running --kernels autovec
+
+- **Status:** Waiting for review (opened 2026-12-29)
+- **Problem:** Filtered benchmark runs have no baseline
+- **Change:** The baseline is included with `--kernels`.
+- **Tests:** See the PR.
+- **Branch and size:** into `main`, +20 -13 lines
+- **Code:** [pr-81.diff](pr-81.diff)
+
+## [#82](https://github.com/merledu/rv-sparse/pull/82): bench: handle filtered sweeps in the speedup plots
+
+- **Status:** Waiting for review (opened 2026-12-29)
+- **Problem:** Plots crash on filtered benchmark results
+- **Change:** Missing kernels are handled.
+- **Tests:** See the PR.
+- **Branch and size:** into `main`, +84 -28 lines
+- **Code:** [pr-82.diff](pr-82.diff)
+
+## [#83](https://github.com/merledu/rv-sparse/pull/83): bench: validate and run the matrix requested by ONLY_MTX
+
+- **Status:** Waiting for review (opened 2026-12-29)
+- **Problem:** `ONLY_MTX` checks a different matrix
+- **Change:** The requested matrix is checked and used.
+- **Tests:** See the PR.
+- **Branch and size:** into `main`, +22 -13 lines
+- **Code:** [pr-83.diff](pr-83.diff)

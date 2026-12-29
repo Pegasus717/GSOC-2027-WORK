@@ -32,3 +32,13 @@
 - 2026-12-29: [su2code/SU2#3180](https://github.com/su2code/SU2/pull/3180): Waiting for review → Approved
 - 2026-12-29: [OpenPrinting/libcupsfilters#621](https://github.com/OpenPrinting/libcupsfilters/pull/621): new → Waiting for review
 - 2026-12-29: [AIDASoft/DD4hep#1776](https://github.com/AIDASoft/DD4hep/pull/1776): new → Waiting for review
+- 2026-12-29: [su2code/SU2#3180](https://github.com/su2code/SU2/pull/3180): Approved → Merged
+- 2026-12-29: [OpenPrinting/libcupsfilters#621](https://github.com/OpenPrinting/libcupsfilters/pull/621): Waiting for review → Merged
+- 2026-12-29: [OpenPrinting/libcupsfilters#622](https://github.com/OpenPrinting/libcupsfilters/pull/622): new → Merged
+- 2026-12-29: [OpenPrinting/libppd#182](https://github.com/OpenPrinting/libppd/pull/182): new → Merged
+- 2026-12-29: [OpenPrinting/libppd#183](https://github.com/OpenPrinting/libppd/pull/183): new → Merged
+- 2026-12-29: [OpenPrinting/libppd#184](https://github.com/OpenPrinting/libppd/pull/184): new → Merged
+- 2026-12-29: [merledu/rv-sparse#81](https://github.com/merledu/rv-sparse/pull/81): new → Waiting for review
+- 2026-12-29: [merledu/rv-sparse#82](https://github.com/merledu/rv-sparse/pull/82): new → Waiting for review
+- 2026-12-29: [merledu/rv-sparse#83](https://github.com/merledu/rv-sparse/pull/83): new → Waiting for review
+- 2026-12-29: [su2code/SU2#3188](https://github.com/su2code/SU2/pull/3188): new → Waiting for review

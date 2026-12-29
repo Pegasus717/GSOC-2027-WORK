@@ -1,0 +1,84 @@
+diff --git a/utils/http_proxy.go b/utils/http_proxy.go
+index 16d9bdd..c08e437 100644
+--- a/utils/http_proxy.go
++++ b/utils/http_proxy.go
+@@ -11,6 +11,7 @@ import (
+ 	"net/http"
+ 	"net/url"
+ 	"os"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/kubescape/go-logger"
+@@ -139,6 +140,23 @@ func init() {
+ 	proxy.RegisterDialerType("https", newHTTPProxy)
+ }
+ 
++// parseProxyURL parses the value of a proxy environment variable. Like net/http,
++// it accepts a value without a scheme ("proxy.example.com:3128") as an HTTP proxy,
++// and it uses port 80 for an HTTP proxy without a port.
++func parseProxyURL(value string) (*url.URL, error) {
++	if !strings.Contains(value, "://") {
++		value = "http://" + value
++	}
++	uri, err := url.Parse(value)
++	if err != nil {
++		return nil, err
++	}
++	if uri.Scheme == "http" && uri.Port() == "" {
++		uri.Host = net.JoinHostPort(uri.Hostname(), "80")
++	}
++	return uri, nil
++}
++
+ // GetDialer returns a net.DialContext function that uses a proxy if necessary.
+ // HTTP_PROXY and HTTPS_PROXY are used to determine the proxy to use.
+ // NO_PROXY is currently ignored.
+@@ -148,7 +166,7 @@ func GetDialer() func(context.Context, string, string) (net.Conn, error) {
+ 	envVars := []string{"HTTP_PROXY", "HTTPS_PROXY"}
+ 	for _, envVar := range envVars {
+ 		if httpProxy := os.Getenv(envVar); httpProxy != "" {
+-			uri, err := url.Parse(httpProxy)
++			uri, err := parseProxyURL(httpProxy)
+ 			if err != nil {
+ 				logger.L().Fatal("failed to parse proxy URI", helpers.Error(err))
+ 			}
+diff --git a/utils/http_proxy_test.go b/utils/http_proxy_test.go
+index 5869946..f7576bb 100644
+--- a/utils/http_proxy_test.go
++++ b/utils/http_proxy_test.go
+@@ -140,3 +140,34 @@ func TestProxyConnectionOutlivesDialContext(t *testing.T) {
+ 	require.NoError(t, err)
+ 	require.Equal(t, "ok", string(body))
+ }
++
++func TestParseProxyURL(t *testing.T) {
++	tests := []struct {
++		value string
++		want  string
++	}{
++		{"http://proxy.example.com:3128", "http://proxy.example.com:3128"},
++		{"http://proxy.example.com", "http://proxy.example.com:80"},
++		{"http://user:pass@proxy.example.com", "http://user:pass@proxy.example.com:80"},
++		{"http://[2001:db8::1]", "http://[2001:db8::1]:80"},
++		{"proxy.example.com:3128", "http://proxy.example.com:3128"},
++		{"proxy.example.com", "http://proxy.example.com:80"},
++		{"10.0.0.1:3128", "http://10.0.0.1:3128"},
++		{"https://proxy.example.com:3128", "https://proxy.example.com:3128"},
++		{"socks5://proxy.example.com:1080", "socks5://proxy.example.com:1080"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.value, func(t *testing.T) {
++			got, err := parseProxyURL(tt.value)
++			require.NoError(t, err)
++			require.Equal(t, tt.want, got.String())
++		})
++	}
++}
++
++func TestParseProxyURLInvalid(t *testing.T) {
++	for _, value := range []string{"http://proxy.example.com:port", "proxy.example.com:port"} {
++		_, err := parseProxyURL(value)
++		require.Error(t, err, value)
++	}
++}
