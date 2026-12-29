@@ -13,10 +13,10 @@ Organization: SU2 · Contributor: Santosh ([wildwolf07](https://github.com/wildw
 
 ## [#3180](https://github.com/su2code/SU2/pull/3180): Fix NaN in two-knot cubic splines with first-derivative boundaries
 
-- **Status:** Waiting for review (opened 2026-12-28)
+- **Status:** Approved (opened 2026-12-28)
 - **Problem:** Splines with two points give NaN if a slope is set at the end
 - **Change:** The width at each end is computed from its two points.
 - **Tests:** The interpolation unit tests pass. The full solver tests were not run.
-- **Next step:** SU2 allows one open PR per person, so the next fix waits for this one.
+- **Next step:** Approved. Wait for the merge, then open the next SU2 fix
 - **Branch and size:** into `develop`, +20 -6 lines
 - **Code:** [pr-3180.diff](pr-3180.diff)

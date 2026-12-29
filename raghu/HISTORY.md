@@ -8,3 +8,5 @@
 - 2026-12-28: [OpenPrinting/cups-filters#901](https://github.com/OpenPrinting/cups-filters/pull/901): new → Waiting for review
 - 2026-12-28: [sciops-org/makim#250](https://github.com/sciops-org/makim/pull/250): new → Waiting for review
 - 2026-12-28: [sciops-org/makim#251](https://github.com/sciops-org/makim/pull/251): new → Waiting for review
+- 2026-12-29: [OpenPrinting/cups-filters#900](https://github.com/OpenPrinting/cups-filters/pull/900): Waiting for review → Merged
+- 2026-12-29: [OpenPrinting/cups-filters#901](https://github.com/OpenPrinting/cups-filters/pull/901): Waiting for review → Approved

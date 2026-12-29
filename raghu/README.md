@@ -5,11 +5,11 @@ GitHub: [Pegasus717](https://github.com/Pegasus717)
 ## Pull requests
 
 <!-- status start -->
-Last checked: 2026-12-28
+Last checked: 2026-12-29
 
-| Merged | In discussion | Waiting for review | Closed | Total |
-|---|---|---|---|---|
-| 6 | 3 | 8 | 1 | 18 |
+| Merged | Approved | In discussion | Waiting for review | Closed | Total |
+|---|---|---|---|---|---|
+| 7 | 1 | 3 | 6 | 1 | 18 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -27,8 +27,8 @@ Last checked: 2026-12-28
 | Open Science Labs | [sciops-org/makim](sciops-org/makim/) | [#250](https://github.com/sciops-org/makim/pull/250) | Variables in the arguments of a hook are not filled in | Waiting for review | 2026-12-28 |  |
 | Open Science Labs | [sciops-org/makim](sciops-org/makim/) | [#251](https://github.com/sciops-org/makim/pull/251) | Failed remote tasks can be reported as successful | Waiting for review | 2026-12-28 |  |
 | OpenKruise | [openkruise/kruise](openkruise/kruise/) | [#2744](https://github.com/openkruise/kruise/pull/2744) | Volume expansion is accepted when the storage class does not allow it | Waiting for review | 2026-12-22 |  |
-| OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#900](https://github.com/OpenPrinting/cups-filters/pull/900) | RGB pages are rejected with the HP DesignJet PPDs | Waiting for review | 2026-12-28 |  |
-| OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#901](https://github.com/OpenPrinting/cups-filters/pull/901) | Fully black rows are not printed for 8-bit W and RGB data | Waiting for review | 2026-12-28 |  |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#900](https://github.com/OpenPrinting/cups-filters/pull/900) | RGB pages are rejected with the HP DesignJet PPDs | Merged | 2026-12-28 | 2026-12-28 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#901](https://github.com/OpenPrinting/cups-filters/pull/901) | Fully black rows are not printed for 8-bit W and RGB data | Approved | 2026-12-28 |  |
 | RISC-V | [riscv/riscv-unified-db](riscv/riscv-unified-db/) | [#3028](https://github.com/riscv/riscv-unified-db/pull/3028) | Access checks for two `mstateen0`/`hstateen0` bits are missing | In discussion | 2026-12-18 |  |
 | SageMath | [sagemath/sage](sagemath/sage/) | [#43452](https://github.com/sagemath/sage/pull/43452) | A labelled Dyck word cannot be turned back into a parking function | Waiting for review | 2026-12-27 |  |
 <!-- status end -->
@@ -37,6 +37,7 @@ Last checked: 2026-12-28
 
 <!-- todo start -->
 - [ ] [gprMax/gprMax#1185](https://github.com/gprMax/gprMax/pull/1185): Add the "Readiness for review" checklist to the description. Open no other gprMax PR until this one is closed (project rule)
+- [ ] [OpenPrinting/cups-filters#901](https://github.com/OpenPrinting/cups-filters/pull/901): Add sRGB and AdobeRGB, and move the test into test-rastertopclx-dot-planes.c with an RGB case, as the review asks
 <!-- todo end -->
 - [ ] Read each patch and be able to explain it
 - [ ] Choose two or three organizations to stay with, and introduce yourself there

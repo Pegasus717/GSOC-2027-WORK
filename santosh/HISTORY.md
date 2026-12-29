@@ -24,3 +24,9 @@
 - 2026-12-28: [OpenPrinting/libppd#179](https://github.com/OpenPrinting/libppd/pull/179): new → Waiting for review
 - 2026-12-28: [su2code/SU2#3180](https://github.com/su2code/SU2/pull/3180): new → Waiting for review
 - 2026-12-28: [merledu/rv-sparse#76](https://github.com/merledu/rv-sparse/pull/76): new → Waiting for review
+- 2026-12-29: [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Waiting for review → In discussion
+- 2026-12-29: [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Waiting for review → In discussion
+- 2026-12-29: [OpenPrinting/libcupsfilters#613](https://github.com/OpenPrinting/libcupsfilters/pull/613): Waiting for review → Merged
+- 2026-12-29: [OpenPrinting/libcupsfilters#614](https://github.com/OpenPrinting/libcupsfilters/pull/614): Waiting for review → Approved
+- 2026-12-29: [OpenPrinting/libppd#179](https://github.com/OpenPrinting/libppd/pull/179): Waiting for review → Merged
+- 2026-12-29: [su2code/SU2#3180](https://github.com/su2code/SU2/pull/3180): Waiting for review → Approved

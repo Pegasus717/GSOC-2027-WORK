@@ -166,7 +166,7 @@
     "summary": "agno embeddings spans have no server address",
     "change": "The address and port are read from the client or its base URL.",
     "tests": "agno tests, type check and conformance tests pass.",
-    "next": "Answer the 2 open review comments. The code changes are already pushed",
+    "next": "Answer the 3 review comments of 28 December: HTTPX base URL, server.port, Ollama host without a scheme",
     "issue": "open-telemetry/opentelemetry-python-genai#1371"
   },
   {
@@ -176,7 +176,7 @@
     "summary": "Chat Completions spans have no `openai.api.type`",
     "change": "The attribute is set in four instrumentations.",
     "tests": "Tests for the four packages, type check and conformance tests were run. Some unrelated tests fail on Windows.",
-    "next": "Answer the 4 open review comments, and open an issue for re-recording the generated test recordings",
+    "next": "Answer the open Copilot review comments, as a reviewer asked",
     "issue": "open-telemetry/opentelemetry-python-genai#1366"
   },
   {
@@ -186,7 +186,7 @@
     "summary": "LangChain spans have no server address",
     "change": "The address and port are set for OpenAI and Anthropic models.",
     "tests": "langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.",
-    "next": "Answer the 2 open review comments, and open an issue for re-recording the generated test recording",
+    "next": "Answer the 3 review comments of 28 December: serialization cache, async client URL, server.port",
     "issue": "open-telemetry/opentelemetry-python-genai#1372"
   },
   {
@@ -306,7 +306,7 @@
     "summary": "CMYK images get a gray background when a density below 1.0 is set",
     "change": "The density is applied to the ink instead of the luminance.",
     "tests": "New test fails without the fix. `make check`: 81 pass, 2 skipped, 6 fail with and without the change on the local machine.",
-    "next": "",
+    "next": "Approved twice. Reviewers suggest moving the test into test-cmyk-api.c and adding colored values",
     "issue": ""
   },
   {
@@ -366,7 +366,7 @@
     "summary": "Splines with two points give NaN if a slope is set at the end",
     "change": "The width at each end is computed from its two points.",
     "tests": "The interpolation unit tests pass. The full solver tests were not run.",
-    "next": "SU2 allows one open PR per person, so the next fix waits for this one.",
+    "next": "Approved. Wait for the merge, then open the next SU2 fix",
     "issue": ""
   },
   {

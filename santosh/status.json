@@ -129,7 +129,7 @@
   },
   "open-telemetry/opentelemetry-python-genai#1382": {
     "title": "fix(agno): set server.address on embeddings spans",
-    "status": "Waiting for review",
+    "status": "In discussion",
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
@@ -145,7 +145,7 @@
   },
   "open-telemetry/opentelemetry-python-genai#1384": {
     "title": "fix(langchain): set server.address on chat and completion spans",
-    "status": "Waiting for review",
+    "status": "In discussion",
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
@@ -233,15 +233,15 @@
   },
   "OpenPrinting/libcupsfilters#613": {
     "title": "pdftoraster: Write all bands of a line at once in banded output",
-    "status": "Waiting for review",
+    "status": "Merged",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-28",
     "base": "master",
     "lines": "+36 -16"
   },
   "OpenPrinting/libcupsfilters#614": {
     "title": "image-colorspace: Fix density in cfImageCMYKToWhite()",
-    "status": "Waiting for review",
+    "status": "Approved",
     "opened": "2026-12-28",
     "ended": "",
     "base": "master",
@@ -281,15 +281,15 @@
   },
   "OpenPrinting/libppd#179": {
     "title": "Fix ppdRGBLoad when the selected profile is followed by other headers",
-    "status": "Waiting for review",
+    "status": "Merged",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-28",
     "base": "master",
     "lines": "+11 -18"
   },
   "su2code/SU2#3180": {
     "title": "Fix NaN in two-knot cubic splines with first-derivative boundaries",
-    "status": "Waiting for review",
+    "status": "Approved",
     "opened": "2026-12-28",
     "ended": "",
     "base": "develop",

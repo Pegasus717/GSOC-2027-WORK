@@ -13,7 +13,7 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 
 ## [#179](https://github.com/OpenPrinting/libppd/pull/179): Fix ppdRGBLoad when the selected profile is followed by other headers
 
-- **Status:** Waiting for review (opened 2026-12-28)
+- **Status:** Merged (opened 2026-12-28, merged 2026-12-28)
 - **Problem:** RGB profiles are not found if other profiles follow in the PPD
 - **Change:** The first sample is looked up from the start of the PPD.
 - **Tests:** See the PR.

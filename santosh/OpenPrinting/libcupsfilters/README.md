@@ -22,7 +22,7 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 
 ## [#613](https://github.com/OpenPrinting/libcupsfilters/pull/613): pdftoraster: Write all bands of a line at once in banded output
 
-- **Status:** Waiting for review (opened 2026-12-28)
+- **Status:** Merged (opened 2026-12-28, merged 2026-12-28)
 - **Problem:** Banded raster output from `pdftoraster` is corrupt
 - **Change:** All bands of a line are collected and written as one line.
 - **Tests:** New banded RGB and CMYK cases fail without the fix. `make check`: 80 pass, 2 skipped, 6 fail with and without the change on the local machine.
@@ -31,9 +31,10 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 
 ## [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614): image-colorspace: Fix density in cfImageCMYKToWhite()
 
-- **Status:** Waiting for review (opened 2026-12-28)
+- **Status:** Approved (opened 2026-12-28)
 - **Problem:** CMYK images get a gray background when a density below 1.0 is set
 - **Change:** The density is applied to the ink instead of the luminance.
 - **Tests:** New test fails without the fix. `make check`: 81 pass, 2 skipped, 6 fail with and without the change on the local machine.
+- **Next step:** Approved twice. Reviewers suggest moving the test into test-cmyk-api.c and adding colored values
 - **Branch and size:** into `master`, +71 -2 lines
 - **Code:** [pr-614.diff](pr-614.diff)
