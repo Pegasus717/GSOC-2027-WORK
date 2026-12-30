@@ -63,5 +63,5 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 - **Change:** Grayscale is kept when the printer supports it.
 - **Tests:** See the PR.
 - **Next step:** Fix the CodeQL finding, as the maintainer asked
-- **Branch and size:** into `master`, +47 -28 lines
+- **Branch and size:** into `master`, +49 -28 lines
 - **Code:** [pr-628.diff](pr-628.diff)

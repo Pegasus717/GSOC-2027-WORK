@@ -6,10 +6,10 @@ index 0000000000..0b6f2daa24
 @@ -0,0 +1 @@
 +Set `openai.api.type` on spans for the OpenAI Chat Completions and Responses APIs.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
-index 96e6c7e5c0..2caf37b204 100644
+index 1cc66b07e6..0af22ea0d1 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
-@@ -83,6 +83,7 @@
+@@ -89,6 +89,7 @@
      record_model_token_usage,
      resolve_embedder_provider,
      resolve_model_provider,
@@ -17,7 +17,7 @@ index 96e6c7e5c0..2caf37b204 100644
      safe_float,
      safe_int,
  )
-@@ -93,6 +94,9 @@
+@@ -99,6 +100,9 @@
  from opentelemetry.semconv._incubating.attributes.error_attributes import (
      ErrorTypeValues,
  )
@@ -27,10 +27,10 @@ index 96e6c7e5c0..2caf37b204 100644
  from opentelemetry.util.genai.handler import TelemetryHandler
  from opentelemetry.util.genai.invocation import (
      EmbeddingInvocation,
-@@ -2088,6 +2092,8 @@ def _start_model_inference(
-         conversation_id=str(session_id) if session_id is not None else None,
+@@ -2103,6 +2107,8 @@ def _start_model_inference(
          _attach_to_context=False,
      )
+     record_agent_inference_call(agent_invocation)
 +    if api_type := resolve_openai_api_type(instance, provider):
 +        invocation.attributes[OPENAI_API_TYPE] = api_type
  
@@ -262,7 +262,7 @@ index 0000000000..0b6f2daa24
 @@ -0,0 +1 @@
 +Set `openai.api.type` on spans for the OpenAI Chat Completions and Responses APIs.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
-index 9cd70b382a..49af0f3fde 100644
+index 0f0bf8b186..09dc1b7493 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
 @@ -54,6 +54,13 @@
@@ -299,7 +299,7 @@ index 9cd70b382a..49af0f3fde 100644
  def _record_inference_result(
      invocation: InferenceInvocation,
      response: LLMResult,
-@@ -874,6 +894,10 @@ def on_llm_end(
+@@ -876,6 +896,10 @@ def on_llm_end(
              self._record_text_completion(llm_invocation, response)
          else:
              self._record_response(llm_invocation, response)
@@ -389,84 +389,91 @@ index 0000000000..fc165e24d3
 +      code: 200
 +      message: OK
 +version: 1
-diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py
-index b37a55f457..53f0190cca 100644
---- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py
-+++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py
-@@ -98,3 +98,49 @@ def run(
-                         ]
-                     ):
-                         pass
-+
-+
-+class ResponsesStreamingScenario(Scenario):
-+    expected_spans = {"chat": 1}
-+    expected_metrics = (
-+        "gen_ai.client.inference.duration",
-+        "gen_ai.client.inference.operation.input_tokens",
-+        "gen_ai.client.inference.operation.output_tokens",
-+        "gen_ai.client.inference.usage.input_tokens",
-+        "gen_ai.client.inference.usage.output_tokens",
-+        "gen_ai.client.inference.time_to_first_chunk",
-+        "gen_ai.client.inference.time_per_output_chunk",
-+    )
-+    # langchain can't populate server.address on chat spans.
-+    expected_violations = (
-+        ExpectedViolation(
-+            advice_id="genai_expected_attribute_missing",
-+            message_substring="server.address",
-+        ),
-+    )
-+
-+    def run(
-+        self,
-+        *,
-+        tracer_provider: TracerProvider,
-+        meter_provider: MeterProvider,
-+        logger_provider: LoggerProvider,
-+        vcr: Any,
-+    ) -> None:
-+        with instrument(
-+            LangChainInstrumentor(),
-+            tracer_provider=tracer_provider,
-+            logger_provider=logger_provider,
-+            meter_provider=meter_provider,
-+            content_capture="SPAN_ONLY",
-+        ):
-+            llm = ChatOpenAI(
-+                model="gpt-4o-mini",
-+                api_key=os.environ.get(
-+                    "OPENAI_API_KEY", "test_openai_api_key"
-+                ),
-+                use_responses_api=True,
-+            )
-+            with vcr.use_cassette("responses_streaming_conformance.yaml"):
-+                for _ in llm.stream("Say this is a test"):
-+                    pass
-diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py
-index aac72c2840..bff164dcf6 100644
---- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py
-+++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py
-@@ -22,7 +22,10 @@
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/conformance.yaml b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/conformance.yaml
+index ea2d7a5b92..4fb7a2997d 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/conformance.yaml
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/conformance.yaml
+@@ -25,16 +25,13 @@ scenarios:
+         id: genai_expected_attribute_missing
+         context: {operation: chat, missing_attribute: server.address}
+         reason: "LangChain does not record the chat endpoint (#1372)."
+-      - &chat_api_type
+-        id: genai_expected_attribute_missing
+-        context: {operation: chat, missing_attribute: openai.api.type}
+-        reason: "LangChain does not record the OpenAI API type (#1366)."
+     spans:
+       - match: &chat
+           attributes: {gen_ai.operation.name: chat}
+         expect:
+           count: 1
+           attributes:
++            openai.api.type: chat_completions
+             gen_ai.request.service_tier: auto
+             gen_ai.response.service_tier: default
+     metrics: &inference_metrics
+@@ -52,7 +49,6 @@ scenarios:
+       OPENAI_BASE_URL: ${MOCK_SERVER_URL}/cassettes/inference_streaming_conformance/v1
+     expected_violations:
+       - *chat_address
+-      - *chat_api_type
+       - id: genai_expected_attribute_missing
+         context: {operation: chat, missing_attribute: gen_ai.response.id}
+         reason: LangChain does not expose the chat response ID when streaming.
+@@ -62,9 +58,10 @@ scenarios:
+           count: 1
+           attributes:
+             gen_ai.request.stream: true
++            openai.api.type: chat_completions
+             gen_ai.request.service_tier: auto
+             gen_ai.response.service_tier: default
+-    metrics:
++    metrics: &streaming_metrics
+       - gen_ai.client.inference.duration
+       - gen_ai.client.inference.operation.input_tokens
+       - gen_ai.client.inference.operation.output_tokens
+@@ -74,6 +71,21 @@ scenarios:
+       - gen_ai.client.inference.time_per_output_chunk
+     events: *inference_events
  
- from .conformance.agent import AgentScenario, NamedAgentScenario
- from .conformance.inference import InferenceScenario
--from .conformance.inference_streaming import InferenceStreamingScenario
-+from .conformance.inference_streaming import (
-+    InferenceStreamingScenario,
-+    ResponsesStreamingScenario,
-+)
- from .conformance.multimodal import (
-     AnthropicFileRefMultimodalScenario,
-     AnthropicMultimodalScenario,
-@@ -47,6 +50,7 @@
-     [
-         InferenceScenario(),
-         InferenceStreamingScenario(),
-+        ResponsesStreamingScenario(),
-         TextCompletionScenario(),
-         TextCompletionStreamingScenario(),
-         OpenAIMultimodalScenario(),
++  responses_streaming:
++    run: opentelemetry-instrument python responses_streaming.py
++    env:
++      OPENAI_BASE_URL: ${MOCK_SERVER_URL}/cassettes/responses_streaming_conformance/v1
++    expected_violations: *openai_gaps
++    spans:
++      - match: *chat
++        expect:
++          count: 1
++          attributes:
++            openai.api.type: responses
++            gen_ai.request.stream: true
++    metrics: *streaming_metrics
++    events: *inference_events
++
+   text_completion:
+     run: opentelemetry-instrument python text_completion.py
+     env:
+@@ -185,7 +197,6 @@ scenarios:
+       OPENAI_BASE_URL: ${MOCK_SERVER_URL}/cassettes/agent_conformance/v1
+     expected_violations: &agent_gaps
+       - *chat_address
+-      - *chat_api_type
+       - id: genai_expected_attribute_missing
+         context: {operation: invoke_agent, missing_attribute: gen_ai.response.finish_reasons}
+         reason: The agent callback does not expose a finish reason.
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/responses_streaming.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/responses_streaming.py
+new file mode 100644
+index 0000000000..bd7a691de4
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/responses_streaming.py
+@@ -0,0 +1,7 @@
++# Copyright The OpenTelemetry Authors
++# SPDX-License-Identifier: Apache-2.0
++
++from langchain_openai import ChatOpenAI
++
++llm = ChatOpenAI(model="gpt-4o-mini", use_responses_api=True)
++list(llm.stream("Say this is a test"))
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
 index 34a65a9dc1..ed65a5a2d7 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
@@ -645,7 +652,7 @@ index 0000000000..ef7705bc5b
 @@ -0,0 +1 @@
 +Set `openai.api.type` on spans for the OpenAI Chat Completions API.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py
-index bcf4c4baf2..6eab7c9b60 100644
+index e107092ea4..ad255d2d88 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py
 @@ -223,6 +223,9 @@ def create_chat_invocation(

@@ -21,7 +21,7 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1366](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1366)
 - **Tests:** Tests for the four packages, type check and conformance tests were run. Some unrelated tests fail on Windows.
 - **Next step:** Santosh answers the 4 Copilot comments, a reviewer already said LGTM
-- **Branch and size:** into `main`, +745 -6 lines
+- **Branch and size:** into `main`, +719 -12 lines
 - **Code:** [pr-1383.diff](pr-1383.diff)
 
 ## [#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): fix(langchain): set server.address on chat and completion spans
@@ -32,5 +32,5 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1372](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1372)
 - **Tests:** langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.
 - **Next step:** Resolve the merge conflict. Santosh answers rads-1996 and Copilot
-- **Branch and size:** into `main`, +504 -90 lines
+- **Branch and size:** into `main`, +396 -22 lines
 - **Code:** [pr-1384.diff](pr-1384.diff)

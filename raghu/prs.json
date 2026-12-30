@@ -238,5 +238,15 @@
     "tests": "See the PR.",
     "next": "Keep already escaped input working, as the review asks",
     "issue": ""
+  },
+  {
+    "org": "SpikeInterface",
+    "repo": "SpikeInterface/spikeinterface",
+    "number": 5114,
+    "summary": "The LFP power spectrum in the IBL export mixes separate chunks",
+    "change": "The spectrum is computed per chunk and averaged.",
+    "tests": "New test fails before and passes after; 5 of 5 pass in the file.",
+    "next": "Wait for review",
+    "issue": "SpikeInterface/spikeinterface#4891"
   }
 ]

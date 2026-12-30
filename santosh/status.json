@@ -141,7 +141,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+745 -6"
+    "lines": "+719 -12"
   },
   "open-telemetry/opentelemetry-python-genai#1384": {
     "title": "fix(langchain): set server.address on chat and completion spans",
@@ -149,7 +149,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+504 -90"
+    "lines": "+396 -22"
   },
   "open-policy-agent/java-opa-sdk#387": {
     "title": "fix(evaluator): reject to_number strings with an exponent OPA rejects",
@@ -389,7 +389,7 @@
     "opened": "2026-12-29",
     "ended": "",
     "base": "master",
-    "lines": "+47 -28"
+    "lines": "+49 -28"
   },
   "merledu/rv-sparse#86": {
     "title": "bench: retain previous measurements when a rerun fails",

@@ -1,5 +1,5 @@
 diff --git a/cupsfilters/raster.c b/cupsfilters/raster.c
-index 606811f16..77feb59b5 100644
+index 606811f16..4f0f48913 100644
 --- a/cupsfilters/raster.c
 +++ b/cupsfilters/raster.c
 @@ -36,8 +36,8 @@
@@ -104,7 +104,13 @@ index 606811f16..77feb59b5 100644
    {
      // Set parameters for bi-level, there is only one color space and color
      // depth
-@@ -855,6 +849,13 @@ cfRasterSetColorSpace(cups_page_header_t *h,   // I  - Raster header
+@@ -851,10 +845,19 @@ cfRasterSetColorSpace(cups_page_header_t *h,   // I  - Raster header
+ 	  {
+ 	    // Color space supported, check color depth values
+ 	    n = sscanf(q, "%d-%d", &dmin, &dmax);
++	    if (n < 1)
++	      continue;
+ 	    if (isupper(available[0]))
  	      // urf-supported specifies bits per pixel, we need bits per
  	      // color
  	      dmin = dmin / num_colors;
@@ -118,7 +124,7 @@ index 606811f16..77feb59b5 100644
  	    if (dmin < min_depth)
  	      min_depth = dmin;
  	    if (n == 2)
-@@ -883,6 +884,13 @@ cfRasterSetColorSpace(cups_page_header_t *h,   // I  - Raster header
+@@ -883,6 +886,13 @@ cfRasterSetColorSpace(cups_page_header_t *h,   // I  - Raster header
  	    if (q && *q != '\0')
  	      q ++;
  	}

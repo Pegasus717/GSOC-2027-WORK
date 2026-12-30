@@ -190,5 +190,13 @@
     "ended": "",
     "base": "master",
     "lines": "+46 -4"
+  },
+  "SpikeInterface/spikeinterface#5114": {
+    "title": "Fix LFP power spectrum in the IBL export mixing separate chunks",
+    "status": "Waiting for review",
+    "opened": "2026-12-30",
+    "ended": "",
+    "base": "main",
+    "lines": "+49 -8"
   }
 }
