@@ -18,3 +18,5 @@
 - 2026-12-29: [kubescape/k8s-interface#206](https://github.com/kubescape/k8s-interface/pull/206): new → Changes requested
 - 2026-12-29: [kubescape/synchronizer#247](https://github.com/kubescape/synchronizer/pull/247): new → Merged
 - 2026-12-29: [kubescape/go-git-url#57](https://github.com/kubescape/go-git-url/pull/57): new → Changes requested
+- 2026-12-30: [sagemath/sage#43452](https://github.com/sagemath/sage/pull/43452): Waiting for review → Merged
+- 2026-12-30: [OpenPrinting/cups-filters#901](https://github.com/OpenPrinting/cups-filters/pull/901): Approved → Merged

@@ -47,3 +47,12 @@ Organization: MERL · Contributor: Santosh ([wildwolf07](https://github.com/wild
 - **Tests:** See the PR.
 - **Branch and size:** into `main`, +22 -13 lines
 - **Code:** [pr-83.diff](pr-83.diff)
+
+## [#86](https://github.com/merledu/rv-sparse/pull/86): bench: retain previous measurements when a rerun fails
+
+- **Status:** Waiting for review (opened 2026-12-29)
+- **Problem:** A repeated benchmark run loses earlier measurements
+- **Change:** Earlier measurements are kept.
+- **Tests:** See the PR.
+- **Branch and size:** into `main`, +36 -45 lines
+- **Code:** [pr-86.diff](pr-86.diff)

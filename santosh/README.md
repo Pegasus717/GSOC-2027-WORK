@@ -7,11 +7,11 @@ Next issues to work on: [next](next/)
 ## Pull requests
 
 <!-- status start -->
-Last checked: 2026-12-29
+Last checked: 2026-12-30
 
 | Merged | Approved | In discussion | Waiting for review | Closed | Total |
 |---|---|---|---|---|---|
-| 18 | 2 | 4 | 23 | 1 | 48 |
+| 20 | 1 | 4 | 24 | 1 | 50 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Last checked: 2026-12-29
 | CERN-HSF | [AIDASoft/podio](AIDASoft/podio/) | [#1131](https://github.com/AIDASoft/podio/pull/1131) | The generator fails on components and interfaces from another data model | Waiting for review | 2026-12-27 |  |
 | Fortran-lang | [fortran-lang/fpm](fortran-lang/fpm/) | [#1481](https://github.com/fortran-lang/fpm/pull/1481) | `#if` conditions with `&&` and `\|\|` pick the wrong branch | Waiting for review | 2026-12-26 |  |
 | GeomScale | [GeomScale/Rvolesti](GeomScale/Rvolesti/) | [#50](https://github.com/GeomScale/Rvolesti/pull/50) | Negative arguments make sampling and volume functions hang | Waiting for review | 2026-12-27 |  |
-| Kokkos | [kokkos/kokkos-kernels](kokkos/kokkos-kernels/) | [#3480](https://github.com/kokkos/kokkos-kernels/pull/3480) | `SerialSVD` hangs when singular values are very close | In discussion | 2026-12-27 |  |
+| Kokkos | [kokkos/kokkos-kernels](kokkos/kokkos-kernels/) | [#3480](https://github.com/kokkos/kokkos-kernels/pull/3480) | `SerialSVD` hangs when singular values are very close | Merged | 2026-12-27 | 2026-12-29 |
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#51](https://github.com/merledu/ai4org/pull/51) | The admin PIN is fixed in the code | Waiting for review | 2026-12-18 |  |
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#52](https://github.com/merledu/ai4org/pull/52) | `chat.js` contains an old copy of itself | Waiting for review | 2026-12-19 |  |
 | MERL | [merledu/ai4org](merledu/ai4org/) | [#53](https://github.com/merledu/ai4org/pull/53) | The evaluation fails with an empty question list | Waiting for review | 2026-12-19 |  |
@@ -30,14 +30,16 @@ Last checked: 2026-12-29
 | MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#81](https://github.com/merledu/rv-sparse/pull/81) | Filtered benchmark runs have no baseline | Waiting for review | 2026-12-29 |  |
 | MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#82](https://github.com/merledu/rv-sparse/pull/82) | Plots crash on filtered benchmark results | Waiting for review | 2026-12-29 |  |
 | MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#83](https://github.com/merledu/rv-sparse/pull/83) | `ONLY_MTX` checks a different matrix | Waiting for review | 2026-12-29 |  |
+| MERL | [merledu/rv-sparse](merledu/rv-sparse/) | [#86](https://github.com/merledu/rv-sparse/pull/86) | A repeated benchmark run loses earlier measurements | Waiting for review | 2026-12-29 |  |
 | NumFOCUS (CVXPY) | [cvxpy/cvxpy](cvxpy/cvxpy/) | [#3849](https://github.com/cvxpy/cvxpy/pull/3849) | Total variation of a row or column matrix is always 0 | Approved | 2026-12-27 |  |
 | Open Policy Agent | [open-policy-agent/java-opa-sdk](open-policy-agent/java-opa-sdk/) | [#387](https://github.com/open-policy-agent/java-opa-sdk/pull/387) | `to_number` accepts exponents that OPA rejects | Waiting for review | 2026-12-24 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#592](https://github.com/OpenPrinting/libcupsfilters/pull/592) | Text printing loses everything after unprintable characters | Merged | 2026-12-26 | 2026-12-26 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#608](https://github.com/OpenPrinting/libcupsfilters/pull/608) | Black dots on white areas in 1-bit color output | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#613](https://github.com/OpenPrinting/libcupsfilters/pull/613) | Banded raster output from `pdftoraster` is corrupt | Merged | 2026-12-28 | 2026-12-28 |
-| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614) | CMYK images get a gray background when a density below 1.0 is set | Approved | 2026-12-28 |  |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614) | CMYK images get a gray background when a density below 1.0 is set | Merged | 2026-12-28 | 2026-12-29 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#621](https://github.com/OpenPrinting/libcupsfilters/pull/621) | RGB profiles lose most of their samples with 8 of 15 cube sizes | Merged | 2026-12-29 | 2026-12-29 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#622](https://github.com/OpenPrinting/libcupsfilters/pull/622) | The default print quality of the printer is ignored for the color depth | Merged | 2026-12-29 | 2026-12-29 |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/libcupsfilters](OpenPrinting/libcupsfilters/) | [#628](https://github.com/OpenPrinting/libcupsfilters/pull/628) | PWG printers can lose grayscale output | In discussion | 2026-12-29 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#175](https://github.com/OpenPrinting/libppd/pull/175) | `rastertops` prints W pages as negatives and CMY in wrong colors | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#179](https://github.com/OpenPrinting/libppd/pull/179) | RGB profiles are not found if other profiles follow in the PPD | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#182](https://github.com/OpenPrinting/libppd/pull/182) | Generated PPDs lose the default print quality of the queue | Merged | 2026-12-29 | 2026-12-29 |
@@ -71,8 +73,9 @@ Last checked: 2026-12-29
 - [ ] [cvxpy/cvxpy#3849](https://github.com/cvxpy/cvxpy/pull/3849): Wait for a CVXPY maintainer. The approval is from a reviewer outside the project team
 - [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Reviewed changes are pushed. Santosh answers rads-1996 and Copilot
 - [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Santosh answers the 4 Copilot comments, a reviewer already said LGTM
-- [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Reviewed changes are pushed. Santosh answers rads-1996 and Copilot
+- [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Resolve the merge conflict. Santosh answers rads-1996 and Copilot
 - [ ] [su2code/SU2#3188](https://github.com/su2code/SU2/pull/3188): SU2 allows one open PR per person, so the last prepared fix waits for this one.
+- [ ] [OpenPrinting/libcupsfilters#628](https://github.com/OpenPrinting/libcupsfilters/pull/628): Fix the CodeQL finding, as the maintainer asked
 <!-- todo end -->
 - [ ] P4: read the local fix for [p4lang/p4c#6268](https://github.com/p4lang/p4c/issues/6268), then write the description, sign off the commit and open the PR
 - [ ] Read each patch and be able to explain it

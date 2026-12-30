@@ -5,11 +5,11 @@ GitHub: [Pegasus717](https://github.com/Pegasus717)
 ## Pull requests
 
 <!-- status start -->
-Last checked: 2026-12-29
+Last checked: 2026-12-30
 
 | Merged | Approved | Changes requested | In discussion | Waiting for review | Closed | Total |
 |---|---|---|---|---|---|---|
-| 9 | 2 | 2 | 3 | 7 | 1 | 24 |
+| 11 | 1 | 2 | 3 | 6 | 1 | 24 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -33,10 +33,10 @@ Last checked: 2026-12-29
 | OpenKruise | [openkruise/kruise](openkruise/kruise/) | [#2744](https://github.com/openkruise/kruise/pull/2744) | Volume expansion is accepted when the storage class does not allow it | Waiting for review | 2026-12-22 |  |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/cups-browsed](OpenPrinting/cups-browsed/) | [#139](https://github.com/OpenPrinting/cups-browsed/pull/139) | Clusters get the job presets of other printers | Merged | 2026-12-29 | 2026-12-29 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#900](https://github.com/OpenPrinting/cups-filters/pull/900) | RGB pages are rejected with the HP DesignJet PPDs | Merged | 2026-12-28 | 2026-12-28 |
-| OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#901](https://github.com/OpenPrinting/cups-filters/pull/901) | Fully black rows are not printed for 8-bit W and RGB data | Approved | 2026-12-28 |  |
+| OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#901](https://github.com/OpenPrinting/cups-filters/pull/901) | Fully black rows are not printed for 8-bit W and RGB data | Merged | 2026-12-28 | 2026-12-29 |
 | preCICE | [precice/micro-manager](precice/micro-manager/) | [#331](https://github.com/precice/micro-manager/pull/331) | A minimum size on one axis changes the grid of the next axes | Approved | 2026-12-29 |  |
 | RISC-V | [riscv/riscv-unified-db](riscv/riscv-unified-db/) | [#3028](https://github.com/riscv/riscv-unified-db/pull/3028) | Access checks for two `mstateen0`/`hstateen0` bits are missing | In discussion | 2026-12-18 |  |
-| SageMath | [sagemath/sage](sagemath/sage/) | [#43452](https://github.com/sagemath/sage/pull/43452) | A labelled Dyck word cannot be turned back into a parking function | Waiting for review | 2026-12-27 |  |
+| SageMath | [sagemath/sage](sagemath/sage/) | [#43452](https://github.com/sagemath/sage/pull/43452) | A labelled Dyck word cannot be turned back into a parking function | Merged | 2026-12-27 | 2026-12-29 |
 <!-- status end -->
 
 ## Next steps

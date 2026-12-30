@@ -31,7 +31,7 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 
 ## [#614](https://github.com/OpenPrinting/libcupsfilters/pull/614): image-colorspace: Fix density in cfImageCMYKToWhite()
 
-- **Status:** Approved (opened 2026-12-28)
+- **Status:** Merged (opened 2026-12-28, merged 2026-12-29)
 - **Problem:** CMYK images get a gray background when a density below 1.0 is set
 - **Change:** The density is applied to the ink instead of the luminance.
 - **Tests:** New test fails without the fix. `make check`: 81 pass, 2 skipped, 6 fail with and without the change on the local machine.
@@ -55,3 +55,13 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 - **Tests:** See the PR.
 - **Branch and size:** into `master`, +59 -0 lines
 - **Code:** [pr-622.diff](pr-622.diff)
+
+## [#628](https://github.com/OpenPrinting/libcupsfilters/pull/628): raster: preserve grayscale when a PWG printer also supports 1-bit output
+
+- **Status:** In discussion (opened 2026-12-29)
+- **Problem:** PWG printers can lose grayscale output
+- **Change:** Grayscale is kept when the printer supports it.
+- **Tests:** See the PR.
+- **Next step:** Fix the CodeQL finding, as the maintainer asked
+- **Branch and size:** into `master`, +47 -28 lines
+- **Code:** [pr-628.diff](pr-628.diff)

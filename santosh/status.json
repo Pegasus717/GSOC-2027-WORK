@@ -169,9 +169,9 @@
   },
   "kokkos/kokkos-kernels#3480": {
     "title": "Batched SVD: fix hang when singular values are close",
-    "status": "In discussion",
+    "status": "Merged",
     "opened": "2026-12-27",
-    "ended": "",
+    "ended": "2026-12-29",
     "base": "develop",
     "lines": "+37 -21"
   },
@@ -241,9 +241,9 @@
   },
   "OpenPrinting/libcupsfilters#614": {
     "title": "image-colorspace: Fix density in cfImageCMYKToWhite()",
-    "status": "Approved",
+    "status": "Merged",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-29",
     "base": "master",
     "lines": "+86 -4"
   },
@@ -382,5 +382,21 @@
     "ended": "",
     "base": "develop",
     "lines": "+60 -12"
+  },
+  "OpenPrinting/libcupsfilters#628": {
+    "title": "raster: preserve grayscale when a PWG printer also supports 1-bit output",
+    "status": "In discussion",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "master",
+    "lines": "+47 -28"
+  },
+  "merledu/rv-sparse#86": {
+    "title": "bench: retain previous measurements when a rerun fails",
+    "status": "Waiting for review",
+    "opened": "2026-12-29",
+    "ended": "",
+    "base": "main",
+    "lines": "+36 -45"
   }
 }

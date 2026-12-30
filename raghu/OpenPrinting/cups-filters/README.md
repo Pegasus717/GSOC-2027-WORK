@@ -13,7 +13,7 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Raghu ([Pegasus717
 
 ## [#901](https://github.com/OpenPrinting/cups-filters/pull/901): rastertopclx: Do not skip black rows in W and RGB
 
-- **Status:** Approved (opened 2026-12-28)
+- **Status:** Merged (opened 2026-12-28, merged 2026-12-29)
 - **Problem:** Fully black rows are not printed for 8-bit W and RGB data
 - **Change:** 0xff is the blank value for W and RGB, because 0 is black there.
 - **Tests:** New test fails without the fix. `make check`: 9 pass, 1 skipped.

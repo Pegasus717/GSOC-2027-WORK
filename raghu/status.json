@@ -17,9 +17,9 @@
   },
   "sagemath/sage#43452": {
     "title": "Make from_labelled_dyck_word accept the output of to_labelled_dyck_word",
-    "status": "Waiting for review",
+    "status": "Merged",
     "opened": "2026-12-27",
-    "ended": "",
+    "ended": "2026-12-29",
     "base": "develop",
     "lines": "+10 -1"
   },
@@ -121,9 +121,9 @@
   },
   "OpenPrinting/cups-filters#901": {
     "title": "rastertopclx: Do not skip black rows in W and RGB",
-    "status": "Approved",
+    "status": "Merged",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-29",
     "base": "master",
     "lines": "+175 -1"
   },

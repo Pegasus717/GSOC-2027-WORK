@@ -186,7 +186,7 @@
     "summary": "LangChain spans have no server address",
     "change": "The address and port are set for OpenAI and Anthropic models.",
     "tests": "langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.",
-    "next": "Reviewed changes are pushed. Santosh answers rads-1996 and Copilot",
+    "next": "Resolve the merge conflict. Santosh answers rads-1996 and Copilot",
     "issue": "open-telemetry/opentelemetry-python-genai#1372"
   },
   {
@@ -477,6 +477,26 @@
     "change": "All physical roots are accepted and the iteration restarts if it fails.",
     "tests": "New tests fail without the change and pass with it. No MPI or automatic differentiation build.",
     "next": "SU2 allows one open PR per person, so the last prepared fix waits for this one.",
+    "issue": ""
+  },
+  {
+    "org": "OpenPrinting (Linux Foundation)",
+    "repo": "OpenPrinting/libcupsfilters",
+    "number": 628,
+    "summary": "PWG printers can lose grayscale output",
+    "change": "Grayscale is kept when the printer supports it.",
+    "tests": "See the PR.",
+    "next": "Fix the CodeQL finding, as the maintainer asked",
+    "issue": ""
+  },
+  {
+    "org": "MERL",
+    "repo": "merledu/rv-sparse",
+    "number": 86,
+    "summary": "A repeated benchmark run loses earlier measurements",
+    "change": "Earlier measurements are kept.",
+    "tests": "See the PR.",
+    "next": "",
     "issue": ""
   }
 ]

@@ -42,3 +42,7 @@
 - 2026-12-29: [merledu/rv-sparse#82](https://github.com/merledu/rv-sparse/pull/82): new → Waiting for review
 - 2026-12-29: [merledu/rv-sparse#83](https://github.com/merledu/rv-sparse/pull/83): new → Waiting for review
 - 2026-12-29: [su2code/SU2#3188](https://github.com/su2code/SU2/pull/3188): new → Waiting for review
+- 2026-12-30: [kokkos/kokkos-kernels#3480](https://github.com/kokkos/kokkos-kernels/pull/3480): In discussion → Merged
+- 2026-12-30: [OpenPrinting/libcupsfilters#614](https://github.com/OpenPrinting/libcupsfilters/pull/614): Approved → Merged
+- 2026-12-30: [OpenPrinting/libcupsfilters#628](https://github.com/OpenPrinting/libcupsfilters/pull/628): new → In discussion
+- 2026-12-30: [merledu/rv-sparse#86](https://github.com/merledu/rv-sparse/pull/86): new → Waiting for review

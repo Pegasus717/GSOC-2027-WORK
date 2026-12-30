@@ -31,6 +31,6 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Change:** The address and port are set for OpenAI and Anthropic models.
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1372](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1372)
 - **Tests:** langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.
-- **Next step:** Reviewed changes are pushed. Santosh answers rads-1996 and Copilot
+- **Next step:** Resolve the merge conflict. Santosh answers rads-1996 and Copilot
 - **Branch and size:** into `main`, +504 -90 lines
 - **Code:** [pr-1384.diff](pr-1384.diff)
