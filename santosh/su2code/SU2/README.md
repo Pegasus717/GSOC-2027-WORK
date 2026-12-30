@@ -22,10 +22,18 @@ Organization: SU2 · Contributor: Santosh ([wildwolf07](https://github.com/wildw
 
 ## [#3188](https://github.com/su2code/SU2/pull/3188): Fix the state from pressure and temperature of the van der Waals gas
 
-- **Status:** Waiting for review (opened 2026-12-29)
+- **Status:** Merged (opened 2026-12-29, merged 2026-12-30)
 - **Problem:** Van der Waals gas gives the wrong density at high pressure
 - **Change:** All physical roots are accepted and the iteration restarts if it fails.
 - **Tests:** New tests fail without the change and pass with it. No MPI or automatic differentiation build.
-- **Next step:** SU2 allows one open PR per person, so the last prepared fix waits for this one.
-- **Branch and size:** into `develop`, +60 -12 lines
+- **Branch and size:** into `develop`, +98 -26 lines
 - **Code:** [pr-3188.diff](pr-3188.diff)
+
+## [#3198](https://github.com/su2code/SU2/pull/3198): Fix the isoparametric interpolation past the end of a line element
+
+- **Status:** Waiting for review (opened 2026-12-30)
+- **Problem:** Isoparametric interpolation is wrong past the end of a line
+- **Change:** The signed position along the line is used.
+- **Tests:** The new unit test fails before the fix. 171 test cases pass after it; one was not run because it needs MLPCpp.
+- **Branch and size:** into `develop`, +71 -3 lines
+- **Code:** [pr-3198.diff](pr-3198.diff)

@@ -1,5 +1,5 @@
 diff --git a/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp b/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp
-index 039fdf7df48..cdbdfddab59 100644
+index 039fdf7df48..78c7d0344d3 100644
 --- a/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp
 +++ b/SU2_CFD/src/fluid/CVanDerWaalsGas.cpp
 @@ -54,9 +54,9 @@ void CVanDerWaalsGas::SetTDState_rhoe(su2double rho, su2double e) {
@@ -15,7 +15,7 @@ index 039fdf7df48..cdbdfddab59 100644
    A = a * P / (T * Gas_Constant) / (T * Gas_Constant);
    B = b * P / (T * Gas_Constant);
  
-@@ -65,21 +65,40 @@ void CVanDerWaalsGas::SetTDState_PT(su2double P, su2double T) {
+@@ -65,21 +65,39 @@ void CVanDerWaalsGas::SetTDState_PT(su2double P, su2double T) {
    else
      Z = 0.99;
  
@@ -35,7 +35,7 @@ index 039fdf7df48..cdbdfddab59 100644
 +    do {
 +      const su2double F = z * z * z - z * z * (B + 1.0) + z * A - A * B;
 +      DZ = F / slope(z);
-+      z -= 0.7 * DZ;
++      z -= DZ;
 +      count++;
 +    } while (abs(DZ) > toll && count < nmax);
 +    return abs(DZ) <= toll;
@@ -46,7 +46,7 @@ index 039fdf7df48..cdbdfddab59 100644
 +  /*--- A physical root is above B (the density is below 1/b), and not the middle one of three, which has a negative
 +   * slope. Otherwise start again from the outer side of a root, where the convergence is monotone. All roots are
 +   * between B and B + 1, the sign at the inflection point gives the side. ---*/
-+  if (!converged || Z <= B || slope(Z) < 0.0) {
++  if (!converged || Z < 0.05 || Z <= B || slope(Z) < 0.0) {
 +    const su2double z = (B + 1.0) / 3.0;
 +    const bool below = z * z * z - z * z * (B + 1.0) + z * A - A * B > 0.0;
 +    Z = below ? B : B + 1.0;
@@ -59,14 +59,67 @@ index 039fdf7df48..cdbdfddab59 100644
      cout << "Compressibility factor  " << Z << " would be substituted with " << Zed << endl;
    }
  
-   // check if the solution is physical otherwise uses previous point solution
+-  // check if the solution is physical otherwise uses previous point solution
 -  if (Z <= 1.01 && Z >= 0.05 && count < nmax) Zed = Z;
-+  if (Z >= 0.05 && converged) Zed = Z;
++  if (converged) Zed = Z;
  
    Density = P / (Zed * Gas_Constant * T);
  
+@@ -101,8 +119,9 @@ void CVanDerWaalsGas::SetTDState_hs(su2double h, su2double s) {
+ 
+   T = 1.0 * h * Gamma_Minus_One / Gas_Constant / Gamma;
+   v = exp(-1 / Gamma_Minus_One * log(T) + s / Gas_Constant);
+-  x1 = 0.2 * v;
+-  x2 = 0.35 * v;
++  // Bracket the free volume v - b so the entropy logarithm stays defined.
++  x1 = b + 0.2 * v;
++  x2 = b + 0.35 * v;
+   fx1 = log(x1 - b) - s / Gas_Constant +
+         log((h + 2 * a / x1) / Gas_Constant / (1 / Gamma_Minus_One + x1 / (x1 - b))) / Gamma_Minus_One;
+   fx2 = log(x2 - b) - s / Gas_Constant +
+@@ -112,7 +131,7 @@ void CVanDerWaalsGas::SetTDState_hs(su2double h, su2double s) {
+   for (int j = 1; j <= NTRY; j++) {
+     if (fx1 * fx2 > 0.0) {
+       if (fabs(fx1) < fabs(fx2)) {
+-        x1 += FACTOR * (x1 - x2);
++        x1 -= min(FACTOR * (x2 - x1), 0.5 * (x1 - b));
+         fx1 = log(x1 - b) - s / Gas_Constant +
+               log((h + 2 * a / x1) / Gas_Constant / (1 / Gamma_Minus_One + x1 / (x1 - b))) / Gamma_Minus_One;
+       } else {
+@@ -175,14 +194,9 @@ void CVanDerWaalsGas::SetTDState_Ps(su2double P, su2double s) {
+   T = exp(Gamma_Minus_One / Gamma * (s / Gas_Constant + log(P) - log(Gas_Constant)));
+   rho = P / (T * Gas_Constant);
+ 
+-  if (Zed < 0.9999) {
+-    x1 = rho;
+-    x2 = rho / Zed;
+-
+-  } else {
+-    x1 = rho;
+-    x2 = rho / 0.5;
+-  }
++  // Convert ideal density estimates to densities with positive free volume.
++  x1 = rho / (1.0 + b * rho);
++  x2 = rho / (0.5 + b * rho);
+   T1 = (P + x1 * x1 * a) * ((1 - x1 * b) / (x1 * Gas_Constant));
+   fx1 = Gas_Constant * (log(T1) / Gamma_Minus_One + log(1 / x1 - b)) - s;
+   T2 = (P + x2 * x2 * a) * ((1 - x2 * b) / (x2 * Gas_Constant));
+@@ -192,11 +206,11 @@ void CVanDerWaalsGas::SetTDState_Ps(su2double P, su2double s) {
+   for (int j = 1; j <= NTRY; j++) {
+     if (fx1 * fx2 > 0.0) {
+       if (fabs(fx1) < fabs(fx2)) {
+-        x1 += FACTOR * (x1 - x2);
++        x1 -= min(FACTOR * (x2 - x1), 0.5 * x1);
+         T1 = (P + x1 * x1 * a) * ((1 - x1 * b) / (x1 * Gas_Constant));
+         fx1 = Gas_Constant * (log(T1) / Gamma_Minus_One + log(1 / x1 - b)) - s;
+       } else {
+-        x2 += FACTOR * (x2 - x1);
++        x2 += min(FACTOR * (x2 - x1), 0.5 * (1.0 / b - x2));
+         T2 = (P + x2 * x2 * a) * ((1 - x2 * b) / (x2 * Gas_Constant));
+         fx2 = Gas_Constant * (log(T2) / Gamma_Minus_One + log(1 / x2 - b)) - s;
+       }
 diff --git a/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp b/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp
-index b8b83f3c993..479e15b8bb4 100644
+index b8b83f3c993..f7bfbc6eab8 100644
 --- a/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp
 +++ b/UnitTests/SU2_CFD/fluid/CFluidModel_tests.cpp
 @@ -30,6 +30,7 @@
@@ -77,7 +130,7 @@ index b8b83f3c993..479e15b8bb4 100644
  #include "../../../SU2_CFD/include/fluid/CDataDrivenFluid.hpp"
  #include "../../../SU2_CFD/include/fluid/CIncIdealGasPolynomial.hpp"
  
-@@ -120,6 +121,34 @@ TEST_CASE("Peng-Robinson state with a compressibility factor above 1") {
+@@ -120,6 +121,63 @@ TEST_CASE("Peng-Robinson state with a compressibility factor above 1") {
    CHECK(fluid_model.GetTemperature() == Approx(800.0));
  }
  
@@ -106,6 +159,35 @@ index b8b83f3c993..479e15b8bb4 100644
 +
 +    CHECK(fluid_model.GetPressure() == Approx(condition[0]));
 +    CHECK(fluid_model.GetTemperature() == Approx(condition[1]));
++  }
++}
++
++TEST_CASE("Van der Waals gas root after a dense CO2 state") {
++  CVanDerWaalsGas fluid_model(1.28, 188.9, 7377300.0, 304.13);
++  fluid_model.SetTDState_PT(6.0e6, 300.0);
++  fluid_model.SetTDState_PT(5.0e5, 250.0);
++
++  CHECK(fluid_model.GetPressure() == Approx(5.0e5));
++  CHECK(fluid_model.GetTemperature() == Approx(250.0));
++  CHECK(fluid_model.GetDensity() < 20.0);
++}
++
++TEST_CASE("Van der Waals entropy lookups at high pressure") {
++  CVanDerWaalsGas fluid_model(1.4, 296.8, 3395800.0, 126.192);
++  for (const auto pressure : {15.0e6, 30.0e6}) {
++    fluid_model.SetTDState_PT(pressure, 300.0);
++    const auto density = fluid_model.GetDensity();
++    const auto entropy = fluid_model.GetEntropy();
++    const auto enthalpy = fluid_model.GetStaticEnergy() + pressure / density;
++
++    fluid_model.SetTDState_hs(enthalpy, entropy);
++    CHECK(fluid_model.GetDensity() == Approx(density).epsilon(1e-4));
++    CHECK(fluid_model.GetTemperature() == Approx(300.0).epsilon(1e-4));
++
++    fluid_model.SetTDState_PT(pressure, 300.0);
++    fluid_model.SetTDState_Ps(pressure, entropy);
++    CHECK(fluid_model.GetDensity() == Approx(density));
++    CHECK(fluid_model.GetTemperature() == Approx(300.0));
 +  }
 +}
 +

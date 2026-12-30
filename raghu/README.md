@@ -7,9 +7,9 @@ GitHub: [Pegasus717](https://github.com/Pegasus717)
 <!-- status start -->
 Last checked: 2026-12-30
 
-| Merged | Approved | Changes requested | In discussion | Waiting for review | Closed | Total |
-|---|---|---|---|---|---|---|
-| 11 | 1 | 2 | 3 | 7 | 1 | 25 |
+| Merged | Changes requested | In discussion | Waiting for review | Closed | Total |
+|---|---|---|---|---|---|
+| 12 | 2 | 3 | 7 | 1 | 25 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -34,7 +34,7 @@ Last checked: 2026-12-30
 | OpenPrinting (Linux Foundation) | [OpenPrinting/cups-browsed](OpenPrinting/cups-browsed/) | [#139](https://github.com/OpenPrinting/cups-browsed/pull/139) | Clusters get the job presets of other printers | Merged | 2026-12-29 | 2026-12-29 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#900](https://github.com/OpenPrinting/cups-filters/pull/900) | RGB pages are rejected with the HP DesignJet PPDs | Merged | 2026-12-28 | 2026-12-28 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/cups-filters](OpenPrinting/cups-filters/) | [#901](https://github.com/OpenPrinting/cups-filters/pull/901) | Fully black rows are not printed for 8-bit W and RGB data | Merged | 2026-12-28 | 2026-12-29 |
-| preCICE | [precice/micro-manager](precice/micro-manager/) | [#331](https://github.com/precice/micro-manager/pull/331) | A minimum size on one axis changes the grid of the next axes | Approved | 2026-12-29 |  |
+| preCICE | [precice/micro-manager](precice/micro-manager/) | [#331](https://github.com/precice/micro-manager/pull/331) | A minimum size on one axis changes the grid of the next axes | Merged | 2026-12-29 | 2026-12-30 |
 | RISC-V | [riscv/riscv-unified-db](riscv/riscv-unified-db/) | [#3028](https://github.com/riscv/riscv-unified-db/pull/3028) | Access checks for two `mstateen0`/`hstateen0` bits are missing | In discussion | 2026-12-18 |  |
 | SageMath | [sagemath/sage](sagemath/sage/) | [#43452](https://github.com/sagemath/sage/pull/43452) | A labelled Dyck word cannot be turned back into a parking function | Merged | 2026-12-27 | 2026-12-29 |
 | SpikeInterface | [SpikeInterface/spikeinterface](SpikeInterface/spikeinterface/) | [#5114](https://github.com/SpikeInterface/spikeinterface/pull/5114) | The LFP power spectrum in the IBL export mixes separate chunks | Waiting for review | 2026-12-30 |  |
@@ -44,7 +44,6 @@ Last checked: 2026-12-30
 
 <!-- todo start -->
 - [ ] [gprMax/gprMax#1185](https://github.com/gprMax/gprMax/pull/1185): Add the "Readiness for review" checklist to the description. Open no other gprMax PR until this one is closed (project rule)
-- [ ] [precice/micro-manager#331](https://github.com/precice/micro-manager/pull/331): Approved. Raghu answers how the bug was found
 - [ ] [kubescape/k8s-interface#206](https://github.com/kubescape/k8s-interface/pull/206): Wait for a maintainer with access to the license check
 - [ ] [kubescape/go-git-url#57](https://github.com/kubescape/go-git-url/pull/57): Keep already escaped input working, as the review asks
 - [ ] [SpikeInterface/spikeinterface#5114](https://github.com/SpikeInterface/spikeinterface/pull/5114): Wait for review

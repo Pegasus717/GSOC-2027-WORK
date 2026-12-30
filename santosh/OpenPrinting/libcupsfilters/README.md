@@ -58,10 +58,9 @@ Organization: OpenPrinting (Linux Foundation) · Contributor: Santosh ([wildwolf
 
 ## [#628](https://github.com/OpenPrinting/libcupsfilters/pull/628): raster: preserve grayscale when a PWG printer also supports 1-bit output
 
-- **Status:** In discussion (opened 2026-12-29)
+- **Status:** Merged (opened 2026-12-29, merged 2026-12-30)
 - **Problem:** PWG printers can lose grayscale output
 - **Change:** Grayscale is kept when the printer supports it.
 - **Tests:** See the PR.
-- **Next step:** Fix the CodeQL finding, as the maintainer asked
 - **Branch and size:** into `master`, +49 -28 lines
 - **Code:** [pr-628.diff](pr-628.diff)

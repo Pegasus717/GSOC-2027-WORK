@@ -133,7 +133,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+442 -17"
+    "lines": "+451 -17"
   },
   "open-telemetry/opentelemetry-python-genai#1383": {
     "title": "fix: set openai.api.type on Chat Completions spans",
@@ -141,7 +141,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+719 -12"
+    "lines": "+846 -17"
   },
   "open-telemetry/opentelemetry-python-genai#1384": {
     "title": "fix(langchain): set server.address on chat and completion spans",
@@ -149,7 +149,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+396 -22"
+    "lines": "+529 -23"
   },
   "open-policy-agent/java-opa-sdk#387": {
     "title": "fix(evaluator): reject to_number strings with an exponent OPA rejects",
@@ -377,17 +377,17 @@
   },
   "su2code/SU2#3188": {
     "title": "Fix the state from pressure and temperature of the van der Waals gas",
-    "status": "Waiting for review",
+    "status": "Merged",
     "opened": "2026-12-29",
-    "ended": "",
+    "ended": "2026-12-30",
     "base": "develop",
-    "lines": "+60 -12"
+    "lines": "+98 -26"
   },
   "OpenPrinting/libcupsfilters#628": {
     "title": "raster: preserve grayscale when a PWG printer also supports 1-bit output",
-    "status": "In discussion",
+    "status": "Merged",
     "opened": "2026-12-29",
-    "ended": "",
+    "ended": "2026-12-30",
     "base": "master",
     "lines": "+49 -28"
   },
@@ -398,5 +398,29 @@
     "ended": "",
     "base": "main",
     "lines": "+36 -45"
+  },
+  "su2code/SU2#3198": {
+    "title": "Fix the isoparametric interpolation past the end of a line element",
+    "status": "Waiting for review",
+    "opened": "2026-12-30",
+    "ended": "",
+    "base": "develop",
+    "lines": "+71 -3"
+  },
+  "oras-project/oras-go#2048": {
+    "title": "fix(httputil): require Content-Range after a seek",
+    "status": "Waiting for review",
+    "opened": "2026-12-30",
+    "ended": "",
+    "base": "main",
+    "lines": "+16 -12"
+  },
+  "apache/arrow#56480": {
+    "title": "GH-56479: [C++][Python] Fix crash when converting a list view column without chunks to pandas",
+    "status": "Waiting for review",
+    "opened": "2026-12-30",
+    "ended": "",
+    "base": "main",
+    "lines": "+20 -1"
   }
 }

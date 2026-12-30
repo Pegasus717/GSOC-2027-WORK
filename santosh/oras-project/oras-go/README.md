@@ -40,3 +40,13 @@ Organization: ORAS · Contributor: Santosh ([wildwolf07](https://github.com/wild
 - **Issue:** [oras-project/oras-go#1960](https://github.com/oras-project/oras-go/issues/1960)
 - **Branch and size:** into `v2`, +295 -14 lines
 - **Code:** [pr-1962.diff](pr-1962.diff)
+
+## [#2048](https://github.com/oras-project/oras-go/pull/2048): fix(httputil): require Content-Range after a seek
+
+- **Status:** Waiting for review (opened 2026-12-30)
+- **Problem:** A range response without Content-Range is accepted after a seek
+- **Change:** The header is now required, as in `FetchAt`.
+- **Issue:** [oras-project/oras-go#2045](https://github.com/oras-project/oras-go/issues/2045)
+- **Tests:** The new cases fail before the fix. All packages pass after it.
+- **Branch and size:** into `main`, +16 -12 lines
+- **Code:** [pr-2048.diff](pr-2048.diff)

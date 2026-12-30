@@ -1,0 +1,43 @@
+diff --git a/python/pyarrow/src/arrow/python/arrow_to_pandas.cc b/python/pyarrow/src/arrow/python/arrow_to_pandas.cc
+index eb60d9d54f8..bb8aa7d18e3 100644
+--- a/python/pyarrow/src/arrow/python/arrow_to_pandas.cc
++++ b/python/pyarrow/src/arrow/python/arrow_to_pandas.cc
+@@ -860,7 +860,11 @@ enable_if_list_view<T, Status> ConvertListsLike(PandasOptions options,
+                           NonViewClass::FromListView(arr, options.pool));
+     list_arrays.emplace_back(non_view_array);
+   }
+-  auto chunked_array = std::make_shared<ChunkedArray>(list_arrays);
++  // Pass the type explicitly, it cannot be inferred if there are no chunks
++  const auto& list_view_type = checked_cast<const T&>(*data.type());
++  auto chunked_array = std::make_shared<ChunkedArray>(
++      std::move(list_arrays),
++      std::make_shared<NonViewType>(list_view_type.value_field()));
+   return ConvertListsLike<NonViewType>(options, *chunked_array, out_values);
+ }
+ 
+diff --git a/python/pyarrow/tests/test_pandas.py b/python/pyarrow/tests/test_pandas.py
+index e535c1cfd6f..31ea2d57c91 100644
+--- a/python/pyarrow/tests/test_pandas.py
++++ b/python/pyarrow/tests/test_pandas.py
+@@ -2757,6 +2757,21 @@ def test_list_view_to_pandas_multiple_chunks(self, klass):
+         bytes_end = pa.total_allocated_bytes()
+         assert bytes_end == bytes_start
+ 
++    @pytest.mark.parametrize("typ", [
++        pa.list_view(pa.int8()),
++        pa.large_list_view(pa.int8()),
++        pa.list_(pa.list_view(pa.int8())),
++        pa.list_view(pa.list_view(pa.int8())),
++    ])
++    def test_list_view_to_pandas_zero_chunks(self, typ):
++        # GH-56479: this used to abort the process
++        arr = pa.chunked_array([], type=typ)
++
++        actual = arr.to_pandas()
++        expected = pd.Series([], dtype=object)
++
++        tm.assert_series_equal(actual, expected)
++
+ 
+ class TestConvertStructTypes:
+     """

@@ -1141,7 +1141,7 @@ index 0000000000..4381f79188
 +                for _ in stream:
 +                    pass
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py
-index 4aae65fcbf..1e0849d24f 100644
+index 4aae65fcbf..8c5457b42c 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py
 @@ -27,6 +27,9 @@
@@ -1154,7 +1154,51 @@ index 4aae65fcbf..1e0849d24f 100644
  from opentelemetry.semconv.attributes import server_attributes
  from opentelemetry.test_util_genai.content import get_content_attribute
  from opentelemetry.test_util_genai.instrumentor import instrument
-@@ -417,6 +420,7 @@ def test_sync_chat_completions_content_capture(
+@@ -336,9 +339,18 @@ def test_sync_chat_completions_basic(
+     not _has_async_portkey,
+     reason="AsyncPortkey not available in this version of portkey-ai",
+ )
++@pytest.mark.parametrize(
++    "provider,api_type",
++    [("openai", "chat_completions"), ("anthropic", None)],
++)
+ @pytest.mark.asyncio
+ async def test_async_chat_completions_basic(
+-    tracer_provider, logger_provider, meter_provider, span_exporter
++    tracer_provider,
++    logger_provider,
++    meter_provider,
++    span_exporter,
++    provider,
++    api_type,
+ ):
+     with instrument(
+         PortkeyInstrumentor(),
+@@ -348,7 +360,7 @@ async def test_async_chat_completions_basic(
+     ):
+         ap = AsyncPortkey(
+             api_key="test_pk",
+-            provider="anthropic",
++            provider=provider,
+             base_url="https://custom.portkey.ai:8443/v1",
+         )
+         mock_resp = _create_mock_chat_completion(
+@@ -370,10 +382,13 @@ async def test_async_chat_completions_basic(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes.get(OpenAIAttributes.OPENAI_API_TYPE) == api_type
++        )
+         assert span.name == "chat claude-3-5-sonnet-20241022"
+         assert (
+             span.attributes.get(GenAIAttributes.GEN_AI_PROVIDER_NAME)
+-            == "anthropic"
++            == provider
+         )
+         assert (
+             span.attributes.get(server_attributes.SERVER_ADDRESS)
+@@ -417,6 +432,7 @@ def test_sync_chat_completions_content_capture(
          spans = span_exporter.get_finished_spans()
          assert len(spans) == 1
          span = spans[0]
@@ -1162,7 +1206,18 @@ index 4aae65fcbf..1e0849d24f 100644
          assert (
              span.attributes.get(GenAIAttributes.GEN_AI_PROVIDER_NAME)
              == "portkey"
-@@ -584,6 +588,10 @@ def test_sync_chat_completions_error_handling(
+@@ -494,6 +510,10 @@ def test_sync_chat_completions_tools(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
+ 
+         tool_defs = span.attributes.get(
+             GenAIAttributes.GEN_AI_TOOL_DEFINITIONS
+@@ -584,6 +604,10 @@ def test_sync_chat_completions_error_handling(
          spans = span_exporter.get_finished_spans()
          assert len(spans) == 1
          span = spans[0]
@@ -1173,7 +1228,7 @@ index 4aae65fcbf..1e0849d24f 100644
          assert span.status.status_code == StatusCode.ERROR
          assert (
              span.attributes.get(ErrorAttributes.ERROR_TYPE) == "RuntimeError"
-@@ -679,6 +687,10 @@ async def test_async_chat_completions_error_handling(
+@@ -679,6 +703,10 @@ async def test_async_chat_completions_error_handling(
          spans = span_exporter.get_finished_spans()
          assert len(spans) == 1
          span = spans[0]
@@ -1184,7 +1239,7 @@ index 4aae65fcbf..1e0849d24f 100644
          assert span.status.status_code == StatusCode.ERROR
          assert span.attributes.get(ErrorAttributes.ERROR_TYPE) == "ValueError"
  
-@@ -1590,3 +1602,6 @@ def test_chat_completions_provider_mapping(
+@@ -1590,3 +1618,6 @@ def test_chat_completions_provider_mapping(
              span.attributes.get(GenAIAttributes.GEN_AI_PROVIDER_NAME)
              == expected_provider
          )
@@ -1238,7 +1293,7 @@ index 902063e1ab..3e81462d1f 100644
              span.attributes.get(server_attributes.SERVER_ADDRESS)
              == "api.portkey.ai"
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_streaming.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_streaming.py
-index 777ca43206..84c43ac7f8 100644
+index 777ca43206..5b788b5c7d 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_streaming.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_streaming.py
 @@ -24,6 +24,9 @@
@@ -1251,7 +1306,29 @@ index 777ca43206..84c43ac7f8 100644
  from opentelemetry.test_util_genai.instrumentor import instrument
  from opentelemetry.trace import StatusCode
  
-@@ -169,6 +172,10 @@ def test_sync_chat_streaming_basic(
+@@ -96,6 +99,21 @@ async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
+         await self.close()
+ 
+ 
++def _text_chunk(content: str) -> SimpleNamespace:
++    return SimpleNamespace(
++        id="stream-chunk-1",
++        model="gpt-4o",
++        choices=[
++            SimpleNamespace(
++                index=0,
++                delta=SimpleNamespace(role="assistant", content=content),
++                finish_reason=None,
++            )
++        ],
++        usage=None,
++    )
++
++
+ def _setup_mock_stream(client: Portkey, stream_obj: _MockSyncStream) -> None:
+     if hasattr(client.chat.completions, "openai_client"):
+         client.chat.completions.openai_client = MagicMock()
+@@ -169,6 +187,10 @@ def test_sync_chat_streaming_basic(
          spans = span_exporter.get_finished_spans()
          assert len(spans) == 1
          span = spans[0]
@@ -1262,7 +1339,132 @@ index 777ca43206..84c43ac7f8 100644
          assert span.name == "chat gpt-4o"
          assert (
              span.attributes.get(GenAIAttributes.GEN_AI_REQUEST_STREAM) is True
-@@ -295,7 +302,7 @@ def test_sync_streaming_caller_error_in_context_manager(
+@@ -207,9 +229,18 @@ def test_sync_chat_streaming_basic(
+     not _has_async_portkey,
+     reason="AsyncPortkey not available in this version of portkey-ai",
+ )
++@pytest.mark.parametrize(
++    "provider,api_type",
++    [("openai", "chat_completions"), ("anthropic", None)],
++)
+ @pytest.mark.asyncio
+ async def test_async_chat_streaming_basic(
+-    tracer_provider, logger_provider, meter_provider, span_exporter
++    tracer_provider,
++    logger_provider,
++    meter_provider,
++    span_exporter,
++    provider,
++    api_type,
+ ):
+     with instrument(
+         PortkeyInstrumentor(),
+@@ -218,7 +249,7 @@ async def test_async_chat_streaming_basic(
+         meter_provider=meter_provider,
+         content_capture="SPAN_ONLY",
+     ):
+-        ap = AsyncPortkey(api_key="test_pk", provider="anthropic")
++        ap = AsyncPortkey(api_key="test_pk", provider=provider)
+ 
+         chunk1 = SimpleNamespace(
+             id="async-stream-1",
+@@ -263,6 +294,9 @@ async def test_async_chat_streaming_basic(
+         spans = span_exporter.get_finished_spans()
+         assert len(spans) == 1
+         span = spans[0]
++        assert (
++            span.attributes.get(OpenAIAttributes.OPENAI_API_TYPE) == api_type
++        )
+         assert span.name == "chat claude-3-5-sonnet"
+         assert (
+             span.attributes.get(GenAIAttributes.GEN_AI_REQUEST_STREAM) is True
+@@ -286,6 +320,85 @@ async def test_async_chat_streaming_basic(
+         assert output_messages[0]["parts"][0]["content"] == "Async streaming."
+ 
+ 
++@pytest.mark.parametrize("content_capture", ["NO_CONTENT", "SPAN_ONLY"])
++def test_sync_streaming_early_close(
++    tracer_provider,
++    logger_provider,
++    meter_provider,
++    span_exporter,
++    content_capture,
++):
++    with instrument(
++        PortkeyInstrumentor(),
++        tracer_provider=tracer_provider,
++        logger_provider=logger_provider,
++        meter_provider=meter_provider,
++        content_capture=content_capture,
++    ):
++        p = Portkey(api_key="test_pk", provider="openai")
++        stream_obj = _MockSyncStream(
++            [_text_chunk("Hello "), _text_chunk("world!")]
++        )
++        _setup_mock_stream(p, stream_obj)
++
++        stream = p.chat.completions.create(
++            messages=[{"role": "user", "content": "Hi"}],
++            model="gpt-4o",
++            stream=True,
++        )
++        next(stream)
++        stream.close()
++
++        assert stream_obj.closed
++        (span,) = span_exporter.get_finished_spans()
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
++
++
++@pytest.mark.skipif(
++    not _has_async_portkey,
++    reason="AsyncPortkey not available in this version of portkey-ai",
++)
++@pytest.mark.parametrize("content_capture", ["NO_CONTENT", "SPAN_ONLY"])
++@pytest.mark.asyncio
++async def test_async_streaming_early_close(
++    tracer_provider,
++    logger_provider,
++    meter_provider,
++    span_exporter,
++    content_capture,
++):
++    with instrument(
++        PortkeyInstrumentor(),
++        tracer_provider=tracer_provider,
++        logger_provider=logger_provider,
++        meter_provider=meter_provider,
++        content_capture=content_capture,
++    ):
++        ap = AsyncPortkey(api_key="test_pk", provider="openai")
++        stream_obj = _MockAsyncStream(
++            [_text_chunk("Hello "), _text_chunk("world!")]
++        )
++        _setup_async_mock_stream(ap, stream_obj)
++
++        stream = await ap.chat.completions.create(
++            messages=[{"role": "user", "content": "Hi"}],
++            model="gpt-4o",
++            stream=True,
++        )
++        await anext(stream)
++        await stream.close()
++
++        assert stream_obj.closed
++        (span,) = span_exporter.get_finished_spans()
++        assert (
++            span.attributes[OpenAIAttributes.OPENAI_API_TYPE]
++            == "chat_completions"
++        )
++
++
+ def test_sync_streaming_caller_error_in_context_manager(
+     tracer_provider, logger_provider, meter_provider, span_exporter
+ ):
+@@ -295,7 +408,7 @@ def test_sync_streaming_caller_error_in_context_manager(
          logger_provider=logger_provider,
          meter_provider=meter_provider,
      ):
@@ -1271,7 +1473,7 @@ index 777ca43206..84c43ac7f8 100644
  
          chunk1 = SimpleNamespace(
              id="stream-chunk-err",
-@@ -324,6 +331,10 @@ def test_sync_streaming_caller_error_in_context_manager(
+@@ -324,6 +437,10 @@ def test_sync_streaming_caller_error_in_context_manager(
          spans = span_exporter.get_finished_spans()
          assert len(spans) == 1
          span = spans[0]
@@ -1282,7 +1484,7 @@ index 777ca43206..84c43ac7f8 100644
          assert span.status.status_code == StatusCode.ERROR
          assert (
              span.attributes.get(ErrorAttributes.ERROR_TYPE) == "RuntimeError"
-@@ -339,7 +350,7 @@ def test_sync_streaming_midstream_sdk_error(
+@@ -339,7 +456,7 @@ def test_sync_streaming_midstream_sdk_error(
          logger_provider=logger_provider,
          meter_provider=meter_provider,
      ):
@@ -1291,7 +1493,7 @@ index 777ca43206..84c43ac7f8 100644
  
          chunk1 = SimpleNamespace(
              id="stream-chunk-err",
-@@ -369,6 +380,10 @@ def test_sync_streaming_midstream_sdk_error(
+@@ -369,6 +486,10 @@ def test_sync_streaming_midstream_sdk_error(
          spans = span_exporter.get_finished_spans()
          assert len(spans) == 1
          span = spans[0]
@@ -1302,7 +1504,7 @@ index 777ca43206..84c43ac7f8 100644
          assert span.status.status_code == StatusCode.ERROR
          assert (
              span.attributes.get(ErrorAttributes.ERROR_TYPE)
-@@ -390,7 +405,7 @@ async def test_async_streaming_caller_error_in_context_manager(
+@@ -390,7 +511,7 @@ async def test_async_streaming_caller_error_in_context_manager(
          logger_provider=logger_provider,
          meter_provider=meter_provider,
      ):
@@ -1311,7 +1513,7 @@ index 777ca43206..84c43ac7f8 100644
  
          chunk1 = SimpleNamespace(
              id="async-stream-err",
-@@ -419,6 +434,10 @@ async def test_async_streaming_caller_error_in_context_manager(
+@@ -419,6 +540,10 @@ async def test_async_streaming_caller_error_in_context_manager(
          spans = span_exporter.get_finished_spans()
          assert len(spans) == 1
          span = spans[0]
@@ -1322,7 +1524,7 @@ index 777ca43206..84c43ac7f8 100644
          assert span.status.status_code == StatusCode.ERROR
          assert (
              span.attributes.get(ErrorAttributes.ERROR_TYPE) == "RuntimeError"
-@@ -443,7 +462,7 @@ async def test_async_streaming_midstream_sdk_error(
+@@ -443,7 +568,7 @@ async def test_async_streaming_midstream_sdk_error(
          logger_provider=logger_provider,
          meter_provider=meter_provider,
      ):
@@ -1331,7 +1533,7 @@ index 777ca43206..84c43ac7f8 100644
  
          chunk1 = SimpleNamespace(
              id="async-stream-err",
-@@ -474,6 +493,10 @@ async def test_async_streaming_midstream_sdk_error(
+@@ -474,6 +599,10 @@ async def test_async_streaming_midstream_sdk_error(
          spans = span_exporter.get_finished_spans()
          assert len(spans) == 1
          span = spans[0]

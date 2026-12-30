@@ -46,3 +46,8 @@
 - 2026-12-30: [OpenPrinting/libcupsfilters#614](https://github.com/OpenPrinting/libcupsfilters/pull/614): Approved → Merged
 - 2026-12-30: [OpenPrinting/libcupsfilters#628](https://github.com/OpenPrinting/libcupsfilters/pull/628): new → In discussion
 - 2026-12-30: [merledu/rv-sparse#86](https://github.com/merledu/rv-sparse/pull/86): new → Waiting for review
+- 2026-12-30: [su2code/SU2#3188](https://github.com/su2code/SU2/pull/3188): Waiting for review → Merged
+- 2026-12-30: [OpenPrinting/libcupsfilters#628](https://github.com/OpenPrinting/libcupsfilters/pull/628): In discussion → Merged
+- 2026-12-30: [su2code/SU2#3198](https://github.com/su2code/SU2/pull/3198): new → Waiting for review
+- 2026-12-30: [oras-project/oras-go#2048](https://github.com/oras-project/oras-go/pull/2048): new → Waiting for review
+- 2026-12-30: [apache/arrow#56480](https://github.com/apache/arrow/pull/56480): new → Waiting for review

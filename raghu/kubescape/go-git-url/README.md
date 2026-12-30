@@ -9,5 +9,5 @@ Organization: Kubescape · Contributor: Raghu ([Pegasus717](https://github.com/P
 - **Change:** Names are escaped.
 - **Tests:** See the PR.
 - **Next step:** Keep already escaped input working, as the review asks
-- **Branch and size:** into `master`, +46 -4 lines
+- **Branch and size:** into `master`, +101 -3 lines
 - **Code:** [pr-57.diff](pr-57.diff)

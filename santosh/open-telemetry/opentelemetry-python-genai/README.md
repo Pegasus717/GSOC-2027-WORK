@@ -10,7 +10,7 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1371](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1371)
 - **Tests:** agno tests, type check and conformance tests pass.
 - **Next step:** Reviewed changes are pushed. Santosh answers rads-1996 and Copilot
-- **Branch and size:** into `main`, +442 -17 lines
+- **Branch and size:** into `main`, +451 -17 lines
 - **Code:** [pr-1382.diff](pr-1382.diff)
 
 ## [#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): fix: set openai.api.type on Chat Completions spans
@@ -21,7 +21,7 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1366](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1366)
 - **Tests:** Tests for the four packages, type check and conformance tests were run. Some unrelated tests fail on Windows.
 - **Next step:** Santosh answers the 4 Copilot comments, a reviewer already said LGTM
-- **Branch and size:** into `main`, +719 -12 lines
+- **Branch and size:** into `main`, +846 -17 lines
 - **Code:** [pr-1383.diff](pr-1383.diff)
 
 ## [#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): fix(langchain): set server.address on chat and completion spans
@@ -32,5 +32,5 @@ Organization: OpenTelemetry · Contributor: Santosh ([wildwolf07](https://github
 - **Issue:** [open-telemetry/opentelemetry-python-genai#1372](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1372)
 - **Tests:** langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.
 - **Next step:** Resolve the merge conflict. Santosh answers rads-1996 and Copilot
-- **Branch and size:** into `main`, +396 -22 lines
+- **Branch and size:** into `main`, +529 -23 lines
 - **Code:** [pr-1384.diff](pr-1384.diff)

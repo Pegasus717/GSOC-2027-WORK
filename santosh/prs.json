@@ -498,5 +498,35 @@
     "tests": "See the PR.",
     "next": "",
     "issue": ""
+  },
+  {
+    "org": "SU2",
+    "repo": "su2code/SU2",
+    "number": 3198,
+    "summary": "Isoparametric interpolation is wrong past the end of a line",
+    "change": "The signed position along the line is used.",
+    "tests": "The new unit test fails before the fix. 171 test cases pass after it; one was not run because it needs MLPCpp.",
+    "next": "",
+    "issue": ""
+  },
+  {
+    "org": "ORAS (CNCF)",
+    "repo": "oras-project/oras-go",
+    "number": 2048,
+    "summary": "A range response without Content-Range is accepted after a seek",
+    "change": "The header is now required, as in `FetchAt`.",
+    "tests": "The new cases fail before the fix. All packages pass after it.",
+    "next": "",
+    "issue": "oras-project/oras-go#2045"
+  },
+  {
+    "org": "Apache Arrow",
+    "repo": "apache/arrow",
+    "number": 56480,
+    "summary": "Converting a list view column without chunks to pandas aborts Python",
+    "change": "The type is passed on instead of being read from the first chunk.",
+    "tests": "The new test aborts before the fix. After it, `test_pandas.py` has 387 passed and 16 skipped, built without Parquet.",
+    "next": "",
+    "issue": "apache/arrow#56479"
   }
 ]

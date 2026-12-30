@@ -6,7 +6,7 @@ index 0000000000..3eb625a8a4
 @@ -0,0 +1 @@
 +Set `server.address` and `server.port` on embeddings spans and metrics.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
-index 96e6c7e5c0..d5588a89ab 100644
+index 96e6c7e5c0..0e6cbb5613 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py
 @@ -562,12 +562,19 @@ def _extract_embedder_input_tokens(usage: Mapping[str, Any]) -> int | None:
@@ -84,7 +84,7 @@ index 96e6c7e5c0..d5588a89ab 100644
              if port == _DEFAULT_SCHEME_PORTS[parsed.scheme]:
                  port = None
              return parsed.hostname, port
-@@ -1990,14 +2016,56 @@ def _resolve_model_endpoint(
+@@ -1990,14 +2016,58 @@ def _resolve_model_endpoint(
      else:
          effective_client = _get_property_value(instance, "client")
  
@@ -131,7 +131,9 @@ index 96e6c7e5c0..d5588a89ab 100644
 +    embedding: bool = False,
 +) -> tuple[str | None, int | None]:
 +    parse = functools.partial(_parse_endpoint_url, embedding=embedding)
-+    ollama = embedding and type(instance).__name__ == "OllamaEmbedder"
++    ollama = embedding and any(
++        cls.__name__ == "OllamaEmbedder" for cls in type(instance).__mro__
++    )
 +    if client is not None:
 +        addr, port = parse(_extract_client_base_url(client))
          if addr is not None:
@@ -144,7 +146,7 @@ index 96e6c7e5c0..d5588a89ab 100644
      typed_client_params = (
          cast(Mapping[str, Any], client_params)
          if isinstance(client_params, Mapping)
-@@ -2006,12 +2074,15 @@ def _resolve_model_endpoint(
+@@ -2006,12 +2076,15 @@ def _resolve_model_endpoint(
      if typed_client_params is not None:
          for key in ("base_url", "azure_endpoint", "host"):
              if key in typed_client_params:
@@ -162,7 +164,7 @@ index 96e6c7e5c0..d5588a89ab 100644
                  _extract_mapping_or_attr(http_options, "base_url")
              )
              if addr is not None:
-@@ -2022,10 +2093,14 @@ def _resolve_model_endpoint(
+@@ -2022,10 +2095,14 @@ def _resolve_model_endpoint(
              continue
          raw_url = _get_property_value(instance, key)
          if raw_url:
@@ -227,7 +229,7 @@ index 10620691ab..8c8c7c4904 100644
  
  -e util/opentelemetry-util-genai[wrapt]
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py
-index ed6f15aff7..cc22f8cc0b 100644
+index ed6f15aff7..324f5aeff3 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py
 @@ -8,9 +8,13 @@
@@ -344,7 +346,7 @@ index ed6f15aff7..cc22f8cc0b 100644
  
  
  def test_embedder_provider_extraction_azure(
-@@ -814,3 +852,316 @@ async def run() -> None:
+@@ -814,3 +852,323 @@ async def run() -> None:
      embedding = next(s for s in spans if s.name.startswith("embeddings "))
      assert embedding.parent is not None
      assert embedding.parent.span_id == parent.context.span_id
@@ -416,14 +418,17 @@ index ed6f15aff7..cc22f8cc0b 100644
 +    assert _duration_endpoints(metric_reader) == set(expected)
 +
 +
++@pytest.mark.parametrize("base_url", [None, "https://api.openai.com:443/v1"])
 +def test_embedder_server_address_default_openai_endpoint(
++    base_url,
 +    instrument_agno,
 +    span_exporter,
 +    metric_reader,
 +    monkeypatch,
 +) -> None:
 +    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
-+    embedder = OpenAIEmbedder(openai_client=_openai_client())
++    client = _openai_client(base_url=base_url)
++    embedder = OpenAIEmbedder(openai_client=client)
 +
 +    embedder.get_embedding("text")
 +
@@ -594,7 +599,11 @@ index ed6f15aff7..cc22f8cc0b 100644
 +            "ollama_client": ollama.Client(**proxy),
 +            "async_client": ollama.AsyncClient(**proxy),
 +        }
-+    embedder = OllamaEmbedder(
++
++    class CustomOllamaEmbedder(OllamaEmbedder):
++        pass
++
++    embedder = CustomOllamaEmbedder(
 +        host="https://unused.example.com", dimensions=2, **options
 +    )
 +

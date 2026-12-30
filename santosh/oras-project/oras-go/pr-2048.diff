@@ -1,0 +1,129 @@
+diff --git a/internal/httputil/seek.go b/internal/httputil/seek.go
+index 265b34ed4..73895add0 100644
+--- a/internal/httputil/seek.go
++++ b/internal/httputil/seek.go
+@@ -100,7 +100,7 @@ func (rsc *readSeekCloser) Read(p []byte) (n int, err error) {
+ 			resp.Body.Close()
+ 			return 0, fmt.Errorf("read: %s %q: unexpected status code %d", resp.Request.Method, resp.Request.URL, resp.StatusCode)
+ 		}
+-		if err := checkContentRange(resp.Header.Get("Content-Range"), rsc.offset, rsc.size); err != nil {
++		if err := CheckPartialContentRange(resp.Header.Get("Content-Range"), rsc.offset, rsc.size); err != nil {
+ 			resp.Body.Close()
+ 			return 0, fmt.Errorf("read: %s %q: %w", resp.Request.Method, resp.Request.URL, err)
+ 		}
+@@ -123,12 +123,8 @@ func (rsc *readSeekCloser) Read(p []byte) (n int, err error) {
+ // checkContentRange checks the Content-Range of a 206 response to a request
+ // for bytes from offset to the end of content of the given size. The range
+ // must start at offset and end at the last byte of the content, and a declared
+-// complete length must equal size. A response without Content-Range is
+-// accepted as before, since not every server sends one.
++// complete length must equal size.
+ func checkContentRange(contentRange string, offset, size int64) error {
+-	if contentRange == "" {
+-		return nil
+-	}
+ 	invalid := fmt.Errorf("invalid response Content-Range %q", contentRange)
+ 	rng, ok := strings.CutPrefix(contentRange, "bytes ")
+ 	if !ok {
+@@ -168,8 +164,9 @@ func checkContentRange(contentRange string, offset, size int64) error {
+ 	return nil
+ }
+ 
+-// CheckPartialContentRange checks the Content-Range of a 206 response.
+-// Unlike checkContentRange, a missing Content-Range is an error.
++// CheckPartialContentRange checks the Content-Range of a 206 response. A missing
++// Content-Range is an error: RFC 9110, section 15.3.7 requires it, and without
++// it the body cannot be matched to the requested range.
+ func CheckPartialContentRange(contentRange string, offset, size int64) error {
+ 	if contentRange == "" {
+ 		return errors.New("missing Content-Range header")
+diff --git a/internal/httputil/seek_test.go b/internal/httputil/seek_test.go
+index 181314ce5..09ab20886 100644
+--- a/internal/httputil/seek_test.go
++++ b/internal/httputil/seek_test.go
+@@ -95,6 +95,7 @@ func Test_readSeekCloser_Seek(t *testing.T) {
+ 		if end > len(content) {
+ 			end = len(content)
+ 		}
++		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end-1, len(content)))
+ 		w.WriteHeader(http.StatusPartialContent)
+ 		if _, err := w.Write(content[start:end]); err != nil {
+ 			t.Errorf("failed to write %q: %v", r.URL, err)
+@@ -251,6 +252,7 @@ func Test_readSeekCloser_Seek_RequestCount(t *testing.T) {
+ 			return
+ 		}
+ 		end = min(end+1, len(content))
++		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end-1, len(content)))
+ 		w.WriteHeader(http.StatusPartialContent)
+ 		if _, err := w.Write(content[start:end]); err != nil {
+ 			t.Errorf("failed to write %q: %v", r.URL, err)
+@@ -381,7 +383,8 @@ func Test_readSeekCloser_Read_ContentRange(t *testing.T) {
+ 	}{
+ 		{name: "matching range", contentRange: "bytes 4-9/10", body: content[4:], want: content[4:]},
+ 		{name: "unknown complete length", contentRange: "bytes 4-9/*", body: content[4:], want: content[4:]},
+-		{name: "no Content-Range", body: content[4:], want: content[4:]},
++		{name: "no Content-Range", body: content[4:], wantErr: true},
++		{name: "no Content-Range and another body", body: []byte("WRONG!!"), wantErr: true},
+ 		{name: "range at another offset", contentRange: "bytes 0-5/10", body: content[:6], wantErr: true},
+ 		{name: "complete length differs", contentRange: "bytes 4-9/11", body: content[4:], wantErr: true},
+ 		{name: "range shorter than requested", contentRange: "bytes 4-6/10", body: content[4:7], wantErr: true},
+@@ -454,7 +457,7 @@ func Test_checkContentRange(t *testing.T) {
+ 		{name: "matching range", contentRange: "bytes 4-9/10", offset: 4},
+ 		{name: "matching range from the start", contentRange: "bytes 0-9/10", offset: 0},
+ 		{name: "unknown complete length", contentRange: "bytes 4-9/*", offset: 4},
+-		{name: "no Content-Range", offset: 4},
++		{name: "no Content-Range", offset: 4, wantErr: true},
+ 		{name: "missing unit", contentRange: "4-9/10", offset: 4, wantErr: true},
+ 		{name: "other unit", contentRange: "items 4-9/10", offset: 4, wantErr: true},
+ 		{name: "missing complete length", contentRange: "bytes 4-9", offset: 4, wantErr: true},
+@@ -492,7 +495,8 @@ func Test_readSeekCloser_Read_ShortBody(t *testing.T) {
+ 			w.Write(content)
+ 			return
+ 		}
+-		// A 206 without Content-Range whose body stops early.
++		// A 206 whose body stops before the end of its Content-Range.
++		w.Header().Set("Content-Range", fmt.Sprintf("bytes 4-%d/%d", len(content)-1, len(content)))
+ 		w.WriteHeader(http.StatusPartialContent)
+ 		w.Write(content[4:7])
+ 	}))
+diff --git a/registry/remote/example_test.go b/registry/remote/example_test.go
+index 470043fa5..33c5ef5b5 100644
+--- a/registry/remote/example_test.go
++++ b/registry/remote/example_test.go
+@@ -239,7 +239,6 @@ func TestMain(m *testing.M) {
+ 			w.Header().Set("Accept-Ranges", "bytes")
+ 			var start, end = 0, len(exampleLayer) - 1
+ 			if h := r.Header.Get("Range"); h != "" {
+-				w.WriteHeader(http.StatusPartialContent)
+ 				indices := strings.Split(strings.Split(h, "=")[1], "-")
+ 				var err error
+ 				start, err = strconv.Atoi(indices[0])
+@@ -250,6 +249,8 @@ func TestMain(m *testing.M) {
+ 				if err != nil {
+ 					panic(err)
+ 				}
++				w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, len(exampleLayer)))
++				w.WriteHeader(http.StatusPartialContent)
+ 			}
+ 			resultBlob := exampleLayer[start : end+1]
+ 			w.Header().Set("Content-Length", strconv.Itoa(len([]byte(resultBlob))))
+diff --git a/registry/remote/repository_test.go b/registry/remote/repository_test.go
+index d554d1d7c..f44723d89 100644
+--- a/registry/remote/repository_test.go
++++ b/registry/remote/repository_test.go
+@@ -3692,6 +3692,7 @@ func Test_BlobStore_Fetch_Seek(t *testing.T) {
+ 			if end > int(blobDesc.Size) {
+ 				end = int(blobDesc.Size)
+ 			}
++			w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end-1, blobDesc.Size))
+ 			w.WriteHeader(http.StatusPartialContent)
+ 			if _, err := w.Write(blob[start:end]); err != nil {
+ 				t.Errorf("failed to write %q: %v", r.URL, err)
+@@ -4532,6 +4533,7 @@ func Test_BlobStore_FetchReference_Seek(t *testing.T) {
+ 				return
+ 			}
+ 
++			w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, blobDesc.Size-1, blobDesc.Size))
+ 			w.WriteHeader(http.StatusPartialContent)
+ 			if _, err := w.Write(blob[start:]); err != nil {
+ 				t.Errorf("failed to write %q: %v", r.URL, err)
