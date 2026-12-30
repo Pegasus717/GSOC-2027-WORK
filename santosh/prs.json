@@ -504,8 +504,8 @@
     "repo": "su2code/SU2",
     "number": 3198,
     "summary": "Isoparametric interpolation is wrong past the end of a line",
-    "change": "The signed position along the line is used.",
-    "tests": "The new unit test fails before the fix. 171 test cases pass after it; one was not run because it needs MLPCpp.",
+    "change": "The signed position along the line is used, and donor elements that contain the target are preferred. Triangles in a plane through the origin work too.",
+    "tests": "The new unit tests fail before the fix. 173 test cases pass after it; one was not run because it needs MLPCpp.",
     "next": "",
     "issue": ""
   },

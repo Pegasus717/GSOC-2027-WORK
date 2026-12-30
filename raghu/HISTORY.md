@@ -21,3 +21,5 @@
 - 2026-12-30: [sagemath/sage#43452](https://github.com/sagemath/sage/pull/43452): Waiting for review → Merged
 - 2026-12-30: [OpenPrinting/cups-filters#901](https://github.com/OpenPrinting/cups-filters/pull/901): Approved → Merged
 - 2026-12-30: [precice/micro-manager#331](https://github.com/precice/micro-manager/pull/331): Approved → Merged
+- 2026-12-30: [kubescape/k8s-interface#206](https://github.com/kubescape/k8s-interface/pull/206): Changes requested → Merged
+- 2026-12-30: [kubescape/go-git-url#57](https://github.com/kubescape/go-git-url/pull/57): Changes requested → Merged

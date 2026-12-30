@@ -43,7 +43,7 @@ Organization: ORAS · Contributor: Santosh ([wildwolf07](https://github.com/wild
 
 ## [#2048](https://github.com/oras-project/oras-go/pull/2048): fix(httputil): require Content-Range after a seek
 
-- **Status:** Waiting for review (opened 2026-12-30)
+- **Status:** Merged (opened 2026-12-30, merged 2026-12-30)
 - **Problem:** A range response without Content-Range is accepted after a seek
 - **Change:** The header is now required, as in `FetchAt`.
 - **Issue:** [oras-project/oras-go#2045](https://github.com/oras-project/oras-go/issues/2045)

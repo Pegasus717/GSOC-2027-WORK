@@ -4,7 +4,7 @@ Organization: OpenStreetMap · Contributor: Santosh ([wildwolf07](https://github
 
 ## [#337](https://github.com/osmcode/pyosmium/pull/337): replication: treat all 4xx responses as permanent errors
 
-- **Status:** Waiting for review (opened 2026-12-28)
+- **Status:** Merged (opened 2026-12-28, merged 2026-12-30)
 - **Problem:** Replication retries on permanent client errors
 - **Change:** All 4xx responses are treated as permanent errors.
 - **Tests:** 442 tests pass.
@@ -13,7 +13,7 @@ Organization: OpenStreetMap · Contributor: Santosh ([wildwolf07](https://github
 
 ## [#338](https://github.com/osmcode/pyosmium/pull/338): tools: report errors from finding the start point
 
-- **Status:** Waiting for review (opened 2026-12-28)
+- **Status:** Closed (opened 2026-12-28, closed 2026-12-30)
 - **Problem:** Tools hide errors from finding the start point
 - **Change:** The error is reported.
 - **Tests:** 442 tests pass.

@@ -51,3 +51,7 @@
 - 2026-12-30: [su2code/SU2#3198](https://github.com/su2code/SU2/pull/3198): new → Waiting for review
 - 2026-12-30: [oras-project/oras-go#2048](https://github.com/oras-project/oras-go/pull/2048): new → Waiting for review
 - 2026-12-30: [apache/arrow#56480](https://github.com/apache/arrow/pull/56480): new → Waiting for review
+- 2026-12-30: [osmcode/pyosmium#337](https://github.com/osmcode/pyosmium/pull/337): Waiting for review → Merged
+- 2026-12-30: [osmcode/pyosmium#338](https://github.com/osmcode/pyosmium/pull/338): Waiting for review → Closed
+- 2026-12-30: [su2code/SU2#3198](https://github.com/su2code/SU2/pull/3198): Waiting for review → In discussion
+- 2026-12-30: [oras-project/oras-go#2048](https://github.com/oras-project/oras-go/pull/2048): Waiting for review → Merged

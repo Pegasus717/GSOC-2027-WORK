@@ -13,10 +13,9 @@ Organization: Kubescape · Contributor: Raghu ([Pegasus717](https://github.com/P
 
 ## [#206](https://github.com/kubescape/k8s-interface/pull/206): fix(workloadinterface): list Secrets and ConfigMaps of init containers and projected volumes
 
-- **Status:** Changes requested (opened 2026-12-28)
+- **Status:** Merged (opened 2026-12-28, merged 2026-12-30)
 - **Problem:** Secrets and ConfigMaps of init containers are not listed
 - **Change:** Init containers are included.
 - **Tests:** See the PR.
-- **Next step:** Wait for a maintainer with access to the license check
 - **Branch and size:** into `main`, +136 -8 lines
 - **Code:** [pr-206.diff](pr-206.diff)

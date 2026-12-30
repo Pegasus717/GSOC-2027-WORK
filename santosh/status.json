@@ -249,17 +249,17 @@
   },
   "osmcode/pyosmium#337": {
     "title": "replication: treat all 4xx responses as permanent errors",
-    "status": "Waiting for review",
+    "status": "Merged",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-30",
     "base": "master",
     "lines": "+5 -4"
   },
   "osmcode/pyosmium#338": {
     "title": "tools: report errors from finding the start point",
-    "status": "Waiting for review",
+    "status": "Closed",
     "opened": "2026-12-28",
-    "ended": "",
+    "ended": "2026-12-30",
     "base": "master",
     "lines": "+46 -4"
   },
@@ -401,17 +401,17 @@
   },
   "su2code/SU2#3198": {
     "title": "Fix the isoparametric interpolation past the end of a line element",
-    "status": "Waiting for review",
+    "status": "In discussion",
     "opened": "2026-12-30",
     "ended": "",
     "base": "develop",
-    "lines": "+71 -3"
+    "lines": "+155 -45"
   },
   "oras-project/oras-go#2048": {
     "title": "fix(httputil): require Content-Range after a seek",
-    "status": "Waiting for review",
+    "status": "Merged",
     "opened": "2026-12-30",
-    "ended": "",
+    "ended": "2026-12-30",
     "base": "main",
     "lines": "+16 -12"
   },

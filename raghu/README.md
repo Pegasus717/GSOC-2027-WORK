@@ -7,9 +7,9 @@ GitHub: [Pegasus717](https://github.com/Pegasus717)
 <!-- status start -->
 Last checked: 2026-12-30
 
-| Merged | Changes requested | In discussion | Waiting for review | Closed | Total |
-|---|---|---|---|---|---|
-| 12 | 2 | 3 | 7 | 1 | 25 |
+| Merged | In discussion | Waiting for review | Closed | Total |
+|---|---|---|---|---|
+| 14 | 3 | 7 | 1 | 25 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -19,9 +19,9 @@ Last checked: 2026-12-30
 | Kiwix / openZIM | [openzim/python-scraperlib](openzim/python-scraperlib/) | [#459](https://github.com/openzim/python-scraperlib/pull/459) | Title and language are not found in HTML files that are not UTF-8 | Waiting for review | 2026-12-25 |  |
 | Knative | [knative/func](knative/func/) | [#4350](https://github.com/knative/func/pull/4350) | `builderImages` of one template changes other templates | Merged | 2026-12-23 | 2026-12-25 |
 | Knative | [knative/func](knative/func/) | [#4355](https://github.com/knative/func/pull/4355) | Building with another builder overwrites the configured image | Merged | 2026-12-24 | 2026-12-25 |
-| Kubescape | [kubescape/go-git-url](kubescape/go-git-url/) | [#57](https://github.com/kubescape/go-git-url/pull/57) | Branch and file names with special characters give wrong GitHub addresses | Changes requested | 2026-12-29 |  |
+| Kubescape | [kubescape/go-git-url](kubescape/go-git-url/) | [#57](https://github.com/kubescape/go-git-url/pull/57) | Branch and file names with special characters give wrong GitHub addresses | Merged | 2026-12-29 | 2026-12-30 |
 | Kubescape | [kubescape/k8s-interface](kubescape/k8s-interface/) | [#203](https://github.com/kubescape/k8s-interface/pull/203) | `ImageInfoToSlug` panics on long image names | Merged | 2026-12-23 | 2026-12-23 |
-| Kubescape | [kubescape/k8s-interface](kubescape/k8s-interface/) | [#206](https://github.com/kubescape/k8s-interface/pull/206) | Secrets and ConfigMaps of init containers are not listed | Changes requested | 2026-12-28 |  |
+| Kubescape | [kubescape/k8s-interface](kubescape/k8s-interface/) | [#206](https://github.com/kubescape/k8s-interface/pull/206) | Secrets and ConfigMaps of init containers are not listed | Merged | 2026-12-28 | 2026-12-30 |
 | Kubescape | [kubescape/node-agent](kubescape/node-agent/) | [#1398](https://github.com/kubescape/node-agent/pull/1398) | An empty HTTP exporter method sends GET instead of POST | Merged | 2026-12-24 | 2026-12-26 |
 | Kubescape | [kubescape/operator](kubescape/operator/) | [#706](https://github.com/kubescape/operator/pull/706) | A test misses indirect copies of the CronJob setup | Merged | 2026-12-24 | 2026-12-26 |
 | Kubescape | [kubescape/storage](kubescape/storage/) | [#606](https://github.com/kubescape/storage/pull/606) | A test searched source text instead of checking behaviour | Merged | 2026-12-24 | 2026-12-26 |
@@ -44,8 +44,6 @@ Last checked: 2026-12-30
 
 <!-- todo start -->
 - [ ] [gprMax/gprMax#1185](https://github.com/gprMax/gprMax/pull/1185): Add the "Readiness for review" checklist to the description. Open no other gprMax PR until this one is closed (project rule)
-- [ ] [kubescape/k8s-interface#206](https://github.com/kubescape/k8s-interface/pull/206): Wait for a maintainer with access to the license check
-- [ ] [kubescape/go-git-url#57](https://github.com/kubescape/go-git-url/pull/57): Keep already escaped input working, as the review asks
 - [ ] [SpikeInterface/spikeinterface#5114](https://github.com/SpikeInterface/spikeinterface/pull/5114): Wait for review
 <!-- todo end -->
 - [ ] Read each patch and be able to explain it

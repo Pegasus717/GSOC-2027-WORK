@@ -11,7 +11,7 @@ Last checked: 2026-12-30
 
 | Merged | Approved | In discussion | Waiting for review | Closed | Total |
 |---|---|---|---|---|---|
-| 22 | 1 | 3 | 26 | 1 | 53 |
+| 24 | 1 | 4 | 22 | 2 | 53 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
@@ -47,8 +47,8 @@ Last checked: 2026-12-30
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#183](https://github.com/OpenPrinting/libppd/pull/183) | Generated PPDs lose the default duplex setting of the queue | Merged | 2026-12-29 | 2026-12-29 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/libppd](OpenPrinting/libppd/) | [#184](https://github.com/OpenPrinting/libppd/pull/184) | Filters do not see the marked `cupsPrintQuality` | Merged | 2026-12-29 | 2026-12-29 |
 | OpenPrinting (Linux Foundation) | [OpenPrinting/system-config-printer](OpenPrinting/system-config-printer/) | [#529](https://github.com/OpenPrinting/system-config-printer/pull/529) | The udev rule drops services requested by other rules | Waiting for review | 2026-12-26 |  |
-| OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#337](https://github.com/osmcode/pyosmium/pull/337) | Replication retries on permanent client errors | Waiting for review | 2026-12-28 |  |
-| OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#338](https://github.com/osmcode/pyosmium/pull/338) | Tools hide errors from finding the start point | Waiting for review | 2026-12-28 |  |
+| OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#337](https://github.com/osmcode/pyosmium/pull/337) | Replication retries on permanent client errors | Merged | 2026-12-28 | 2026-12-30 |
+| OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#338](https://github.com/osmcode/pyosmium/pull/338) | Tools hide errors from finding the start point | Closed | 2026-12-28 | 2026-12-30 |
 | OpenTelemetry | [open-telemetry/opentelemetry-kotlin](open-telemetry/opentelemetry-kotlin/) | [#2057](https://github.com/open-telemetry/opentelemetry-kotlin/pull/2057) | Telemetry lost by the batch processor is not reported | Waiting for review | 2026-12-21 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382) | agno embeddings spans have no server address | In discussion | 2026-12-24 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383) | Chat Completions spans have no `openai.api.type` | In discussion | 2026-12-24 |  |
@@ -57,7 +57,7 @@ Last checked: 2026-12-30
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1952](https://github.com/oras-project/oras-go/pull/1952) | Backport of the `Fetch` fix to `v2` | Merged | 2026-12-22 | 2026-12-22 |
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1961](https://github.com/oras-project/oras-go/pull/1961) | A later layer can make an earlier symlink point outside its directory | Merged | 2026-12-23 | 2026-12-24 |
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1962](https://github.com/oras-project/oras-go/pull/1962) | Backport of the symlink check to `v2` | Merged | 2026-12-23 | 2026-12-24 |
-| ORAS (CNCF) | [oras-project/oras-go](oras-project/oras-go/) | [#2048](https://github.com/oras-project/oras-go/pull/2048) | A range response without Content-Range is accepted after a seek | Waiting for review | 2026-12-30 |  |
+| ORAS (CNCF) | [oras-project/oras-go](oras-project/oras-go/) | [#2048](https://github.com/oras-project/oras-go/pull/2048) | A range response without Content-Range is accepted after a seek | Merged | 2026-12-30 | 2026-12-30 |
 | OSGeo | [OSGeo/shapelib](OSGeo/shapelib/) | [#204](https://github.com/OSGeo/shapelib/pull/204) | An empty .cpg file hides the code page from the DBF header | Closed | 2026-12-28 | 2026-12-28 |
 | OSGeo | [OSGeo/shapelib](OSGeo/shapelib/) | [#205](https://github.com/OSGeo/shapelib/pull/205) | `DBFCloneEmpty` ignores the I/O hooks of the source | Merged | 2026-12-28 | 2026-12-28 |
 | R Project | [ggobi/tourr](ggobi/tourr/) | [#144](https://github.com/ggobi/tourr/pull/144) | The `loess2d` index divides by the wrong variance | Waiting for review | 2026-12-27 |  |
@@ -65,7 +65,7 @@ Last checked: 2026-12-30
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3157](https://github.com/su2code/SU2/pull/3157) | Akima interpolation depends on the units of the data | Merged | 2026-12-25 | 2026-12-25 |
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3180](https://github.com/su2code/SU2/pull/3180) | Splines with two points give NaN if a slope is set at the end | Merged | 2026-12-28 | 2026-12-29 |
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3188](https://github.com/su2code/SU2/pull/3188) | Van der Waals gas gives the wrong density at high pressure | Merged | 2026-12-29 | 2026-12-30 |
-| SU2 | [su2code/SU2](su2code/SU2/) | [#3198](https://github.com/su2code/SU2/pull/3198) | Isoparametric interpolation is wrong past the end of a line | Waiting for review | 2026-12-30 |  |
+| SU2 | [su2code/SU2](su2code/SU2/) | [#3198](https://github.com/su2code/SU2/pull/3198) | Isoparametric interpolation is wrong past the end of a line | In discussion | 2026-12-30 |  |
 | Synfig | [synfig/synfig](synfig/synfig/) | [#3857](https://github.com/synfig/synfig/pull/3857) | BMP images are imported skewed | Waiting for review | 2026-12-26 |  |
 | WasmEdge | [WasmEdge/WasmEdge](WasmEdge/WasmEdge/) | [#5907](https://github.com/WasmEdge/WasmEdge/pull/5907) | WASI is not ready when the start section of a module runs | Merged | 2026-12-27 | 2026-12-28 |
 <!-- status end -->

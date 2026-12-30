@@ -31,9 +31,9 @@ Organization: SU2 · Contributor: Santosh ([wildwolf07](https://github.com/wildw
 
 ## [#3198](https://github.com/su2code/SU2/pull/3198): Fix the isoparametric interpolation past the end of a line element
 
-- **Status:** Waiting for review (opened 2026-12-30)
+- **Status:** In discussion (opened 2026-12-30)
 - **Problem:** Isoparametric interpolation is wrong past the end of a line
-- **Change:** The signed position along the line is used.
-- **Tests:** The new unit test fails before the fix. 171 test cases pass after it; one was not run because it needs MLPCpp.
-- **Branch and size:** into `develop`, +71 -3 lines
+- **Change:** The signed position along the line is used, and donor elements that contain the target are preferred. Triangles in a plane through the origin work too.
+- **Tests:** The new unit tests fail before the fix. 173 test cases pass after it; one was not run because it needs MLPCpp.
+- **Branch and size:** into `develop`, +155 -45 lines
 - **Code:** [pr-3198.diff](pr-3198.diff)
