@@ -141,7 +141,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+846 -17"
+    "lines": "+846 -36"
   },
   "open-telemetry/opentelemetry-python-genai#1384": {
     "title": "fix(langchain): set server.address on chat and completion spans",
@@ -401,9 +401,9 @@
   },
   "su2code/SU2#3198": {
     "title": "Fix the isoparametric interpolation past the end of a line element",
-    "status": "In discussion",
+    "status": "Merged",
     "opened": "2026-12-30",
-    "ended": "",
+    "ended": "2026-12-31",
     "base": "develop",
     "lines": "+155 -45"
   },
@@ -417,9 +417,9 @@
   },
   "apache/arrow#56480": {
     "title": "GH-56479: [C++][Python] Fix crash when converting a list view column without chunks to pandas",
-    "status": "Waiting for review",
+    "status": "Closed",
     "opened": "2026-12-30",
-    "ended": "",
+    "ended": "2026-12-30",
     "base": "main",
     "lines": "+20 -1"
   }

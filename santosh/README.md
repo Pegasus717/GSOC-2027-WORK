@@ -7,15 +7,15 @@ Next issues to work on: [next](next/)
 ## Pull requests
 
 <!-- status start -->
-Last checked: 2026-12-30
+Last checked: 2026-12-31
 
 | Merged | Approved | In discussion | Waiting for review | Closed | Total |
 |---|---|---|---|---|---|
-| 24 | 1 | 4 | 22 | 2 | 53 |
+| 25 | 1 | 3 | 21 | 3 | 53 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
-| Apache Arrow | [apache/arrow](apache/arrow/) | [#56480](https://github.com/apache/arrow/pull/56480) | Converting a list view column without chunks to pandas aborts Python | Waiting for review | 2026-12-30 |  |
+| Apache Arrow | [apache/arrow](apache/arrow/) | [#56480](https://github.com/apache/arrow/pull/56480) | Converting a list view column without chunks to pandas aborts Python | Closed | 2026-12-30 | 2026-12-30 |
 | BRL-CAD | [BRL-CAD/brlcad](BRL-CAD/brlcad/) | [#300](https://github.com/BRL-CAD/brlcad/pull/300) | `off-g` reads and writes outside an array on bad vertex numbers | Waiting for review | 2026-12-26 |  |
 | CERN-HSF | [AIDASoft/DD4hep](AIDASoft/DD4hep/) | [#1776](https://github.com/AIDASoft/DD4hep/pull/1776) | `printStartTracking` changes the wrong option in DDSim | Waiting for review | 2026-12-29 |  |
 | CERN-HSF | [AIDASoft/podio](AIDASoft/podio/) | [#1131](https://github.com/AIDASoft/podio/pull/1131) | The generator fails on components and interfaces from another data model | Waiting for review | 2026-12-27 |  |
@@ -65,7 +65,7 @@ Last checked: 2026-12-30
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3157](https://github.com/su2code/SU2/pull/3157) | Akima interpolation depends on the units of the data | Merged | 2026-12-25 | 2026-12-25 |
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3180](https://github.com/su2code/SU2/pull/3180) | Splines with two points give NaN if a slope is set at the end | Merged | 2026-12-28 | 2026-12-29 |
 | SU2 | [su2code/SU2](su2code/SU2/) | [#3188](https://github.com/su2code/SU2/pull/3188) | Van der Waals gas gives the wrong density at high pressure | Merged | 2026-12-29 | 2026-12-30 |
-| SU2 | [su2code/SU2](su2code/SU2/) | [#3198](https://github.com/su2code/SU2/pull/3198) | Isoparametric interpolation is wrong past the end of a line | In discussion | 2026-12-30 |  |
+| SU2 | [su2code/SU2](su2code/SU2/) | [#3198](https://github.com/su2code/SU2/pull/3198) | Isoparametric interpolation is wrong past the end of a line | Merged | 2026-12-30 | 2026-12-31 |
 | Synfig | [synfig/synfig](synfig/synfig/) | [#3857](https://github.com/synfig/synfig/pull/3857) | BMP images are imported skewed | Waiting for review | 2026-12-26 |  |
 | WasmEdge | [WasmEdge/WasmEdge](WasmEdge/WasmEdge/) | [#5907](https://github.com/WasmEdge/WasmEdge/pull/5907) | WASI is not ready when the start section of a module runs | Merged | 2026-12-27 | 2026-12-28 |
 <!-- status end -->
