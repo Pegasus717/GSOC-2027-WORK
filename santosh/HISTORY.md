@@ -57,3 +57,5 @@
 - 2026-12-30: [oras-project/oras-go#2048](https://github.com/oras-project/oras-go/pull/2048): Waiting for review → Merged
 - 2026-12-31: [su2code/SU2#3198](https://github.com/su2code/SU2/pull/3198): In discussion → Merged
 - 2026-12-31: [apache/arrow#56480](https://github.com/apache/arrow/pull/56480): Waiting for review → Closed
+- 2027-01-02: [BRL-CAD/brlcad#300](https://github.com/BRL-CAD/brlcad/pull/300): Waiting for review → Merged
+- 2027-01-02: [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): In discussion → Approved

@@ -17,9 +17,9 @@
   },
   "BRL-CAD/brlcad#300": {
     "title": "off-g: reject out-of-range vertex indices",
-    "status": "Waiting for review",
+    "status": "Merged",
     "opened": "2026-12-26",
-    "ended": "",
+    "ended": "2027-01-02",
     "base": "main",
     "lines": "+68 -0"
   },
@@ -129,7 +129,7 @@
   },
   "open-telemetry/opentelemetry-python-genai#1382": {
     "title": "fix(agno): set server.address on embeddings spans",
-    "status": "In discussion",
+    "status": "Approved",
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
@@ -141,7 +141,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+846 -36"
+    "lines": "+864 -38"
   },
   "open-telemetry/opentelemetry-python-genai#1384": {
     "title": "fix(langchain): set server.address on chat and completion spans",

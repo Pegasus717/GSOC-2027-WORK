@@ -7,16 +7,16 @@ Next issues to work on: [next](next/)
 ## Pull requests
 
 <!-- status start -->
-Last checked: 2026-12-31
+Last checked: 2027-01-02
 
 | Merged | Approved | In discussion | Waiting for review | Closed | Total |
 |---|---|---|---|---|---|
-| 25 | 1 | 3 | 21 | 3 | 53 |
+| 26 | 2 | 2 | 20 | 3 | 53 |
 
 | Organization | Repository | PR | Problem | Status | Opened | Merged or closed |
 |---|---|---|---|---|---|---|
 | Apache Arrow | [apache/arrow](apache/arrow/) | [#56480](https://github.com/apache/arrow/pull/56480) | Converting a list view column without chunks to pandas aborts Python | Closed | 2026-12-30 | 2026-12-30 |
-| BRL-CAD | [BRL-CAD/brlcad](BRL-CAD/brlcad/) | [#300](https://github.com/BRL-CAD/brlcad/pull/300) | `off-g` reads and writes outside an array on bad vertex numbers | Waiting for review | 2026-12-26 |  |
+| BRL-CAD | [BRL-CAD/brlcad](BRL-CAD/brlcad/) | [#300](https://github.com/BRL-CAD/brlcad/pull/300) | `off-g` reads and writes outside an array on bad vertex numbers | Merged | 2026-12-26 | 2027-01-02 |
 | CERN-HSF | [AIDASoft/DD4hep](AIDASoft/DD4hep/) | [#1776](https://github.com/AIDASoft/DD4hep/pull/1776) | `printStartTracking` changes the wrong option in DDSim | Waiting for review | 2026-12-29 |  |
 | CERN-HSF | [AIDASoft/podio](AIDASoft/podio/) | [#1131](https://github.com/AIDASoft/podio/pull/1131) | The generator fails on components and interfaces from another data model | Waiting for review | 2026-12-27 |  |
 | Fortran-lang | [fortran-lang/fpm](fortran-lang/fpm/) | [#1481](https://github.com/fortran-lang/fpm/pull/1481) | `#if` conditions with `&&` and `\|\|` pick the wrong branch | Waiting for review | 2026-12-26 |  |
@@ -50,7 +50,7 @@ Last checked: 2026-12-31
 | OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#337](https://github.com/osmcode/pyosmium/pull/337) | Replication retries on permanent client errors | Merged | 2026-12-28 | 2026-12-30 |
 | OpenStreetMap | [osmcode/pyosmium](osmcode/pyosmium/) | [#338](https://github.com/osmcode/pyosmium/pull/338) | Tools hide errors from finding the start point | Closed | 2026-12-28 | 2026-12-30 |
 | OpenTelemetry | [open-telemetry/opentelemetry-kotlin](open-telemetry/opentelemetry-kotlin/) | [#2057](https://github.com/open-telemetry/opentelemetry-kotlin/pull/2057) | Telemetry lost by the batch processor is not reported | Waiting for review | 2026-12-21 |  |
-| OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382) | agno embeddings spans have no server address | In discussion | 2026-12-24 |  |
+| OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382) | agno embeddings spans have no server address | Approved | 2026-12-24 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383) | Chat Completions spans have no `openai.api.type` | In discussion | 2026-12-24 |  |
 | OpenTelemetry | [open-telemetry/opentelemetry-python-genai](open-telemetry/opentelemetry-python-genai/) | [#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384) | LangChain spans have no server address | In discussion | 2026-12-24 |  |
 | ORAS | [oras-project/oras-go](oras-project/oras-go/) | [#1951](https://github.com/oras-project/oras-go/pull/1951) | `Fetch` returns wrong content when a file was replaced | Merged | 2026-12-22 | 2026-12-22 |

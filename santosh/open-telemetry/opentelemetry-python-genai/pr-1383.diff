@@ -262,7 +262,7 @@ index 0000000000..0b6f2daa24
 @@ -0,0 +1 @@
 +Set `openai.api.type` on spans for the OpenAI Chat Completions and Responses APIs.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
-index 0f0bf8b186..09dc1b7493 100644
+index 0f0bf8b186..7aff9ca5cc 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
 @@ -54,6 +54,13 @@
@@ -279,18 +279,23 @@ index 0f0bf8b186..09dc1b7493 100644
  from opentelemetry.semconv.attributes.error_attributes import ErrorTypeValues
  from opentelemetry.util.genai.handler import TelemetryHandler
  from opentelemetry.util.genai.invocation import (
-@@ -364,6 +371,19 @@ def _generation_response_fields(
+@@ -364,6 +371,24 @@ def _generation_response_fields(
      )
  
  
 +def _openai_api_type(response: LLMResult) -> str:
-+    # Only Responses API results keep the API's `object` field in their metadata.
 +    for generations in response.generations:
 +        for generation in generations:
-+            if (
-+                isinstance(generation, ChatGeneration)
-+                and generation.message.response_metadata.get("object")
-+                == "response"
++            if not isinstance(generation, ChatGeneration):
++                continue
++            metadata = generation.message.response_metadata
++            # A stream can end after response.created, before the terminal
++            # event supplies the object type.
++            response_id = metadata.get("id")
++            if metadata.get("object") == "response" or (
++                "object" not in metadata
++                and isinstance(response_id, str)
++                and response_id.startswith("resp_")
 +            ):
 +                return OpenaiApiTypeValues.RESPONSES.value
 +    return OpenaiApiTypeValues.CHAT_COMPLETIONS.value
@@ -299,7 +304,7 @@ index 0f0bf8b186..09dc1b7493 100644
  def _record_inference_result(
      invocation: InferenceInvocation,
      response: LLMResult,
-@@ -876,6 +896,10 @@ def on_llm_end(
+@@ -876,6 +901,10 @@ def on_llm_end(
              self._record_text_completion(llm_invocation, response)
          else:
              self._record_response(llm_invocation, response)
@@ -474,6 +479,38 @@ index 0000000000..bd7a691de4
 +
 +llm = ChatOpenAI(model="gpt-4o-mini", use_responses_api=True)
 +list(llm.stream("Say this is a test"))
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_execution_context.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_execution_context.py
+index 74aee51adc..0531dd3f00 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_execution_context.py
++++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_execution_context.py
+@@ -76,6 +76,7 @@ def __init__(self, http: httpx.Client, ahttp: httpx.AsyncClient) -> None:
+         self.http = http
+         self.ahttp = ahttp
+         self.requests: list[httpx.Request] = []
++        self.truncate_response = False
+         self.stream_error: BaseException | None = None
+         self.stream_waiting: asyncio.Event | None = None
+         self.openai = OpenAI(api_key="test", http_client=http, max_retries=0)
+@@ -127,7 +128,9 @@ def __iter__(self) -> Iterator[bytes]:
+     class ResponsesApiStream(ResponseStream):
+         def __iter__(self) -> Iterator[bytes]:
+             response = {
+-                "id": "resp-test",
++                "id": "resp_test"
++                if client_set.truncate_response
++                else "resp-test",
+                 "object": "response",
+                 "created_at": 1,
+                 "model": "test-model",
+@@ -161,6 +164,8 @@ def __iter__(self) -> Iterator[bytes]:
+             )
+             if client_set.stream_error is not None:
+                 raise client_set.stream_error
++            if client_set.truncate_response:
++                return
+             yield sse_event(
+                 "response.completed",
+                 response={
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
 index 34a65a9dc1..ed65a5a2d7 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
@@ -612,7 +649,7 @@ index 34a65a9dc1..ed65a5a2d7 100644
 +    (span,) = span_exporter.get_finished_spans()
 +    assert span.attributes[openai_attributes.OPENAI_API_TYPE] == api_type
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
-index 9893851039..ad45e71faa 100644
+index 9893851039..6d90c45251 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
 @@ -33,6 +33,7 @@
@@ -634,7 +671,24 @@ index 9893851039..ad45e71faa 100644
      assert _spans(span_exporter, _OPENAI_SCOPE) == []
      http, consumer_http = _spans(span_exporter, _HTTP_SCOPE)
      assert model_span.parent == root.get_span_context()
-@@ -251,6 +256,9 @@ async def drain() -> list[Any]:
+@@ -218,9 +223,15 @@ async def test_stream_reads_config_on_first_advancement(
+     not _RESPONSES_API, reason="langchain-openai predates the Responses API"
+ )
+ @pytest.mark.parametrize("asynchronous", [False, True])
++@pytest.mark.parametrize("truncated", [False, True])
+ async def test_responses_stream_restores_consumer_context(
+-    clients, span_exporter, tracer_provider, asynchronous: bool
++    clients,
++    span_exporter,
++    tracer_provider,
++    asynchronous: bool,
++    truncated: bool,
+ ) -> None:
++    clients.truncate_response = truncated
+     model = _model(clients, use_responses_api=True)
+     with tracer_provider.get_tracer("test").start_as_current_span(
+         "request"
+@@ -251,6 +262,9 @@ async def drain() -> list[Any]:
          )
          assert context.get_current() is before
      (model_span,) = _spans(span_exporter, _LC_SCOPE)
