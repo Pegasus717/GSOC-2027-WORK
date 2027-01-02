@@ -262,7 +262,7 @@ index 0000000000..0b6f2daa24
 @@ -0,0 +1 @@
 +Set `openai.api.type` on spans for the OpenAI Chat Completions and Responses APIs.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
-index 0f0bf8b186..7aff9ca5cc 100644
+index 0159e081b2..3dc0df39db 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py
 @@ -54,6 +54,13 @@
@@ -1119,146 +1119,116 @@ index 0000000000..774afa567c
 +      code: 200
 +      message: OK
 +version: 1
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml
+index 1da6ced317..c136a525b1 100644
+--- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml
+@@ -11,6 +11,7 @@ server:
+ env:
+   PORTKEY_API_KEY: test_portkey_api_key
+   GEMINI_API_KEY: test_gemini_api_key
++  OPENAI_API_KEY: test_openai_api_key
+   OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT: SPAN_ONLY
+ 
+ scenarios:
+@@ -62,6 +63,50 @@ scenarios:
+     events:
+       - gen_ai.client.inference.operation.details
+ 
++  inference_openai:
++    run: opentelemetry-instrument python inference_openai.py
++    env:
++      PORTKEY_PROXY: ${MOCK_SERVER_URL}/cassettes/inference_openai_conformance/v1
++    spans:
++      - match:
++          attributes:
++            gen_ai.operation.name: chat
++        expect:
++          count: 1
++          attributes:
++            openai.api.type: chat_completions
++    metrics:
++      - gen_ai.client.inference.duration
++      - gen_ai.client.inference.operation.input_tokens
++      - gen_ai.client.inference.operation.output_tokens
++      - gen_ai.client.inference.usage.input_tokens
++      - gen_ai.client.inference.usage.output_tokens
++    events:
++      - gen_ai.client.inference.operation.details
++
++  inference_openai_streaming:
++    run: opentelemetry-instrument python inference_openai_streaming.py
++    env:
++      PORTKEY_PROXY: ${MOCK_SERVER_URL}/cassettes/inference_openai_streaming_conformance/v1
++    spans:
++      - match:
++          attributes:
++            gen_ai.operation.name: chat
++        expect:
++          count: 1
++          attributes:
++            openai.api.type: chat_completions
++    metrics:
++      - gen_ai.client.inference.duration
++      - gen_ai.client.inference.operation.input_tokens
++      - gen_ai.client.inference.operation.output_tokens
++      - gen_ai.client.inference.usage.input_tokens
++      - gen_ai.client.inference.usage.output_tokens
++      - gen_ai.client.inference.time_to_first_chunk
++      - gen_ai.client.inference.time_per_output_chunk
++    events:
++      - gen_ai.client.inference.operation.details
++
+   tool_calling:
+     run: opentelemetry-instrument python tool_calling.py
+     env:
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_openai.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_openai.py
 new file mode 100644
-index 0000000000..4381f79188
+index 0000000000..ba30cac6ae
 --- /dev/null
 +++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_openai.py
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,16 @@
 +# Copyright The OpenTelemetry Authors
 +# SPDX-License-Identifier: Apache-2.0
 +
-+"""Conformance scenarios: Portkey AI chat completions served by OpenAI."""
-+
-+from __future__ import annotations
-+
 +import os
-+from typing import Any
 +
 +from portkey_ai import Portkey
 +
-+from opentelemetry.instrumentation.genai.portkey import PortkeyInstrumentor
-+from opentelemetry.sdk.logs import LoggerProvider
-+from opentelemetry.sdk.metrics import MeterProvider
-+from opentelemetry.sdk.trace import TracerProvider
-+from opentelemetry.test.weaver_live_check import LiveCheckReport
-+from opentelemetry.test_util_genai.conformance import Scenario
-+from opentelemetry.test_util_genai.instrumentor import instrument
++client = Portkey(
++    provider="openai",
++    Authorization=os.environ["OPENAI_API_KEY"],
++)
++client.chat.completions.create(
++    messages=[{"role": "user", "content": "Say this is a test"}],
++    model="gpt-4o-mini",
++    stream=False,
++)
+diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_openai_streaming.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_openai_streaming.py
+new file mode 100644
+index 0000000000..024785b8aa
+--- /dev/null
++++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_openai_streaming.py
+@@ -0,0 +1,19 @@
++# Copyright The OpenTelemetry Authors
++# SPDX-License-Identifier: Apache-2.0
 +
++import os
 +
-+class OpenAIInferenceScenario(Scenario):
-+    expected_spans = {"chat": 1}
-+    expected_metrics = (
-+        "gen_ai.client.inference.duration",
-+        "gen_ai.client.inference.operation.input_tokens",
-+        "gen_ai.client.inference.operation.output_tokens",
-+        "gen_ai.client.inference.usage.input_tokens",
-+        "gen_ai.client.inference.usage.output_tokens",
-+    )
++from portkey_ai import Portkey
 +
-+    def validate(self, report: LiveCheckReport) -> None:
-+        super().validate(report)
-+        # Weaver doesn't require this attribute.
-+        (span,) = [
-+            entry["span"] for entry in report["samples"] if "span" in entry
-+        ]
-+        assert "openai.api.type" in {
-+            attr["name"] for attr in span["attributes"]
-+        }
-+
-+    def run(
-+        self,
-+        *,
-+        tracer_provider: TracerProvider,
-+        meter_provider: MeterProvider,
-+        logger_provider: LoggerProvider,
-+        vcr: Any,
-+    ) -> None:
-+        with instrument(
-+            PortkeyInstrumentor(),
-+            tracer_provider=tracer_provider,
-+            logger_provider=logger_provider,
-+            meter_provider=meter_provider,
-+            content_capture="SPAN_ONLY",
-+        ):
-+            with vcr.use_cassette("inference_openai_conformance.yaml"):
-+                client = Portkey(
-+                    api_key=os.environ.get(
-+                        "PORTKEY_API_KEY", "test_portkey_api_key"
-+                    ),
-+                    provider="openai",
-+                    Authorization=os.environ.get(
-+                        "OPENAI_API_KEY", "test_openai_api_key"
-+                    ),
-+                )
-+                client.chat.completions.create(
-+                    messages=[
-+                        {"role": "user", "content": "Say this is a test"}
-+                    ],
-+                    model="gpt-4o-mini",
-+                    stream=False,
-+                )
-+
-+
-+class OpenAIInferenceStreamingScenario(Scenario):
-+    expected_spans = {"chat": 1}
-+    expected_metrics = (
-+        "gen_ai.client.inference.duration",
-+        "gen_ai.client.inference.operation.input_tokens",
-+        "gen_ai.client.inference.operation.output_tokens",
-+        "gen_ai.client.inference.usage.input_tokens",
-+        "gen_ai.client.inference.usage.output_tokens",
-+        "gen_ai.client.inference.time_to_first_chunk",
-+        "gen_ai.client.inference.time_per_output_chunk",
-+    )
-+
-+    def validate(self, report: LiveCheckReport) -> None:
-+        super().validate(report)
-+        # Weaver doesn't require this attribute.
-+        (span,) = [
-+            entry["span"] for entry in report["samples"] if "span" in entry
-+        ]
-+        assert "openai.api.type" in {
-+            attr["name"] for attr in span["attributes"]
-+        }
-+
-+    def run(
-+        self,
-+        *,
-+        tracer_provider: TracerProvider,
-+        meter_provider: MeterProvider,
-+        logger_provider: LoggerProvider,
-+        vcr: Any,
-+    ) -> None:
-+        with instrument(
-+            PortkeyInstrumentor(),
-+            tracer_provider=tracer_provider,
-+            logger_provider=logger_provider,
-+            meter_provider=meter_provider,
-+            content_capture="SPAN_ONLY",
-+        ):
-+            with vcr.use_cassette(
-+                "inference_openai_streaming_conformance.yaml"
-+            ):
-+                client = Portkey(
-+                    api_key=os.environ.get(
-+                        "PORTKEY_API_KEY", "test_portkey_api_key"
-+                    ),
-+                    provider="openai",
-+                    Authorization=os.environ.get(
-+                        "OPENAI_API_KEY", "test_openai_api_key"
-+                    ),
-+                )
-+                stream = client.chat.completions.create(
-+                    messages=[
-+                        {"role": "user", "content": "Say this is a test"}
-+                    ],
-+                    model="gpt-4o-mini",
-+                    stream=True,
-+                    stream_options={"include_usage": True},
-+                )
-+                for _ in stream:
-+                    pass
++client = Portkey(
++    provider="openai",
++    Authorization=os.environ["OPENAI_API_KEY"],
++)
++stream = client.chat.completions.create(
++    messages=[{"role": "user", "content": "Say this is a test"}],
++    model="gpt-4o-mini",
++    stream=True,
++    stream_options={"include_usage": True},
++)
++for _ in stream:
++    pass
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py
 index 4aae65fcbf..8c5457b42c 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py
@@ -1365,30 +1335,6 @@ index 4aae65fcbf..8c5457b42c 100644
 +        assert span.attributes.get(OpenAIAttributes.OPENAI_API_TYPE) == (
 +            "chat_completions" if expected_provider == "openai" else None
 +        )
-diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_conformance.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_conformance.py
-index 690642e859..ad2223f570 100644
---- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_conformance.py
-+++ b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_conformance.py
-@@ -24,6 +24,10 @@
- )
- 
- from .conformance.inference import InferenceScenario
-+from .conformance.inference_openai import (
-+    OpenAIInferenceScenario,
-+    OpenAIInferenceStreamingScenario,
-+)
- from .conformance.inference_streaming import InferenceStreamingScenario
- from .conformance.tool_calling import ToolCallingScenario
- 
-@@ -33,6 +37,8 @@
-     [
-         InferenceScenario(),
-         InferenceStreamingScenario(),
-+        OpenAIInferenceScenario(),
-+        OpenAIInferenceStreamingScenario(),
-         ToolCallingScenario(),
-     ],
-     ids=lambda s: type(s).__name__,
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_prompt_completions.py b/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_prompt_completions.py
 index 902063e1ab..3e81462d1f 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_prompt_completions.py

@@ -166,7 +166,7 @@
     "summary": "agno embeddings spans have no server address",
     "change": "The address and port are read from the client or its base URL.",
     "tests": "agno tests, type check and conformance tests pass.",
-    "next": "Reviewed changes are pushed. Santosh answers rads-1996 and Copilot",
+    "next": "Approved. The optional request is pushed, waiting for merge",
     "issue": "open-telemetry/opentelemetry-python-genai#1371"
   },
   {
@@ -176,7 +176,7 @@
     "summary": "Chat Completions spans have no `openai.api.type`",
     "change": "The attribute is set in four instrumentations.",
     "tests": "Tests for the four packages, type check and conformance tests were run. Some unrelated tests fail on Windows.",
-    "next": "Santosh answers the 4 Copilot comments, a reviewer already said LGTM",
+    "next": "Merge conflict resolved and pushed, waiting for review",
     "issue": "open-telemetry/opentelemetry-python-genai#1366"
   },
   {
@@ -186,7 +186,7 @@
     "summary": "LangChain spans have no server address",
     "change": "The address and port are set for OpenAI and Anthropic models.",
     "tests": "langchain tests, type check and conformance tests were run. Some unrelated tests fail on Windows.",
-    "next": "Resolve the merge conflict. Santosh answers rads-1996 and Copilot",
+    "next": "The three requested changes are pushed. Santosh answers lmolkova",
     "issue": "open-telemetry/opentelemetry-python-genai#1372"
   },
   {

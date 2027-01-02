@@ -74,9 +74,9 @@ Last checked: 2027-01-02
 
 <!-- todo start -->
 - [ ] [cvxpy/cvxpy#3849](https://github.com/cvxpy/cvxpy/pull/3849): Wait for a CVXPY maintainer. The approval is from a reviewer outside the project team
-- [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Reviewed changes are pushed. Santosh answers rads-1996 and Copilot
-- [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Santosh answers the 4 Copilot comments, a reviewer already said LGTM
-- [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): Resolve the merge conflict. Santosh answers rads-1996 and Copilot
+- [ ] [open-telemetry/opentelemetry-python-genai#1382](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1382): Approved. The optional request is pushed, waiting for merge
+- [ ] [open-telemetry/opentelemetry-python-genai#1383](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1383): Merge conflict resolved and pushed, waiting for review
+- [ ] [open-telemetry/opentelemetry-python-genai#1384](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1384): The three requested changes are pushed. Santosh answers lmolkova
 <!-- todo end -->
 - [ ] P4: read the local fix for [p4lang/p4c#6268](https://github.com/p4lang/p4c/issues/6268), then write the description, sign off the commit and open the PR
 - [ ] Read each patch and be able to explain it

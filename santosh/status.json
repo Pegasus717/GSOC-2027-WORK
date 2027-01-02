@@ -133,7 +133,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+451 -17"
+    "lines": "+477 -17"
   },
   "open-telemetry/opentelemetry-python-genai#1383": {
     "title": "fix: set openai.api.type on Chat Completions spans",
@@ -141,7 +141,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+864 -38"
+    "lines": "+804 -38"
   },
   "open-telemetry/opentelemetry-python-genai#1384": {
     "title": "fix(langchain): set server.address on chat and completion spans",
@@ -149,7 +149,7 @@
     "opened": "2026-12-24",
     "ended": "",
     "base": "main",
-    "lines": "+529 -23"
+    "lines": "+518 -23"
   },
   "open-policy-agent/java-opa-sdk#387": {
     "title": "fix(evaluator): reject to_number strings with an exponent OPA rejects",

@@ -1,12 +1,12 @@
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1384.fixed b/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1384.fixed
 new file mode 100644
-index 000000000..4b665d3fe
+index 000000000..092b309b0
 --- /dev/null
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1384.fixed
 @@ -0,0 +1 @@
-+Set `server.address` and `server.port` on chat and text completion spans for OpenAI and Anthropic models.
++Set `server.address` and `server.port` on chat and text completion spans and metrics for OpenAI and Anthropic models.
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py
-index a8fb9630c..24f2fa495 100644
+index a8fb9630c..80de31461 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py
 @@ -29,6 +29,10 @@
@@ -20,7 +20,7 @@ index a8fb9630c..24f2fa495 100644
  from opentelemetry.instrumentation.utils import unwrap
  
  __all__ = ["_ExecutionContext"]
-@@ -245,7 +249,53 @@ def _patch(
+@@ -245,7 +249,49 @@ def _patch(
                  library,
              )
  
@@ -33,9 +33,7 @@ index a8fb9630c..24f2fa495 100644
 +            args: tuple[Any, ...],
 +            kwargs: dict[str, Any],
 +        ) -> Any:
-+            token = current_model_endpoint.set(
-+                model_endpoint(instance, False, kwargs)
-+            )
++            token = current_model_endpoint.set(model_endpoint(instance, False))
 +            try:
 +                return wrapped(*args, **kwargs)
 +            finally:
@@ -48,9 +46,7 @@ index a8fb9630c..24f2fa495 100644
 +            args: tuple[Any, ...],
 +            kwargs: dict[str, Any],
 +        ) -> Any:
-+            token = current_model_endpoint.set(
-+                model_endpoint(instance, True, kwargs)
-+            )
++            token = current_model_endpoint.set(model_endpoint(instance, True))
 +            try:
 +                return await wrapped(*args, **kwargs)
 +            finally:
@@ -74,7 +70,7 @@ index a8fb9630c..24f2fa495 100644
          for module_name, class_name, method in _METHODS:
              self._patch(module_name, class_name, method, self._wrap)
  
-@@ -392,6 +442,8 @@ def instrument(self) -> None:
+@@ -392,6 +438,8 @@ def instrument(self) -> None:
                      method,
                      partial(
                          _wrap_stream,
@@ -84,7 +80,7 @@ index a8fb9630c..24f2fa495 100644
                          asynchronous=asynchronous,
                      ),
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py
-index 0bae5c543..d81b72911 100644
+index 0bae5c543..eaded1a0d 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py
 @@ -16,7 +16,7 @@
@@ -145,7 +141,7 @@ index 0bae5c543..d81b72911 100644
 +            # LangChain chooses the client on the first read, not at stream creation.
 +            @cache
 +            def endpoint() -> tuple[str | None, int | None] | None:
-+                return model_endpoint(instance, asynchronous, kwargs)
++                return model_endpoint(instance, asynchronous)
 +
 +            scope.endpoint = endpoint
          bound = parameters.bind(instance, *args, **kwargs)
@@ -183,12 +179,14 @@ index 0f0bf8b18..4c724eddd 100644
              conversation_id=_conversation_id(metadata),
              _attach_to_context=False,
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py
-index 308dfd5fc..ad2b56540 100644
+index 308dfd5fc..349a1d277 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py
-@@ -7,7 +7,9 @@
+@@ -6,8 +6,11 @@
+ 
  import json
  import re
++import sys
  from collections.abc import Iterable, Mapping, Sequence
 +from contextvars import ContextVar
  from typing import Any, TypeGuard, cast
@@ -196,13 +194,12 @@ index 308dfd5fc..ad2b56540 100644
  
  from langchain_core.messages import (
      AIMessage,
-@@ -88,6 +90,83 @@ def normalize_provider(metadata: dict[str, Any] | None) -> str | None:
+@@ -88,6 +91,74 @@ def normalize_provider(metadata: dict[str, Any] | None) -> str | None:
      return _PROVIDER_NAME_OVERRIDES.get(raw, raw)
  
  
 +# Constructor arguments that hold the endpoint in a serialized model.
 +_ENDPOINT_KWARGS = ("openai_api_base", "anthropic_api_url")
-+_OPENAI_MODEL_CLASSES = ("ChatOpenAI", "OpenAI")
 +_DEFAULT_PORTS = {"http": 80, "https": 443}
 +
 +
@@ -214,35 +211,27 @@ index 308dfd5fc..ad2b56540 100644
 +
 +
 +def model_endpoint(
-+    model: Any, asynchronous: bool, kwargs: Mapping[str, Any]
++    model: Any, asynchronous: bool
 +) -> tuple[str | None, int | None] | None:
-+    if not any(
-+        cls.__name__ in _OPENAI_MODEL_CLASSES
-+        and cls.__module__.startswith("langchain_openai.")
-+        for cls in type(model).__mro__
-+    ):
++    # A langchain-openai model can only exist once its package is loaded, so
++    # don't import it on behalf of models from other providers.
++    if "langchain_openai" not in sys.modules:
++        return None
++    try:
++        from langchain_openai.chat_models.base import (
++            BaseChatOpenAI,
++        )
++        from langchain_openai.llms.base import BaseOpenAI
++    except ImportError:
++        return None
++    if not isinstance(model, (BaseChatOpenAI, BaseOpenAI)):
 +        return None
 +
-+    responses = getattr(model, "use_responses_api", None)
-+    if responses is None:
-+        route = getattr(model, "_use_responses_api", None)
-+        # Never consume a one-shot tools iterable on behalf of instrumentation.
-+        if callable(route) and isinstance(
-+            kwargs.get("tools", ()), (list, tuple)
-+        ):
-+            try:
-+                responses = route(dict(kwargs))
-+            except Exception:
-+                # Older versions can have a different routing signature.
-+                pass
-+    if responses is True:
-+        client = getattr(
-+            model, "root_async_client" if asynchronous else "root_client", None
-+        )
-+    else:
-+        resource = getattr(
-+            model, "async_client" if asynchronous else "client", None
-+        )
++    client = getattr(
++        model, "root_async_client" if asynchronous else "root_client", None
++    )
++    if client is None:
++        resource = model.async_client if asynchronous else model.client
 +        client = getattr(resource, "_client", None)
 +    base_url = getattr(client, "base_url", None)
 +    if base_url is None:
@@ -365,7 +354,7 @@ index ea2d7a5b9..30c926e34 100644
        - id: genai_expected_attribute_missing
          context: {operation: invoke_agent, missing_attribute: gen_ai.response.finish_reasons}
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
-index 34a65a9dc..db45a8ffe 100644
+index 34a65a9dc..3c822c9d2 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py
 @@ -10,6 +10,7 @@
@@ -376,12 +365,17 @@ index 34a65a9dc..db45a8ffe 100644
  from langchain_core.language_models.fake_chat_models import (
      FakeMessagesListChatModel,
  )
-@@ -24,13 +25,14 @@
+@@ -24,13 +25,19 @@
  from langchain_core.outputs import ChatGenerationChunk
  from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
  from langchain_core.tools import tool
 -from langchain_openai import ChatOpenAI
-+from langchain_openai import ChatOpenAI, OpenAI
++from langchain_openai import (
++    AzureChatOpenAI,
++    AzureOpenAI,
++    ChatOpenAI,
++    OpenAI,
++)
  from openai import AuthenticationError
  
  from opentelemetry.instrumentation.genai.langchain import (
@@ -392,7 +386,7 @@ index 34a65a9dc..db45a8ffe 100644
      to_input_messages,
  )
  from opentelemetry.sdk.trace import ReadableSpan
-@@ -38,7 +40,10 @@
+@@ -38,7 +45,10 @@
      event_attributes as EventAttributes,
  )
  from opentelemetry.semconv._incubating.attributes import gen_ai_attributes
@@ -404,7 +398,7 @@ index 34a65a9dc..db45a8ffe 100644
  from opentelemetry.test_util_genai.instrumentor import instrument
  from opentelemetry.util.genai.types import TextPart
  
-@@ -1691,7 +1696,9 @@ def assert_duration_metric_attributes(attributes, parent_span):
+@@ -1691,7 +1701,9 @@ def assert_duration_metric_attributes(attributes, parent_span):
      # Older langchain-openai doesn't surface the response service tier.
      service_tier = parent_span.attributes.get("gen_ai.response.service_tier")
      assert attributes.get("gen_ai.response.service_tier") == service_tier
@@ -415,7 +409,7 @@ index 34a65a9dc..db45a8ffe 100644
      assert attributes.get(gen_ai_attributes.GEN_AI_PROVIDER_NAME) == "openai"
      assert (
          attributes.get(gen_ai_attributes.GEN_AI_OPERATION_NAME)
-@@ -1723,7 +1730,9 @@ def assert_duration_metric_when_error(metric, parent_span):
+@@ -1723,7 +1735,9 @@ def assert_duration_metric_when_error(metric, parent_span):
  
  
  def assert_duration_metric_attributes_when_error(attributes, parent_span):
@@ -426,7 +420,7 @@ index 34a65a9dc..db45a8ffe 100644
      assert (
          attributes[error_attributes.ERROR_TYPE]
          == parent_span.attributes[error_attributes.ERROR_TYPE]
-@@ -1757,7 +1766,9 @@ def assert_token_usage_metric(metric, parent_span):
+@@ -1757,7 +1771,9 @@ def assert_token_usage_metric(metric, parent_span):
  def assert_token_usage_metric_attributes(attributes, parent_span):
      service_tier = parent_span.attributes.get("gen_ai.response.service_tier")
      assert attributes.get("gen_ai.response.service_tier") == service_tier
@@ -437,7 +431,7 @@ index 34a65a9dc..db45a8ffe 100644
      assert attributes.get(gen_ai_attributes.GEN_AI_PROVIDER_NAME) == "openai"
      assert (
          attributes.get(gen_ai_attributes.GEN_AI_OPERATION_NAME)
-@@ -2360,3 +2371,219 @@ def _get_ls_params(self, stop=None, **kwargs):
+@@ -2360,3 +2376,213 @@ def _get_ls_params(self, stop=None, **kwargs):
          span.attributes.get(gen_ai_attributes.GEN_AI_PROVIDER_NAME)
          == "mistral"
      )
@@ -588,35 +582,29 @@ index 34a65a9dc..db45a8ffe 100644
 +    assert resolve_server_address_and_port(serialized) == (None, None)
 +
 +
-+@pytest.mark.skipif(
-+    "use_responses_api" not in ChatOpenAI.model_fields,
-+    reason="Responses API unavailable",
-+)
-+@pytest.mark.parametrize("explicit", [True, None])
-+def test_responses_endpoint_uses_root_client(
-+    span_exporter, start_instrumentation, monkeypatch, explicit
++@pytest.mark.parametrize("model_class", [AzureChatOpenAI, AzureOpenAI])
++def test_server_address_of_azure_models(
++    span_exporter, start_instrumentation, monkeypatch, model_class
 +):
-+    model = ChatOpenAI(
-+        model="test-model",
++    for name in ("OPENAI_API_BASE", "OPENAI_BASE_URL"):
++        monkeypatch.delenv(name, raising=False)
++    model = model_class(
++        azure_deployment="test-deployment",
++        azure_endpoint="https://test-resource.openai.azure.com",
++        api_version="2024-10-21",
 +        api_key="test",
-+        base_url="https://responses.example.com:8443/v1",
-+        use_responses_api=explicit,
 +    )
-+    other = ChatOpenAI(
-+        model="test-model",
-+        api_key="test",
-+        base_url="https://chat.example.com:9443/v1",
-+    )
-+    model.client = other.client
-+    monkeypatch.setattr(ChatOpenAI, "_generate", _raise_connection_error)
++    monkeypatch.setattr(model_class, "_generate", _raise_connection_error)
++
 +    with pytest.raises(ConnectionError):
-+        model.invoke("hi", previous_response_id="resp_123")
++        model.invoke("hi")
++
 +    (span,) = span_exporter.get_finished_spans()
 +    assert (
 +        span.attributes[server_attributes.SERVER_ADDRESS]
-+        == "responses.example.com"
++        == "test-resource.openai.azure.com"
 +    )
-+    assert span.attributes[server_attributes.SERVER_PORT] == 8443
++    assert span.attributes[server_attributes.SERVER_PORT] == 443
 +
 +
 +def test_inner_model_stream_does_not_inherit_outer_endpoint(
@@ -658,7 +646,7 @@ index 34a65a9dc..db45a8ffe 100644
 +        == "outer.example.com"
 +    )
 diff --git a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
-index 989385103..833f2290f 100644
+index 989385103..78edbed1e 100644
 --- a/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
 +++ b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py
 @@ -33,9 +33,13 @@
@@ -691,7 +679,7 @@ index 989385103..833f2290f 100644
      )
  
  
-@@ -825,3 +830,132 @@ def attach(ctx: context.Context) -> object:
+@@ -825,3 +830,134 @@ def attach(ctx: context.Context) -> object:
      assert attached
      assert not any(attached)
      _assert_no_runs()
@@ -814,10 +802,12 @@ index 989385103..833f2290f 100644
 +    if asynchronous:
 +        stream = model.astream("hello")
 +        model.async_client = other.async_client
++        model.root_async_client = other.root_async_client
 +        assert [chunk async for chunk in stream]
 +    else:
 +        stream = model.stream("hello")
 +        model.client = other.client
++        model.root_client = other.root_client
 +        assert list(stream)
 +    (span,) = _spans(span_exporter, _LC_SCOPE)
 +    url = clients.requests[-1].url
